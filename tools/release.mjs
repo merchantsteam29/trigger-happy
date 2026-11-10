@@ -32,3 +32,4 @@ writeFileSync(vjPath, vj);
 JSON.parse(vj); // still valid
 console.log(`version ${version}, ${notes.length} note(s)`);
 execFileSync(process.execPath, [join(root, 'tools/check.mjs')], { stdio: 'inherit' });
+execFileSync(process.execPath, [join(root, 'tools/updates-json.mjs')], { stdio: 'inherit' });
