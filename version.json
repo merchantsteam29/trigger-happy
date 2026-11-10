@@ -1,7 +1,7 @@
 {
-  "version": "2026.10.16.10",
+  "version": "2026.11.9.1",
   "notes": [
-    "The Mod Panel is easier to use on phones"
+    "New Download for PC button next to Install app: the Game Library for Windows, with Trigger Happy and all our other games in one place"
   ],
   "files": [
     "./", "index.html", "style.css", "version.json", "manifest.webmanifest", "sw.js",

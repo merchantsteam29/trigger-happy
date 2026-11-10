@@ -2759,3 +2759,12 @@ gamepad.onActive = (v) => {
   const b = $('btn-resume');
   if (/to play/i.test(b.textContent)) b.textContent = v ? 'Press Ⓐ to play' : 'Click to play';
 };
+
+// "Download for PC": the Game Library app for Windows (every game in one place). Hidden on phones
+// and tablets, and inside the app itself.
+(() => {
+  const b = document.getElementById('pcDownload'); if (!b) return;
+  const ua = navigator.userAgent;
+  if (/Electron|Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) { b.style.display = 'none'; return; }
+  b.addEventListener('click', (e) => { e.stopPropagation(); b.blur(); location.href = 'https://github.com/merchantsteam29/GameLibrary/releases/latest/download/GameLibrary.exe'; });
+})();
