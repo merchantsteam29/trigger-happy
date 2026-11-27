@@ -29,6 +29,11 @@ const vestMat = new THREE.MeshStandardMaterial({ color: '#3b4030', roughness: 0.
 const pouchMat = new THREE.MeshStandardMaterial({ color: '#4a5038', roughness: 0.9 });
 const beltMat = new THREE.MeshStandardMaterial({ color: '#23262b', roughness: 0.8 });
 const metalMat = new THREE.MeshStandardMaterial({ color: '#8d939a', roughness: 0.35, metalness: 0.6 });
+const eyeMat = new THREE.MeshStandardMaterial({ color: '#1b1612', roughness: 0.3 });
+const browMat = new THREE.MeshStandardMaterial({ color: '#3b2a1e', roughness: 0.9 });
+// Boots: toe forward (-Z) of the ankle. Hands: a mitten with a thumb. (2026-11-27 model remake)
+const bootGeo = () => (modelQuality.rounded ? new RoundedBox(0.17, 0.11, 0.3, 2, 0.045) : new THREE.BoxGeometry(0.17, 0.1, 0.3)).translate(0, 0, -0.05);
+const handGeo = () => (modelQuality.rounded ? new RoundedBox(0.095, 0.1, 0.11, 2, 0.035) : new THREE.BoxGeometry(0.09, 0.09, 0.1));
 
 const THIGH = 0.46, SHIN = 0.46, UPPER = 0.3, FORE = 0.3;
 const HIP_Y = 0.94;
@@ -125,7 +130,7 @@ export class RemotePlayer {
     this.hips = new THREE.Group();
     this.hips.position.y = HIP_Y;
     this.root.add(this.hips);
-    mesh(new RoundedBoxGeometry(0.44, 0.2, 0.26, 2, 0.04), legMat, 0, 0, 0, this.hips);
+    mesh(new RoundedBoxGeometry(0.44, 0.22, 0.26, 3, 0.07), legMat, 0, 0, 0, this.hips);
     mesh(new THREE.BoxGeometry(0.46, 0.05, 0.28), beltMat, 0, 0.07, 0, this.hips); // belt
     mesh(new THREE.BoxGeometry(0.08, 0.06, 0.03), metalMat, 0, 0.07, -0.145, this.hips);
 
@@ -133,16 +138,32 @@ export class RemotePlayer {
     this.spine.position.y = 0.08;
     this.hips.add(this.spine);
     // Shirt in the player's color with a plate carrier over it
-    mesh(new RoundedBoxGeometry(0.5, 0.56, 0.28, 2, 0.06), bodyMat, 0, 0.3, 0, this.spine);
-    mesh(new RoundedBoxGeometry(0.46, 0.38, 0.33, 2, 0.04), vestMat, 0, 0.3, 0, this.spine);
-    for (let i = -1; i <= 1; i++) mesh(new THREE.BoxGeometry(0.11, 0.12, 0.05), pouchMat, i * 0.13, 0.2, -0.18, this.spine);
-    mesh(new THREE.BoxGeometry(0.3, 0.06, 0.03), pouchMat, 0, 0.42, -0.175, this.spine);
-    for (const s of [-1, 1]) mesh(new RoundedBoxGeometry(0.16, 0.1, 0.24, 2, 0.03), bodyMat, s * 0.27, 0.53, 0, this.spine); // shoulders
+    // Chest wider than the waist, shoulders rounded off, a plate carrier with straps over it.
+    mesh(new RoundedBoxGeometry(0.42, 0.3, 0.25, 3, 0.08), bodyMat, 0, 0.16, 0, this.spine);
+    mesh(new RoundedBoxGeometry(0.52, 0.34, 0.29, 3, 0.1), bodyMat, 0, 0.42, 0, this.spine);
+    mesh(new RoundedBoxGeometry(0.46, 0.36, 0.33, 2, 0.05), vestMat, 0, 0.31, 0, this.spine);
+    for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(0.08, 0.06, 0.3), vestMat, s * 0.15, 0.51, 0, this.spine); // straps
+    for (let i = -1; i <= 1; i++) {
+      mesh(new RoundedBoxGeometry(0.115, 0.13, 0.06, 2, 0.02), pouchMat, i * 0.135, 0.21, -0.18, this.spine);
+      mesh(new THREE.BoxGeometry(0.115, 0.03, 0.065), vestMat, i * 0.135, 0.27, -0.182, this.spine); // pouch flaps
+    }
+    mesh(new RoundedBoxGeometry(0.3, 0.07, 0.04, 2, 0.015), pouchMat, 0, 0.42, -0.178, this.spine);
+    mesh(new THREE.BoxGeometry(0.06, 0.035, 0.02), metalMat, 0.12, 0.42, -0.2, this.spine); // radio clip
+    mesh(new RoundedBoxGeometry(0.3, 0.3, 0.07, 2, 0.025), pouchMat, 0, 0.3, 0.18, this.spine); // back panel
+    for (const s of [-1, 1]) mesh(new RoundedBoxGeometry(0.18, 0.13, 0.25, 3, 0.055), bodyMat, s * 0.27, 0.52, 0, this.spine); // shoulders
 
     this.neck = new THREE.Group();
     this.neck.position.y = 0.56;
     this.spine.add(this.neck);
-    mesh(new RoundedBoxGeometry(0.28, 0.3, 0.28, 2, 0.06), skinMat, 0, 0.15, 0, this.neck);
+    mesh(new RoundedBoxGeometry(0.28, 0.3, 0.28, 3, 0.085), skinMat, 0, 0.15, 0, this.neck);
+    // A face (under any face item): eyes, brows, a nose and ears. Face items sit at z -0.14..-0.17 and cover it.
+    for (const s of [-1, 1]) {
+      mesh(new THREE.SphereGeometry(0.022, 10, 8), eyeMat, s * 0.062, 0.185, -0.132, this.neck).scale.set(1, 1.3, 0.6);
+      mesh(new THREE.BoxGeometry(0.06, 0.014, 0.014), browMat, s * 0.062, 0.228, -0.141, this.neck).rotation.z = s * -0.12;
+      mesh(new RoundedBoxGeometry(0.035, 0.07, 0.06, 2, 0.015), skinMat, s * 0.145, 0.165, 0.005, this.neck); // ears
+    }
+    mesh(new RoundedBoxGeometry(0.04, 0.055, 0.04, 2, 0.015), skinMat, 0, 0.14, -0.148, this.neck); // nose
+    mesh(new THREE.BoxGeometry(0.06, 0.012, 0.01), browMat, 0, 0.085, -0.139, this.neck); // mouth
     // Hat, hair, face and back items come from cosmetics (see setCosmetics).
 
     // Aim pivot at shoulder height carries the gun; arms are solved to its anchors.
@@ -161,11 +182,11 @@ export class RemotePlayer {
     // World-space limbs (parent has identity transform).
     this.limbs = new THREE.Group();
     this.legs = [
-      { hip: this.hipL, thigh: new Limb(this.limbs, legMat, 0.19, 0.21), shin: new Limb(this.limbs, legMat, 0.16, 0.18), foot: mesh(new THREE.BoxGeometry(0.17, 0.1, 0.3), bootMat, 0, 0, 0, this.limbs), side: -1 },
-      { hip: this.hipR, thigh: new Limb(this.limbs, legMat, 0.19, 0.21), shin: new Limb(this.limbs, legMat, 0.16, 0.18), foot: mesh(new THREE.BoxGeometry(0.17, 0.1, 0.3), bootMat, 0, 0, 0, this.limbs), side: 1 },
+      { hip: this.hipL, thigh: new Limb(this.limbs, legMat, 0.2, 0.22), shin: new Limb(this.limbs, legMat, 0.165, 0.18), foot: mesh(bootGeo(), bootMat, 0, 0, 0, this.limbs), side: -1 },
+      { hip: this.hipR, thigh: new Limb(this.limbs, legMat, 0.2, 0.22), shin: new Limb(this.limbs, legMat, 0.165, 0.18), foot: mesh(bootGeo(), bootMat, 0, 0, 0, this.limbs), side: 1 },
     ];
-    this.armsL = { sh: this.shoulderL, up: new Limb(this.limbs, bodyMat, 0.14), fo: new Limb(this.limbs, bodyMat, 0.12), hand: mesh(new THREE.BoxGeometry(0.09, 0.09, 0.1), gloveMat, 0, 0, 0, this.limbs) };
-    this.armsR = { sh: this.shoulderR, up: new Limb(this.limbs, bodyMat, 0.14), fo: new Limb(this.limbs, bodyMat, 0.12), hand: mesh(new THREE.BoxGeometry(0.09, 0.09, 0.1), gloveMat, 0, 0, 0, this.limbs) };
+    this.armsL = { sh: this.shoulderL, up: new Limb(this.limbs, bodyMat, 0.15), fo: new Limb(this.limbs, bodyMat, 0.13), hand: mesh(handGeo(), gloveMat, 0, 0, 0, this.limbs) };
+    this.armsR = { sh: this.shoulderR, up: new Limb(this.limbs, bodyMat, 0.15), fo: new Limb(this.limbs, bodyMat, 0.13), hand: mesh(handGeo(), gloveMat, 0, 0, 0, this.limbs) };
 
     mergeStatic(this.root); // body parts per bone -> one mesh per material
     // The normal body, hidden while a costume (costumes.js) is on, and the limbs' own materials.

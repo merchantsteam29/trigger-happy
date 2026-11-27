@@ -1,13 +1,20 @@
 import * as THREE from 'three';
+import { modelQuality } from './modelkit.js';
 
 const unit = new THREE.BoxGeometry(1, 1, 1);
+// Rounded limbs (2026-11-27 model remake): a capsule 1 long along Z. It's stretched a little past both joints
+// (OVER x its thickness) so upper and lower limbs overlap into a smooth elbow / knee. Phones keep the boxes.
+const OVER = 0.8;
+let capsule = null;
+const capsuleGeo = () => capsule || (capsule = new THREE.CapsuleGeometry(0.5, 1, 5, 12).scale(1, 0.5, 1).rotateX(Math.PI / 2));
 const _d = new THREE.Vector3(), _p = new THREE.Vector3();
 
 // A box stretched between two points. Its parent must have an identity transform
 // relative to the space the points are given in.
 export class Limb {
   constructor(parent, mat, thick, depth = thick) {
-    this.mesh = new THREE.Mesh(unit, mat);
+    this.round = modelQuality.rounded;
+    this.mesh = new THREE.Mesh(this.round ? capsuleGeo() : unit, mat);
     this.mesh.castShadow = true;
     this.thick = thick;
     this.depth = depth;
@@ -16,7 +23,7 @@ export class Limb {
   set(a, b) {
     const len = a.distanceTo(b);
     this.mesh.position.copy(a).lerp(b, 0.5);
-    this.mesh.scale.set(this.thick, this.depth, Math.max(0.001, len));
+    this.mesh.scale.set(this.thick, this.depth, Math.max(0.001, this.round ? len + this.thick * OVER : len));
     this.mesh.lookAt(b);
   }
   set visible(v) { this.mesh.visible = v; }

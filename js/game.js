@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MAPS, setMapData, buildMapScene, boxes, quality, spawns } from './maps.js';
+import { MAPS, setMapData, buildMapScene, boxes, quality, spawns, envHook } from './maps.js';
 import { moveBody, overlap, raycast, rayAABB, PLAYER_R, phys, GRAVITY } from './physics.js';
 import { MODES, TEAM_COLORS, ZOMBIE_COLOR, JUGG_COLOR, JUGG_TEAM, defaultSettings } from './host.js';
 import { WEAPONS, DEFAULT_LOADOUT, GUNGAME_LADDER, SLOTS } from './weapons.js';
@@ -80,6 +80,7 @@ export class Game {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.autoClear = false;
     this.renderer = renderer;
+    envHook.renderer = renderer;
     this.applyGfx();
     // Phones can drop the GPU context under load; let three.js restore it, drop to low
     // graphics so it doesn't happen again, and tell the player what's happening.
@@ -2784,6 +2785,7 @@ export class Game {
     const h = this.horror;
     if (h.on) this.horrorOff(true);
     h.on = true; h.map = this.mapGroup;
+    h.env = this.scene.environment; this.scene.environment = null; // no sky light in the dark
     h.fog = { color: this.scene.fog.color.clone(), near: this.scene.fog.near, far: this.scene.fog.far };
     h.bg = this.scene.background.clone();
     this.scene.fog.near = 2; this.scene.fog.far = 26;
@@ -2815,6 +2817,7 @@ export class Game {
     const h = this.horror;
     if (!h || !h.on) return;
     h.on = false;
+    if (h.map === this.mapGroup && h.env !== undefined) this.scene.environment = h.env;
     if (h.map === this.mapGroup && h.fog) { this.scene.fog.color.copy(h.fog.color); this.scene.fog.near = h.fog.near; this.scene.fog.far = h.fog.far; this.scene.background.copy(h.bg); }
     for (const L of h.lights || []) L.light.intensity = L.base;
     if (h.flash) { this.scene.remove(h.flash); this.scene.remove(h.flash.target); }

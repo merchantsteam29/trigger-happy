@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildGun } from './models.js';
 import { WEAPONS } from './weapons.js';
 import { Limb, solveIK, seg, bump, keyBlend } from './rig.js';
@@ -80,10 +81,16 @@ export class Viewmodel {
   constructor() {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(65, 1, 0.01, 10);
-    this.scene.add(new THREE.HemisphereLight('#e8eef5', '#5a5048', 2.4));
+    // Studio lighting (2026-11-27 model remake): a soft room environment for reflections on metal and polymer
+    // (made on the first render, see render()), a warm key light, and a cool rim light from behind for edges.
+    this.hemi = new THREE.HemisphereLight('#e8eef5', '#5a5048', 2.4);
+    this.scene.add(this.hemi);
     const d = new THREE.DirectionalLight('#fff1da', 2.2);
     d.position.set(1, 2, 1);
     this.scene.add(d);
+    const rim = new THREE.DirectionalLight('#cfe0ff', 1.3);
+    rim.position.set(-1.5, 1, 2);
+    this.scene.add(rim);
 
     this.root = new THREE.Group();
     this.scene.add(this.root);
@@ -565,6 +572,13 @@ export class Viewmodel {
   }
 
   render(renderer) {
+    if (!this.envDone) {
+      this.envDone = true;
+      const pm = new THREE.PMREMGenerator(renderer);
+      this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+      pm.dispose();
+      this.hemi.intensity = 1.3;
+    }
     renderer.clearDepth();
     renderer.render(this.scene, this.camera);
   }

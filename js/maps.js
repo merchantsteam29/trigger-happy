@@ -22,6 +22,8 @@ export const MAP_BLURB = {
 };
 // Render quality (lowered on mobile before any map is built).
 export const quality = { shadowSize: 2048, pointLights: true, decor: true }; // decor: off in Low-end graphics
+// The renderer (set by game.js), used to bake each map's sky into an environment map for reflections.
+export const envHook = { renderer: null };
 
 // ---------- Builder API ----------
 
@@ -1997,20 +1999,81 @@ function addMerged(g, geos, mat, shadow = false) {
   g.add(m);
 }
 
-function boxGeo(b, def) {
+// Ground contact shading (2026-11-27 visual remake): the sides of a box that stands on something get darker toward
+// the bottom, like ambient occlusion, so cover and walls sit on the ground instead of floating. Tall boxes only shade
+// their lowest AO_H metres (the box gets a second row of side vertices there).
+const AO_H = 0.9, AO_DARK = 0.58;
+function boxGeo(b, def, grounded = false) {
   const sx = b.x1 - b.x0, sy = b.y1 - b.y0, sz = b.z1 - b.z0;
-  const g = new THREE.BoxGeometry(sx, sy, sz);
+  const split = grounded && sy > AO_H * 1.6;
+  const g = new THREE.BoxGeometry(sx, sy, sz, 1, split ? 2 : 1, 1);
+  const pos = g.attributes.position, uv0 = g.attributes.uv, nrm = g.attributes.normal;
+  const col = new Float32Array(pos.count * 3).fill(1);
+  for (let i = 0; i < pos.count; i++) {
+    if (Math.abs(nrm.getY(i)) > 0.5) continue; // tops and bottoms stay plain
+    let y = pos.getY(i);
+    if (split && Math.abs(y) < 1e-4) { y = -sy / 2 + AO_H; pos.setY(i, y); uv0.setY(i, (y + sy / 2) / sy); }
+    if (!grounded) continue;
+    const up = (y + sy / 2) / (split ? AO_H : sy), k = AO_DARK + (1 - AO_DARK) * Math.min(1, up);
+    col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = k;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   if (!def.fit && def.tile) {
     // Scale UVs per face so textures tile at a fixed world size.
     const uv = g.attributes.uv;
     for (let i = 0; i < uv.count; i++) {
-      const f = Math.floor(i / 4);
-      const [su, sv] = f < 2 ? [sz, sy] : f < 4 ? [sx, sz] : [sx, sy];
+      const ax = Math.abs(nrm.getX(i)), ay = Math.abs(nrm.getY(i));
+      const [su, sv] = ax > 0.5 ? [sz, sy] : ay > 0.5 ? [sx, sz] : [sx, sy];
       uv.setXY(i, uv.getX(i) * su / def.tile, uv.getY(i) * sv / def.tile);
     }
   }
   g.translate((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2);
   return g;
+}
+
+let lastEnv = null;
+const SKY_VS = `varying vec3 vDir; void main() { vDir = normalize(position); vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w; }`;
+const SKY_FS = `uniform vec3 uHorizon; uniform vec3 uSunCol; uniform vec3 uSunDir; uniform float uNight; varying vec3 vDir;
+void main() {
+  vec3 d = normalize(vDir); float h = d.y;
+  vec3 zenith = mix(uHorizon * vec3(0.55, 0.68, 0.98), uHorizon * 0.35, uNight);
+  vec3 col = h > 0.0 ? mix(uHorizon, zenith, pow(clamp(h, 0.0, 1.0), 0.55)) : mix(uHorizon, uHorizon * 0.78, clamp(-h * 4.0, 0.0, 1.0));
+  float s = max(dot(d, uSunDir), 0.0);
+  col += uSunCol * (pow(s, 600.0) * 3.0 + pow(s, 24.0) * 0.28 + pow(s, 4.0) * 0.08) * (1.0 - uNight * 0.7);
+  if (uNight > 0.5 && h > 0.05) { vec2 q = floor(d.xz / (h + 0.3) * 160.0); float r = fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); col += step(0.9965, r) * 0.7; }
+  gl_FragColor = vec4(col, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+// The sky dome: follows the camera, drawn behind everything, and takes its horizon colour from scene.background
+// every frame so weather, Halloween and horror tints still work.
+function skyDome(t) {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uHorizon: { value: new THREE.Color(t.sky) }, uSunCol: { value: new THREE.Color(t.sun[0]) }, uSunDir: { value: new THREE.Vector3(...t.sun[2]).normalize() }, uNight: { value: t.night ? 1 : 0 } },
+    vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
+  });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), mat);
+  dome.frustumCulled = false;
+  dome.renderOrder = -1000;
+  dome.onBeforeRender = (r, scene, cam) => { dome.position.copy(cam.position); if (scene.background && scene.background.isColor) mat.uniforms.uHorizon.value.copy(scene.background); };
+  return dome;
+}
+function skyEnv(t, group) {
+  const dome = skyDome(t);
+  group.add(dome);
+  // Bake: the sky over a ground in the hemisphere light's ground colour.
+  const s = new THREE.Scene();
+  const bake = skyDome(t);
+  bake.onBeforeRender = () => {};
+  s.add(bake);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(t.hemi[1]).multiplyScalar(0.8) }));
+  ground.position.y = -2;
+  s.add(ground);
+  const pm = new THREE.PMREMGenerator(envHook.renderer);
+  const rt = pm.fromScene(s, 0.02);
+  pm.dispose();
+  bake.geometry.dispose(); bake.material.dispose(); ground.geometry.dispose(); ground.material.dispose();
+  return rt.texture;
 }
 
 // Builds the visible scene for the map whose data is currently loaded. Returns a group to remove later.
@@ -2022,25 +2085,35 @@ export function buildMapScene(scene, id) {
   scene.fog = new THREE.Fog(t.sky, t.fog[0], t.fog[1]);
 
   const group = new THREE.Group();
+  // Standing on the floor (y 0) or on top of another box: gets ground contact shading.
+  const solid = boxes.filter((o) => !o.mover && o.mat !== 'invisible' && o.mat !== 'glass');
+  const onGround = (b) => b.y0 <= 0.05 || solid.some((o) => o !== b && Math.abs(o.y1 - b.y0) < 0.06 && o.x0 < b.x1 && o.x1 > b.x0 && o.z0 < b.z1 && o.z1 > b.z0);
   const byMat = {};
   for (const b of boxes) if (!b.mover) (byMat[b.mat] ||= []).push(b); // moving platforms: movers.js
   for (const [name, list] of Object.entries(byMat)) {
     if (name === 'invisible' || name === 'boards' || name === 'glass') continue; // collision only (e.g. walls that stop you falling overboard); boards: walls.js
     const def = M[name] || { color: '#ff00ff' };
     const mat = new THREE.MeshStandardMaterial({
-      map: def.map || null, color: def.color || '#ffffff',
-      roughness: def.roughness ?? 0.8, metalness: def.metalness ?? 0,
+      map: def.map || null, color: def.color || '#ffffff', vertexColors: true,
+      roughness: def.roughness ?? 0.8, metalness: def.metalness ?? 0, envMapIntensity: def.env ?? 0.45,
       emissive: def.emissive || '#000000', emissiveIntensity: def.emissiveIntensity ?? 1,
       emissiveMap: def.emissiveMap ? def.map : null,
     });
-    const mesh = new THREE.Mesh(mergeGeometries(list.map((b) => boxGeo(b, def))), mat);
+    const mesh = new THREE.Mesh(mergeGeometries(list.map((b) => boxGeo(b, def, onGround(b)))), mat);
     mesh.castShadow = !['floor', 'asphalt', 'sand', 'neonFloor', 'water', 'metalFloor', 'dirt'].includes(name);
     mesh.receiveShadow = true;
     group.add(mesh);
   }
   if (map.decor && quality.decor !== false) map.decor(group, DECOR_MATS);
 
-  group.add(new THREE.HemisphereLight(t.hemi[0], t.hemi[1], t.hemi[2]));
+  // Sky dome and reflections (2026-11-27): a gradient sky with a glow around the sun, baked into an environment
+  // map so metal, water and glossy floors reflect it. The environment also lights everything a little, so the
+  // hemisphere light is turned down to match. Low-end graphics keep the flat sky and no reflections.
+  const env = quality.decor !== false && envHook.renderer ? skyEnv(t, group) : null;
+  if (lastEnv && lastEnv !== env) lastEnv.dispose();
+  lastEnv = env;
+  scene.environment = env;
+  group.add(new THREE.HemisphereLight(t.hemi[0], t.hemi[1], t.hemi[2] * (env ? 0.8 : 1)));
   const sun = new THREE.DirectionalLight(t.sun[0], t.sun[1]);
   sun.position.set(...t.sun[2]);
   sun.castShadow = true;

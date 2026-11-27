@@ -7,20 +7,46 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 // Set before models are built; phones use plain boxes to save GPU memory.
 export const modelQuality = { rounded: true, remoteShadows: true };
 
+// Surface wear (2026-11-27 model remake): fine noise in the roughness so finishes catch the light unevenly instead of
+// looking like flat plastic, and a wood grain map. Both are tiny canvas textures made once.
+function noiseTex(size, draw) {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  draw(g, size);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+const WEAR = noiseTex(128, (g, s) => {
+  g.fillStyle = '#c8c8c8'; g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 2600; i++) { const v = 150 + Math.random() * 105 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(Math.random() * s, Math.random() * s, 1 + Math.random() * 2, 1 + Math.random() * 2); }
+  g.strokeStyle = 'rgba(90,90,90,0.5)'; g.lineWidth = 1;
+  for (let i = 0; i < 18; i++) { const x = Math.random() * s, y = Math.random() * s, a = Math.random() * 6.3, l = 4 + Math.random() * 14; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+});
+const GRAIN = noiseTex(128, (g, s) => {
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, s, s);
+  for (let y = 0; y < s; y += 2) { const v = 205 + Math.sin(y * 0.35 + Math.sin(y * 0.07) * 4) * 30 + Math.random() * 18 | 0; g.fillStyle = `rgb(${v},${v * 0.94 | 0},${v * 0.88 | 0})`; g.fillRect(0, y, s, 2); }
+  for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(70,40,20,0.25)'; g.beginPath(); g.ellipse(Math.random() * s, Math.random() * s, 6, 2, 0, 0, 6.3); g.fill(); }
+});
+if (GRAIN) GRAIN.colorSpace = THREE.SRGBColorSpace;
 const std = (color, roughness, metalness = 0, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+const worn = (color, roughness, metalness = 0) => std(color, Math.min(1, roughness * 1.15), metalness, { roughnessMap: WEAR });
+const grain = (color, roughness) => std(color, roughness, 0, { map: GRAIN, roughnessMap: WEAR });
 export const M = {
-  dark: std('#363a40', 0.5, 0.25),
-  mid: std('#5a616a', 0.45, 0.25),
-  black: std('#1d1f23', 0.55, 0.2),
-  poly: std('#26292e', 0.85),
-  rubber: std('#17181b', 0.95),
-  wood: std('#7a4b26', 0.7),
-  woodDark: std('#53321a', 0.75),
-  olive: std('#4d5a32', 0.7, 0.1),
-  tan: std('#a08a62', 0.75),
-  fde: std('#8f7a55', 0.8),
-  steel: std('#cfd5da', 0.25, 0.7),
-  gunmetal: std('#4a5058', 0.3, 0.65),
+  dark: worn('#3a3f46', 0.5, 0.3),
+  mid: worn('#5c636c', 0.45, 0.3),
+  black: worn('#25282d', 0.55, 0.25),
+  poly: worn('#2e3137', 0.8),
+  rubber: std('#1b1c1f', 0.95),
+  wood: grain('#8a5530', 0.65),
+  woodDark: grain('#5e3a1e', 0.7),
+  olive: worn('#56633a', 0.7, 0.1),
+  tan: worn('#a8916a', 0.75),
+  fde: worn('#97815b', 0.8),
+  steel: worn('#d2d8dd', 0.25, 0.8),
+  gunmetal: worn('#50565f', 0.3, 0.7),
   brass: std('#c8a24a', 0.35, 0.7),
   red: std('#b02a22', 0.55),
   orange: std('#d9822b', 0.6),
