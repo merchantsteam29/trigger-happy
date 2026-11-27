@@ -11,7 +11,7 @@ import { HostPanel } from './hostpanel.js';
 import { modelQuality } from './models.js';
 import { SettingsUI, drawAvatar } from './settingsui.js';
 import { cardHtml, paintCard, cardImage, myCard } from './playercard.js';
-import { getCos, ownsWrap, MISSIONS, missionDone, getTokens, setTokenBoost } from './missions.js';
+import { getCos, ownsWrap, getTokens, setTokenBoost } from './missions.js';
 import { opts, onOpts } from './settings.js';
 import { ServerBrowser, ServerAnnouncer, REGIONS, guessRegion } from './servers.js';
 import { Updater } from './updater.js';
@@ -27,35 +27,30 @@ import { Voice } from './voice.js';
 import { Showroom } from './showroom.js';
 import { isBound, keysLabel } from './binds.js';
 import { CAMOS, camoSwatch, camoOf } from './camos.js';
-import { myLevel, levelBadge, RANKS, loginState, claimLogin, LOGIN_REWARDS, STREAK_WRAP, dailyChallenges, ALL_DAILY_BONUS, fmtDuration, onProgress, setXpBoost, rankOf as rankOfLevel, featuredMode, featuredEnds, FEATURED_XP, FEATURED_TOKENS, claimFeatured, featuredClaimed } from './progress.js';
-import { gameNight, GN_NAME, GN_XP, describe as describeGn } from './gamenight.js';
+import { fmtDuration } from './progress.js';
+import { gameNight, GN_NAME } from './gamenight.js';
 import { watchEvents, nextEvent, EVENT_NAMES, TOURNEY_TOKENS } from './events.js';
-import { activeHolidays, upcomingHolidays, HOLIDAY_XP, HOLIDAY_TOKENS } from './holidays.js';
+import { activeHolidays, HOLIDAY_TOKENS } from './holidays.js';
 import { achievements, ACHIEVEMENTS, ACH, TIER_COLOR } from './achievements.js';
 import { claimSeasonRewards, seasonPeak } from './ranked.js';
 import { gifts } from './gifts.js';
-import { motwNow, motwEnds, MOTW_TOKENS, MOTW_MATCHES } from './modeweek.js';
 import { Shop } from './shop.js';
 import { grantWrap, COSMETICS, allStats } from './missions.js';
 import { profiles } from './profiles.js';
 import { clans, CLAN_COLORS, MAX_MEMBERS, SPRAY_PALETTE, SPRAY_RE } from './clans.js';
-import { seasons, TIERS, tierXp, tierTokens } from './seasons.js';
 import { bannerOf, bannerHtml } from './banners.js';
 import { invites, INVITE_TOKENS, MAX_INVITES } from './invites.js';
 import { RULE_PRESETS, presetRules, savedPresets, WEAPON_RULES } from './rulesets.js';
 import { myRanked, srBadge, RANKED_MATCH, PLACEMENTS, divisionOf, DIVISIONS, RANKED_WEEKLY, RANKED_HOUR_BONUS, rankedHour, rankedWeek } from './ranked.js';
-import { tutorial, tutorialDone, TUTORIAL_TOKENS } from './tutorial.js';
-import { highlights } from './highlights.js';
+import { tutorial, TUTORIAL_TOKENS } from './tutorial.js';
 import { addTokens, grantItem, track } from './missions.js';
-import { addXp } from './progress.js';
 import { leaderboard, BOARDS, MODE_BOARDS, weekEnds, CHAMP_TOKENS } from './leaderboard.js';
-import { qrSvg } from './qr.js';
 import { MapEditor, registerCustomMap } from './editor.js';
 import { MODS, MOD_SLOTS, MOD_SLOT_NAMES, modOptions, hasMods, cleanMods, cleanModMap, statsFor } from './mods.js';
 import { COURSES, COURSE_IDS, fmtScore, trainBests, saveBest } from './training.js';
 import { community, openCommunity } from './community.js';
 import { clanPoints, clanStandings, CLAN_POINTS, CLAN_REWARDS } from './clanseason.js';
-import { Theater, encodeClip, decodeClip, listReplays, loadReplay } from './replay.js';
+import { Theater, encodeClip, decodeClip } from './replay.js';
 import { Lobby3D } from './lobby.js';
 import { challenges, renderChallenges } from './challenges.js';
 import { clanBaseMap } from './clanbase.js';
@@ -107,30 +102,10 @@ let net = null;
 let busy = false;
 const browser = new ServerBrowser(); // public server list (Servers, Quick Play, Game Night)
 
-// ---------- Install as an app ----------
-// Chrome / Edge / Android offer an install prompt; iPhone and iPad need Share → Add to Home Screen.
+// Offline cache + self-update (sw.js).
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
-const install = { prompt: null, ios: /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
-  standalone: matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || !!navigator.standalone };
-const canInstall = () => !install.standalone && (!!install.prompt || install.ios);
-function showInstall() { $('btn-install').classList.toggle('hidden', !canInstall()); if (!game.active) renderHome(); }
-async function installApp() {
-  if (install.prompt) {
-    const p = install.prompt;
-    install.prompt = null;
-    p.prompt();
-    const r = await p.userChoice.catch(() => null);
-    if (r && r.outcome !== 'accepted') install.prompt = null;
-  } else if (install.ios) toast('Tap the Share button (□↑) in Safari, then "Add to Home Screen".');
-  else toast('Use your browser menu → "Install app" (or "Add to Home screen").');
-  showInstall();
-}
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); install.prompt = e; showInstall(); });
-window.addEventListener('appinstalled', () => { install.standalone = true; showInstall(); toast('Installed! Open Trigger Happy from your home screen or desktop.'); });
-$('btn-install').onclick = installApp;
-$('btn-install').classList.toggle('hidden', !canInstall());
 
-let settingsUI = null; // created further down; the Character / Missions sections reuse its views
+let settingsUI = null; // created further down; the Locker Room reuses its views
 const chat = new Chat({
   send: (text) => {
     if (chatBlocked()) return;
@@ -154,37 +129,12 @@ function renderCharacter() {
   const el = $('menu-customize');
   const side = document.querySelector('[data-pane="character"] .field.two') || document.querySelector('.cz-side .field.two');
   el.replaceChildren(settingsUI.special('customize', { side, rerender: () => { renderCharacter(); renderChip(); },
-    card: () => ({ ...myProfile(), tag: social.tag || settings.name || 'Player' }), cardExtra: () => ({ rankName: rankOfLevel(myLevel().level).name }),
+    card: () => ({ ...myProfile(), tag: social.tag || settings.name || 'Player' }), cardExtra: () => ({ rankName: myRanked().placing ? '' : myRanked().div.name }), achievements: () => achievementsView(),
     onCard: () => { if (profiles.social) profiles.publish(myProfile()); }, saveCard,
     spray: () => ({ mine: store.get('mySpray', null), clan: (clans.myClan() || {}).spray || null, pick: store.get('sprayPick', 'mine') }),
     openSpray: () => openSprayEditor(store.get('mySpray', null), 'mine'),
     setSprayPick: (v) => { store.set('sprayPick', v); syncMySpray(); }, drawSpray,
     lobby: lobby3d, lobbyGun: () => settings.loadout[0] }));
-}
-// Missions screen: three tabs (daily rewards + challenges, season pass + level, missions).
-let msTab = null;
-function renderMissions() {
-  if (!settingsUI) return;
-  const login = loginState(), done = MISSIONS.filter(missionDone).length;
-  if (!msTab) msTab = login.claimed ? 'season' : 'daily';
-  const bar = document.createElement('div');
-  bar.className = 'seg-tabs';
-  const tabs = [['daily', `Daily${login.claimed ? '' : ' 🎁'}`], ['season', 'Season & level'], ['missions', `Missions ${done}/${MISSIONS.length}`], ['ach', `Achievements ${achievements.count()}/${ACHIEVEMENTS.length}`]];
-  bar.innerHTML = tabs.map(([k, n]) => `<button data-mt="${k}" class="${k === msTab ? 'sel' : ''}">${n}</button>`).join('');
-  bar.querySelectorAll('[data-mt]').forEach((b) => { b.onclick = () => { msTab = b.dataset.mt; renderMissions(); }; });
-  let body;
-  if (msTab === 'missions') body = settingsUI.special('missions', { goCustomize: () => showPane('character') });
-  else if (msTab === 'ach') body = achievementsView();
-  else {
-    body = document.createElement('div');
-    body.innerHTML = dailyHtml();
-    const keep = msTab === 'daily' ? ['.dl-login', '.dl-chal'] : ['.sp', '.dl-level'];
-    body.querySelectorAll('.daily > *').forEach((x) => { if (!keep.some((k) => x.matches(k))) x.remove(); });
-    const c = body.querySelector('[data-claim]');
-    if (c) c.onclick = doClaim;
-  }
-  $('menu-missions').replaceChildren(bar, body);
-  updateMissionCount();
 }
 // Achievements: every feat with its progress; tap an unlocked one to show it on your profile (up to 3).
 function achievementsView() {
@@ -197,13 +147,13 @@ function achievementsView() {
         <span class="ach-ic">${a.icon}</span><span class="ach-txt"><b>${esc(a.name)}</b><small>${esc(a.desc)}</small>
         ${p.done ? `<em>${on ? '★ On your profile' : 'Unlocked · tap to show'}</em>` : `<span class="hs-bar"><i style="width:${(p.have / p.goal) * 100}%"></i></span><em>${p.have.toLocaleString()} / ${p.goal.toLocaleString()}</em>`}</span></button>`;
     }).join('')}</div>`;
-  el.querySelectorAll('[data-ach]').forEach((b) => { b.onclick = () => { achievements.toggleShow(b.dataset.ach); renderMissions(); if (profiles.social) profiles.publish(myProfile()); }; });
+  el.querySelectorAll('[data-ach]').forEach((b) => { b.onclick = () => { achievements.toggleShow(b.dataset.ach); renderCharacter(); if (profiles.social) profiles.publish(myProfile()); }; });
   return el;
 }
 achievements.onUnlock((a) => {
   if (game.active) game.hud.mission(`${a.icon} ${a.name}`, a.desc, 'ACHIEVEMENT UNLOCKED');
   else toast(`🏅 Achievement unlocked: ${a.icon} ${a.name}`);
-  if (!game.active && menuPane === 'missions') renderMissions();
+  if (!game.active && menuPane === 'character' && settingsUI && settingsUI.czTab === 'ach') renderCharacter();
 });
 setTimeout(() => achievements.check(), 1500); // older stats might already count
 // ---------- Shop and gifts ----------
@@ -240,131 +190,38 @@ function claimRanked() {
 setTimeout(claimRanked, 2500);
 setInterval(claimRanked, 10 * 60000);
 
-function updateMissionCount() {
-  $('nav-missions-count').textContent = `${MISSIONS.filter(missionDone).length}/${MISSIONS.length}`;
-  $('nav-missions-count').classList.toggle('alert', !loginState().claimed);
-  if (!loginState().claimed) $('nav-missions-count').textContent = '🎁';
-}
-
-// Your cosmetics plus the level shown next to your name (sent to the host).
-const myCos = () => { const c = clans.myClan(), r = myRanked(); return { ...getCos(), lvl: myLevel().level, sr: r.sr, v: APP_VERSION, ...(r.placing ? { srp: 1 } : {}), ...(c ? { clan: c.tag } : {}), ...(social.party ? { party: social.party.id } : {}) }; };
+// Your cosmetics plus your rating, clan and party (sent to the host).
+const myCos = () => { const c = clans.myClan(), r = myRanked(); return { ...getCos(), sr: r.sr, v: APP_VERSION, ...(r.placing ? { srp: 1 } : {}), ...(c ? { clan: c.tag } : {}), ...(social.party ? { party: social.party.id } : {}) }; };
 // Versions look like 2026.10.08.42: compare them number by number.
 const cmpVersion = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 
-// ---------- Home strip (top of Servers) and Daily (Missions) ----------
-// Level, the daily login reward and today's challenges at a glance.
+// ---------- Play screen: the two big buttons over the server list ----------
 function renderHome() {
-  let el = $('home-strip');
+  const el = $('home-strip');
   if (!el) return;
-  const lv = myLevel(), login = loginState(), daily = dailyChallenges();
-  const doneN = daily.list.filter((c) => c.done).length;
-  const gn = gameNight.window(), gnLive = !!(gn && gn.live);
-  const gnServers = browser.list().filter((s) => s.gn), gnPlayers = gnServers.reduce((n, s) => n + s.players, 0);
-  const rk = myRanked(), open = browser.list().filter((x) => x.players < x.max), playing = browser.list().reduce((n, x) => n + x.players, 0);
-  const rkNow = browser.list().filter((s) => s.ranked).reduce((n, s) => n + s.players, 0), rkHour = rankedHour(), rkWeek = rankedWeek();
-  const rkLine = rkHour.live ? `🔴 Ranked Hour · +${RANKED_HOUR_BONUS} tokens a match${rkNow ? ` · ${rkNow} playing` : ''}`
-    : rkNow ? `🔴 ${rkNow} playing ranked now · join them!`
-      : rkWeek.paid ? `Weekly reward earned ✓ · Ranked Hour ${new Date(rkHour.start).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
-        : `This week ${rkWeek.n}/${RANKED_WEEKLY.matches} matches · 🪙 ${RANKED_WEEKLY.tokens} · Ranked Hour ${new Date(rkHour.start).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
-  // The Play screen: big Quick Play and Ranked on top (home-strip), level / daily reward / challenges
-  // in a column on the right (home-side), and everything else in a row of tiles at the bottom
-  // (home-bottom, under the servers list).
-  const side = $('home-side'), bottom = $('home-bottom');
-  el.innerHTML = `
-    ${ownerLiveCard()}
-    ${motdCard()}
-    <div class="play-big">
+  const rk = myRanked(), list = browser.list(), open = list.filter((x) => x.players < x.max), playing = list.reduce((n, x) => n + x.players, 0);
+  const rkNow = list.filter((s) => s.ranked).reduce((n, s) => n + s.players, 0), rkHour = rankedHour(), rkWeek = rankedWeek();
+  const hourAt = new Date(rkHour.start).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const rkLine = rkHour.live ? `Ranked Hour live · +${RANKED_HOUR_BONUS} tokens a match${rkNow ? ` · ${rkNow} playing` : ''}`
+    : rkNow ? `${rkNow} playing ranked now`
+      : rkWeek.paid ? `Weekly reward earned · Ranked Hour ${hourAt}`
+        : `This week ${rkWeek.n}/${RANKED_WEEKLY.matches} · Ranked Hour ${hourAt}`;
+  el.innerHTML = `<div class="play-big">
       <button class="big-play bp-quick" data-quick title="Joins the busiest public server, or starts one with bots if there are none">
-        <span class="bp-kicker">⚡ Quick Play</span>
+        <span class="bp-kicker">Quick Play</span>
         <span class="bp-title">Jump into a match</span>
         <span class="bp-sub">${playing ? `${playing} playing on ${open.length} server${open.length === 1 ? '' : 's'}` : 'Starts a match with bots if nobody is on'}</span>
-        <span class="bp-go">Play now ▶</span>
+        <span class="bp-go">Play ▶</span>
       </button>
-      <button class="big-play bp-ranked ${rkHour.live || rkNow ? 'live' : ''}" data-ranked style="--dv:${rk.div.color}" title="Ranked Free For All: your rating moves with where you finish among real players. Everyone joins the same ranked server.">
-        <span class="bp-kicker">🏆 Ranked</span>
+      <button class="big-play bp-ranked ${rkHour.live || rkNow ? 'live' : ''}" data-ranked style="--dv:${rk.div.color}" title="Ranked Free For All: your rating moves with where you finish among real players.">
+        <span class="bp-kicker">Ranked</span>
         <span class="bp-title">${rk.placing ? `Placement ${rk.played}/${PLACEMENTS}` : `${rk.div.icon} ${rk.div.name}`}</span>
         <span class="bp-sub">${rk.placing ? 'Play 5 matches to get your rank' : `${rk.sr} SR`} · ${rkLine}</span>
         <span class="bp-go">Play ranked ▶</span>
       </button>
     </div>`;
-  bottom.innerHTML = `
-    ${playHourCard()}
-    <div class="hs-tiles">
-        <div class="hero-mini hs-tile hs-feat">
-          <span class="hs-ic">⭐</span>
-          <span class="hs-txt"><b>${esc(MODES[featuredMode()].name)}</b><small>Featured today · ${FEATURED_XP}x XP${featuredClaimed() ? '' : ` · 🪙 ${FEATURED_TOKENS}`}</small></span>
-          <button class="primary sm" data-feat>Play</button>
-        </div>
-        <div class="hero-mini hs-tile hs-gn ${gnLive ? 'live' : ''}">
-          <span class="hs-ic">🌙</span>
-          <span class="hs-txt"><b>${gnLive ? `Game Night · LIVE` : 'Game Night'}</b><small>${!gn ? 'Off for now' : gnLive
-            ? `${GN_XP}x XP · ${gnPlayers ? `${gnPlayers} playing · ` : ''}${nextEvent(gn) ? `${EVENT_NAMES[nextEvent(gn).kind]} in ${fmtDuration(nextEvent(gn).at - Date.now())}` : `ends in ${fmtDuration(gn.end - Date.now())}`}`
-            : `in ${fmtDuration(gn.start - Date.now())} · ${new Date(gn.start).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`}</small></span>
-          ${gnLive ? '<button class="primary sm" data-gn>Join</button>' : gn ? `<button class="ghost sm hs-remind" data-remind title="${esc(describeGn(gameNight.schedule))}">${gameNight.remind ? '🔔' : '🔕'}</button>` : ''}
-        </div>
-    ${(() => { const w = motwNow(), p = motwProgress(); return `<div class="hs-tile banner-row hs-motw"><span class="hs-ic">${w.icon}</span><span class="hs-txt"><b>Mode of the week: ${esc(w.name)}</b><small>${esc(w.desc)} · ${p.paid ? '✓ reward earned' : `play ${MOTW_MATCHES} matches: ${p.n}/${MOTW_MATCHES} · 🪙 ${MOTW_TOKENS}`} · new mode in ${fmtDuration(motwEnds() - Date.now())}</small></span><button class="primary sm" data-motw>Play</button></div>`; })()}
-    ${eventRow()}
-    ${holidayRow()}
-    ${replayCount || store.get('matchHistory', []).length ? `<button class="hs-tile banner-row hs-replay" data-lastreplay><span class="hs-ic">🎬</span><span class="hs-txt"><b>Match history & replays</b><small>Your last matches: results, scores, and replays from any angle</small></span><span class="hm-arrow">›</span></button>` : ''}
-    ${!tutorialDone() ? '<button class="hs-tile hs-tutorial banner-row" data-tutorial><span class="hs-ic">🎓</span><span class="hs-txt"><b>New here? Take the 1-minute tutorial</b><small>Learn the controls in the Practice Range · 🪙 ' + TUTORIAL_TOKENS + '</small></span><span class="hm-arrow">›</span></button>' : ''}
-    ${canInstall() ? '<button class="hs-tile hs-install banner-row" data-install><span class="hs-ic">📲</span><span class="hs-txt"><b>Install the app</b><small>Trigger Happy on your home screen, full screen</small></span><span class="hm-arrow">›</span></button>' : ''}
-    </div>`;
-  side.innerHTML = `
-    <div class="today-row">
-      <div class="hs-tile hs-daily ${login.claimed ? '' : 'ready'}">
-        <span class="hs-ic">🎁</span>
-        <span class="hs-txt"><b>${login.claimed ? `Day ${login.day} claimed` : `Day ${login.day} reward`}</b><small>${login.claimed ? `Back tomorrow · 🔥 ${login.streak}-day streak` : `🪙 ${login.reward}${login.wrap ? ' + Ember wrap' : ''}${login.streak > 1 ? ` · 🔥 ${login.streak}` : ''}`}</small></span>
-        ${login.claimed ? '' : '<button class="primary sm" data-claim>Claim</button>'}
-      </div>
-      <button class="hs-tile hs-chal" data-go="missions">
-        <span class="hs-ic">🎯</span>
-        <span class="hs-txt"><b>Challenges ${doneN}/3</b><span class="hs-minis">${daily.list.map((c) => `<i class="${c.done ? 'done' : ''}"><u style="width:${(c.have / c.goal) * 100}%"></u></i>`).join('')}</span><small>New in ${fmtDuration(daily.resetsIn)}</small></span>
-      </button>
-      <button class="hs-tile hs-level" data-go="missions" title="Earn XP from kills, headshots, matches, wins and daily challenges">
-        ${levelBadge(lv.level, false).replace('lvl-badge', 'lvl-badge big')}
-        <span class="hs-txt"><b>${esc(lv.rank.name)} · Lv ${lv.level}</b><span class="hs-bar"><i style="width:${lv.pct * 100}%"></i></span><small>Season tier ${seasons.info().tier} · ${lv.need ? `${(lv.need - lv.into).toLocaleString()} XP to go` : 'Max level'}</small></span>
-      </button>
-    </div>`;
-  // (handlers for all three parts)
-  const parts = [el, side, bottom];
-  el = { querySelector: (q) => parts.map((p) => p.querySelector(q)).find(Boolean) || null, querySelectorAll: (q) => parts.flatMap((p) => [...p.querySelectorAll(q)]) };
-  el.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => showPane(b.dataset.go); });
-  const c = el.querySelector('[data-claim]');
-  if (c) c.onclick = doClaim;
   el.querySelector('[data-quick]').onclick = quickPlay;
-  const lr = el.querySelector('[data-lastreplay]');
-  if (lr) lr.onclick = () => openReplays();
-  const tu = el.querySelector('[data-tutorial]');
-  if (tu) tu.onclick = () => startPractice(true);
   el.querySelector('[data-ranked]').onclick = playRanked;
-  el.querySelector('[data-feat]').onclick = playFeatured;
-  el.querySelector('[data-motw]').onclick = playMotw;
-  const olBtn = el.querySelector('[data-ownerlive]');
-  if (olBtn) olBtn.onclick = () => { const l = liveEvent.live2(); if (l) joinCode(l.lobby); };
-  const phBtn = el.querySelector('[data-playhour]');
-  if (phBtn) phBtn.onclick = () => joinGameNight();
-  const motdBtn = el.querySelector('[data-motd]');
-  if (motdBtn) motdBtn.onclick = () => {
-    const m = liveEvent.currentMotd();
-    if (!m) return;
-    if (m.go === 'link' && m.url) window.open(m.url, '_blank', 'noopener');
-    else if (m.go === 'play') quickPlay();
-    else if (m.go) showPane(m.go);
-  };
-  const motdX = el.querySelector('[data-motd-x]');
-  if (motdX) motdX.onclick = () => { store.set('motdHidden', liveEvent.currentMotd().id); showPane('play'); };
-  const evBtn = el.querySelector('[data-event]');
-  if (evBtn) evBtn.onclick = playEvent;
-  const ins = el.querySelector('[data-install]');
-  if (ins) ins.onclick = installApp;
-  const g = el.querySelector('[data-gn]');
-  if (g) g.onclick = joinGameNight;
-  const r = el.querySelector('[data-remind]');
-  if (r) r.onclick = async () => {
-    const on = await gameNight.setRemind(!gameNight.remind);
-    toast(on ? 'We\'ll ping you when Game Night starts (while the game is open in a tab).' : 'Game Night reminder off');
-    renderHome();
-  };
 }
 function quickLabel() {
   const best = browser.list().filter((s) => s.players < s.max)[0];
@@ -383,6 +240,7 @@ const randomMap = () => { const maps = MAP_ORDER.filter((m) => m !== 'range'); r
 async function joinCode(code) { $('join-code').value = code; return joinLobby(); }
 async function quickPlay() {
   if (busy) return;
+  if (gameNight.isLive()) return joinGameNight(); // during Game Night everyone plays in one server
   status('Finding a match…');
   const open = await freshServers();
   // Busiest first; a server that turns out to be gone is skipped (and dropped from the list).
@@ -435,54 +293,6 @@ function welcomeBack() {
 }
 setTimeout(welcomeBack, 1500);
 
-// ---------- Getting players together ----------
-// The owner's "Call everyone" (liveevent.js): join their match in one click.
-function ownerLiveCard() {
-  const l = liveEvent.live2();
-  if (!l || (net && net.code === l.lobby)) return '';
-  return `<div class="hs-tile owner-live"><span class="hs-ic">♛</span><span class="hs-txt"><b>GIGACHAD is playing right now!</b><small>Jump into the owner's match</small></span><button class="primary" data-ownerlive>Join</button></div>`;
-}
-// Play Hour: the daily Game Night, shown big from 3 hours before, with its bonus.
-const PLAY_HOUR_TOKENS = 200;
-function playHourCard() {
-  const w = gameNight.window();
-  if (!w) return '';
-  const live = w.live, soon = !live && w.start - Date.now() < 3 * 3600e3;
-  if (!live && !soon) return '';
-  const paid = store.get('playHourDay', '') === new Date().toDateString();
-  const n = browser.list().filter((s) => s.gn).reduce((a, s) => a + s.players, 0);
-  const at = new Date(w.start).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  return `<div class="hs-tile play-hour ${live ? 'live' : ''}"><span class="hs-ic">🎮</span><span class="hs-txt"><b>${live ? 'PLAY HOUR IS LIVE' : `Play Hour in ${fmtDuration(w.start - Date.now())}`}</b><small>${live ? `Everyone plays together right now${n ? ` · ${n} playing` : ''}` : `Everyone plays together at ${at}`}${paid ? ' · today\'s bonus earned ✓' : ` · 🪙 ${PLAY_HOUR_TOKENS} for your first match`}</small></span>${live ? '<button class="primary" data-playhour>Join</button>' : ''}</div>`;
-}
-
-// The owner's message of the day (liveevent.js): pinned on top of the Play screen until they change it
-// (or you hide that one).
-function motdCard() {
-  const m = liveEvent.currentMotd(store.get('motdHidden', ''));
-  if (!m) return '';
-  return `<div class="hs-tile motd-card"><span class="hs-ic">📌</span><span class="hs-txt">${m.title ? `<b>${esc(m.title)}</b>` : ''}<span>${esc(m.text)}</span></span>
-    ${m.go ? `<button class="primary sm" data-motd>${esc(m.btn || (m.go === 'link' ? 'Open' : 'Go'))}${m.go === 'link' ? ' ↗' : ''}</button>` : ''}<button class="ghost sm" data-motd-x title="Hide this message">✕</button></div>`;
-}
-
-// The owner's event (liveevent.js): a row on the home screen while it runs.
-function eventRow() {
-  const e = liveEvent.live();
-  if (!e) return '';
-  const bits = [e.tokens > 1 ? `🪙 ${e.tokens}x tokens on everything you earn` : '', MAPS[e.map] ? `🗺 ${esc(MAPS[e.map].name)}` : '', MODES[e.mode] ? `🎮 ${esc(MODES[e.mode].name)}` : ''].filter(Boolean).join(' · ');
-  return `<div class="hs-tile banner-row hs-event"><span class="hs-ic">🎉</span><span class="hs-txt"><b>${esc(e.name)}</b><small>${bits} · ends in ${fmtDuration(e.until - Date.now())}</small></span>${MAPS[e.map] || MODES[e.mode] ? '<button class="primary sm" data-event>Play</button>' : ''}</div>`;
-}
-// Join a server playing the event's mode / map, or start one.
-async function playEvent() {
-  const e = liveEvent.live();
-  if (busy || !e) return;
-  const mode = MODES[e.mode] ? e.mode : 'ffa', map = MAPS[e.map] ? e.map : null;
-  status(`Finding a ${e.name} server…`);
-  const s = (await freshServers()).filter((x) => x.mode === mode && (!map || x.mapId === map || x.map === MAPS[map].name) && x.players < x.max)[0];
-  if (s) return joinCode(s.code);
-  status('');
-  hostLobby({ name: `🎉 ${e.name}`, mode, map: map || randomMap(), max: 12, bots: 6, rotate: !map, vis: 'public' });
-}
-
 // Ranked division armor (costumes.js rk_*): yours once your best rating has reached that division.
 function grantRankArmor() {
   const best = myRanked().best || 0;
@@ -490,27 +300,6 @@ function grantRankArmor() {
   for (const d of got) toast(`${d.icon} ${d.name} Armor unlocked! Wear it in Locker Room → Costumes.`);
 }
 
-// Today's featured mode: a public server already playing it, or a new one with bots.
-async function playFeatured() {
-  if (busy) return;
-  const mode = featuredMode();
-  status(`Finding a ${MODES[mode].name} server…`);
-  const s = (await freshServers()).filter((x) => x.mode === mode)[0];
-  if (s) return joinCode(s.code);
-  status('');
-  hostLobby({ name: `⭐ ${MODES[mode].name}`, mode, map: randomMap(), max: 12, bots: 6, rotate: true, vis: 'public' });
-}
-// Mode of the week: join a server playing it, or start one (public, with bots).
-async function playMotw() {
-  if (busy) return;
-  const w = motwNow();
-  status(`Finding a ${w.name} server…`);
-  const s = (await freshServers()).filter((x) => x.motw === w.id)[0];
-  if (s) return joinCode(s.code);
-  status('');
-  hostLobby({ name: `${w.icon} ${w.name}`, mode: w.mode, map: randomMap(), max: 12, bots: 6, rotate: true, vis: 'public', rules: { ...w.rules, rulesName: w.name }, motw: w.id });
-}
-const motwProgress = () => { const p = store.get('motw', { week: '', n: 0, paid: false }), w = motwNow(); return p.week === w.id + motwEnds() ? p : { week: w.id + motwEnds(), n: 0, paid: false }; };
 // Everyone in one server: join the busiest Game Night server with room, or start it.
 async function joinGameNight() {
   if (busy) return;
@@ -520,70 +309,6 @@ async function joinGameNight() {
   status('');
   hostLobby({ name: GN_NAME, mode: 'ffa', map: randomMap(), max: 12, bots: 6, rotate: true, vis: 'public', gn: true });
 }
-function doClaim() {
-  const r = claimLogin();
-  if (!r) return;
-  toast(`Day ${r.day} reward: 🪙 ${r.reward} + 100 XP${r.wrap ? ' and the Ember wrap!' : ''}`);
-  renderChip();
-  if (menuPane === 'missions') renderMissions();
-}
-// Season pass track (top of Missions).
-const seasonItemName = (it) => (it.kind === 'wrap' ? camoOf(it.id).name + ' wrap' : ((COSMETICS[it.kind] || []).find((c) => c.id === it.id) || {}).name + ' banner');
-const seasonItemBg = (it) => (it.kind === 'wrap' ? camoSwatch(camoOf(it.id)) : bannerOf(it.id).bg);
-function seasonHtml() {
-  const s = seasons.info();
-  const cells = Array.from({ length: TIERS }, (_, i) => {
-    const tier = i + 1, it = s.items[tier], got = tier <= s.tier, next = tier === s.tier + 1;
-    return `<div class="sp-cell ${got ? 'got' : ''} ${next ? 'next' : ''} ${it ? 'item' : ''}" title="Tier ${tier}: ${it ? esc(seasonItemName(it)) + ' + ' : ''}${tierTokens(tier)} tokens">
-      <small>${tier}</small>${it ? `<i style="background:${seasonItemBg(it)}"></i>` : `<b>🪙${tierTokens(tier)}</b>`}</div>`;
-  }).join('');
-  const nextItem = Object.keys(s.items).map(Number).find((x) => x > s.tier);
-  return `<div class="card sp" style="--sp:${s.color}">
-    <div class="dl-head"><h3>Season ${s.n}: ${esc(s.name)}</h3><span>Tier ${s.tier} / ${TIERS}</span><small>Ends in ${fmtDuration(s.end - Date.now())}</small></div>
-    <span class="hs-bar big sp-bar"><i style="width:${s.done ? 100 : (s.into / s.need) * 100}%"></i></span>
-    <small class="sp-sub">${s.done ? '✓ Season complete! You earned the season badge.' : `${(s.need - s.into).toLocaleString()} XP to tier ${s.tier + 1}${nextItem ? ` · next item at tier ${nextItem}: ${esc(seasonItemName(s.items[nextItem]))}` : ''}`}</small>
-    <div class="sp-track">${cells}</div>
-    <p class="note">Free for everyone. A new season starts every Monday. All XP you earn this season fills it (${s.n <= 1 ? '1,000 XP a tier' : `${tierXp(1).toLocaleString()} XP for tier 1, 100 more for each tier after`}; kills on bots give less XP than kills on players). Every tier pays tokens; season wraps and banners can't be bought and won't come back. Tier ${TIERS} earns the Season ${s.n} badge.</p>
-  </div>`;
-}
-function dailyHtml() {
-  const lv = myLevel(), login = loginState(), daily = dailyChallenges();
-  const days = LOGIN_REWARDS.map((r, i) => {
-    const d = i + 1, got = login.claimed ? d <= login.day : d < login.day, now = !login.claimed && d === login.day;
-    return `<div class="dl-day ${got ? 'got' : ''} ${now ? 'now' : ''}"><small>Day ${d}</small><b>🪙 ${r}</b>${d === 7 ? `<em title="First time only">${ownsWrap(STREAK_WRAP) ? '★' : '+ Ember wrap'}</em>` : ''}</div>`;
-  }).join('');
-  const chal = daily.list.map((c) => `<div class="ms ${c.done ? 'done' : ''}">
-      <div class="ms-info"><b>${c.done ? '✓ ' : ''}${esc(c.text)}</b><small>${['Easy', 'Medium', 'Hard'][c.tier]} · +${c.xp} XP</small></div>
-      <div class="ms-bar"><i style="width:${(c.have / c.goal) * 100}%"></i></div>
-      <div class="ms-prog">${c.have}/${c.goal}</div>
-      <div class="ms-reward">🪙 ${c.tokens}</div></div>`).join('');
-  const ladder = RANKS.map((r) => `<div class="dl-rank ${lv.rank.id === r.id ? 'cur' : lv.level >= r.min ? 'got' : ''}" style="--rk:${r.color}"><b>${esc(r.name)}</b><small>Level ${r.min}+</small>${r.wrap ? `<em>${esc(camoOf(r.wrap).name)} wrap</em>` : '<em>Start</em>'}</div>`).join('');
-  return `<div class="daily">
-    ${seasonHtml()}
-    <div class="card dl-login"><div class="dl-head"><h3>Daily login</h3><span>🔥 ${login.claimed || login.streak > 1 ? login.streak : 0}-day streak</span>${login.claimed ? '<small>Claimed today · come back tomorrow</small>' : '<button class="primary" data-claim>Claim today\'s reward</button>'}</div>
-      <div class="dl-days">${days}</div><p class="note">Log in every day to grow your streak. Miss a day and it starts over at day 1.</p></div>
-    <div class="card dl-chal"><div class="dl-head"><h3>Daily challenges</h3><small>New ones in ${fmtDuration(daily.resetsIn)} · same for everyone today</small></div>
-      <div class="missions">${chal}</div><p class="note">${daily.bonus ? `✓ All done: +${ALL_DAILY_BONUS} bonus tokens earned.` : `Finish all 3 for +${ALL_DAILY_BONUS} bonus tokens.`}</p></div>
-    <div class="card dl-level"><div class="dl-head"><h3>${levelBadge(lv.level)} ${esc(lv.rank.name)} · Level ${lv.level}</h3><small>${lv.need ? `${(lv.need - lv.into).toLocaleString()} XP to level ${lv.level + 1}` : 'Max level'}</small></div>
-      <span class="hs-bar big"><i style="width:${lv.pct * 100}%"></i></span>
-      <div class="dl-ranks">${ladder}</div>
-      <p class="note">XP: kill 100 · headshot +25 · multi-kill +50 · finish a match 250 · win +250 · daily login 100. Every level pays tokens; each new rank unlocks a wrap.</p></div>
-  </div>`;
-}
-
-// ---------- Holiday events ----------
-// On now: a row on the home screen. Otherwise, one coming up within a week.
-function holidayRow() {
-  const on = activeHolidays();
-  const done = new Set(store.get('holDone', []));
-  if (on.length) {
-    return on.map((h) => `<div class="hs-tile banner-row hs-holiday"><span class="hs-ic">${h.icon}</span><span class="hs-txt"><b>${esc(h.name)} event · ${esc(h.greet)}</b><small>${esc(h.who)} · ${h.noXp ? '' : `${HOLIDAY_XP}x XP · `}${h.extra ? esc(h.extra) + ' · ' : ''}${done.has(h.id + h.year) ? '✓ banner earned' : `finish a match for the ${esc(h.name)} banner + 🪙 ${HOLIDAY_TOKENS}`} · ends in ${fmtDuration(h.end - Date.now())}</small></span></div>`).join('');
-  }
-  const next = upcomingHolidays(1)[0];
-  if (next && next.start - Date.now() < 7 * 86400000) return `<div class="hs-tile banner-row hs-holiday soon"><span class="hs-ic">${next.icon}</span><span class="hs-txt"><b>Coming up: ${esc(next.name)}</b><small>${esc(next.who)} · holiday event starts in ${fmtDuration(next.start - Date.now())}</small></span></div>`;
-  return '';
-}
-
 // ---------- Weekly leaderboard ----------
 let lbBoard = ['kills', 'wins', 'heads', 'clans', 'aim', 'ranked'].includes(store.get('lbBoard', 'kills')) ? store.get('lbBoard', 'kills') : 'kills', lbWhich = 'cur', lbMode = '', lbT = 0;
 let lbCourse = COURSES[store.get('lbCourse', 'grid')] ? store.get('lbCourse', 'grid') : 'grid'; // Training board: which course
@@ -661,9 +386,7 @@ function renderChip() {
   $('chip-name').innerHTML += badge(roles.myRole(), true);
   $('chip-dot').style.background = settings.color;
   $('chip-tokens').textContent = '🪙 ' + getTokens();
-  $('chip-name').insertAdjacentHTML('afterbegin', levelBadge(myLevel().level));
   renderHome();
-  updateMissionCount();
   if (profiles.social) profiles.publish(myProfile());
 }
 
@@ -952,9 +675,9 @@ function myProfile() {
   for (const [k, v] of Object.entries(st)) if (k.startsWith('w_') && WEAPONS[k.slice(2)] && v > favKills) { fav = k.slice(2); favKills = v; }
   const m = fav && settings.mods[fav];
   return {
-    name: settings.name || 'Player', color: settings.color, level: myLevel().level, kills: st.kills || 0, deaths: st.deaths || 0,
+    name: settings.name || 'Player', color: settings.color, kills: st.kills || 0, deaths: st.deaths || 0,
     wins: st.wins || 0, matches: st.matches || 0, heads: st.headshots || 0, streak: st.bestStreak || 0, fav, favKills,
-    banner: getCos().banner, wrap: (m && m.camo) || '', seasons: seasons.badges(), since: store.get('firstPlayed', 0),
+    banner: getCos().banner, wrap: (m && m.camo) || '', since: store.get('firstPlayed', 0),
     sr: myRanked().sr, srPlayed: myRanked().played,
     ach: achievements.showcase(), achN: achievements.count(),
     cos: lookOnly(getCos()), title: myCard().title, stats: myCard().stats, pk: st.playerKills || 0,
@@ -972,10 +695,9 @@ async function openProfile(tag) {
   const p = mine ? { ...myProfile(), tag: social.tag } : await profiles.fetch(tag);
   if (pop.classList.contains('hidden')) return;
   if (!p) { body.innerHTML = `<div class="pf-loading"><b>${esc(tag)}</b><br>No profile yet. It shows up after they play with a recent version of the game.</div>`; return; }
-  const lv = { level: p.level || 1, rank: rankOfLevel(p.level || 1) };
   const role = roles.roleOfTag(p.tag), champ = leaderboard.isChamp(p.tag);
   const isFriend = [...social.friends.values()].some((f) => f.tag.toLowerCase() === p.tag.toLowerCase());
-  const extra = { rankName: lv.rank.name, badges: `${badge(role)}${champ ? '<span class="chip">🏆 Weekly champion</span>' : ''}` };
+  const extra = { rankName: p.srPlayed >= PLACEMENTS ? divisionOf(p.sr).name : '', badges: `${badge(role)}${champ ? '<span class="chip">🏆 Weekly champion</span>' : ''}` };
   body.innerHTML = `${cardHtml(p, extra)}
     <div class="pf-foot"><small>${p.since ? 'Playing since ' + new Date(p.since).toLocaleDateString([], { month: 'short', year: 'numeric' }) : ''}</small>
       <button id="pf-save" title="Save this card as a picture">⬇ Save image</button>${mine ? '<button id="pf-edit">Edit card</button>' : ''}
@@ -1018,26 +740,6 @@ function renderInvite() {
   const share = $('inv-share');
   if (share) share.onclick = () => navigator.share({ title: 'Trigger Happy', text: `Play Trigger Happy with me! We both get ${INVITE_TOKENS} tokens.`, url: $('inv-link').value }).catch(() => {});
 }
-// Share button (top bar): the game link as a QR code. With a gamertag it's your invite link.
-function openShare() {
-  const n = invites.count(), url = invites.link(location.origin + location.pathname);
-  $('share-note').innerHTML = social.tag && n < MAX_INVITES
-    ? `Scan with a phone camera, or send the link. New players who join through it and finish a match get you <b>both</b> 🪙 ${INVITE_TOKENS} (${n} / ${MAX_INVITES} so far).`
-    : 'Scan with a phone camera, or send the link to a friend.';
-  $('share-qr').innerHTML = qrSvg(url);
-  $('share-link').value = url;
-  $('share-copy').textContent = 'Copy link';
-  $('share-native').classList.toggle('hidden', !navigator.share);
-  $('share-pop').classList.remove('hidden');
-}
-$('btn-share').onclick = openShare;
-$('share-close').onclick = () => $('share-pop').classList.add('hidden');
-$('share-pop').onclick = (e) => { if (e.target.id === 'share-pop') $('share-pop').classList.add('hidden'); };
-$('share-link').onfocus = (e) => e.target.select();
-$('share-copy').onclick = async () => {
-  try { await navigator.clipboard.writeText($('share-link').value); $('share-copy').textContent = 'Copied!'; } catch { $('share-link').select(); }
-};
-$('share-native').onclick = () => navigator.share({ title: 'Trigger Happy', text: 'Play Trigger Happy with me!', url: $('share-link').value }).catch(() => {});
 // ---------- Clans ----------
 let clanForm = 'create';
 function renderClan() {
@@ -1419,7 +1121,7 @@ social.ready.then(() => { if (!social.tag && !sessionStorage.getItem('tagLater')
 // Mode and map pickers are tap targets rather than dropdowns (much easier on touch screens).
 function renderModes() {
   $('mode-tiles').innerHTML = MODE_ORDER.map((id) =>
-    `<button class="tile ${id === settings.mode ? 'sel' : ''} ${id === featuredMode() ? 'feat' : ''}" data-mode="${id}">${id === featuredMode() ? '⭐ ' : ''}${MODES[id].name}${id === featuredMode() ? `<small>featured today · ${FEATURED_XP}x XP</small>` : MODES[id].teams ? '<small>teams</small>' : ''}</button>`).join('');
+    `<button class="tile ${id === settings.mode ? 'sel' : ''}" data-mode="${id}">${MODES[id].name}${MODES[id].teams ? '<small>teams</small>' : ''}</button>`).join('');
   $('mode-tiles').querySelectorAll('[data-mode]').forEach((b) => {
     b.onclick = () => { settings.mode = b.dataset.mode; store.set('mode', settings.mode); renderModes(); };
   });
@@ -1536,15 +1238,17 @@ function renderServers() {
     el.innerHTML = `<div class="sv-empty">${st === 'connecting' ? 'Looking for servers…' : filtered && browser.list().length ? 'No servers match your filters.' : 'No public servers right now. Create one and your friends (or anyone) can join!'}</div>`;
     return;
   }
-  el.innerHTML = list.map((s) => {
+  el.innerHTML = '<div class="sv-row sv-th"><span>Server</span><span>Mode</span><span>Map</span><span>Region</span><span>Players</span><span></span></div>' + list.map((s) => {
     const full = s.players >= s.max;
     const mode = MODES[s.mode] ? MODES[s.mode].name : s.mode;
     const map = MAPS[s.map] ? MAPS[s.map].name : s.map;
     return `<div class="sv-row">
-      <div class="sv-main"><b>${s.gn ? '🌙 ' : ''}${esc(s.name)}${s.ranked ? ` ${srBadge(s.sr || 1000)}` : ''}</b><small>${s.mode === featuredMode() ? '⭐ ' : ''}${esc(mode)} · ${esc(map)}${s.rules ? ` · <em class="sv-rules">${esc(s.rules)}</em>` : ''}${fr.has(s.code) ? ` · <span class="sv-friends">👥 ${fr.get(s.code).map(esc).join(', ')}</span>` : ''}</small></div>
-      ${s.region || pings.get(s.code) ? `<span class="sv-region">${esc(s.region || '')}${pingHtml(pings.get(s.code))}</span>` : '<span></span>'}
+      <div class="sv-main"><b>${s.gn ? '🌙 ' : ''}${esc(s.name)}${s.ranked ? ` ${srBadge(s.sr || 1000)}` : ''}</b>${s.rules || fr.has(s.code) ? `<small>${s.rules ? `<em class="sv-rules">${esc(s.rules)}</em>` : ''}${s.rules && fr.has(s.code) ? ' · ' : ''}${fr.has(s.code) ? `<span class="sv-friends">👥 ${fr.get(s.code).map(esc).join(', ')}</span>` : ''}</small>` : ''}</div>
+      <span class="sv-mode">${esc(mode)}</span>
+      <span class="sv-map">${esc(map)}</span>
+      <span class="sv-reg">${s.region || pings.get(s.code) ? `<span class="sv-region">${esc(s.region || '')}${pingHtml(pings.get(s.code))}</span>` : ''}</span>
       <div class="sv-players ${full ? 'full' : ''}">${s.players}/${s.max}${s.bots ? `<small>+${s.bots} bots</small>` : ''}</div>
-      ${s.mode === 'tourney' || s.mode === 'br' || s.watch ? `<button data-watch="${esc(s.code)}" title="Watch without playing">👁 Watch</button>` : ''}<button class="primary" data-join="${esc(s.code)}" ${full ? 'disabled' : ''}>${full ? 'Full' : 'Join'}</button>
+      <div class="sv-act">${s.mode === 'tourney' || s.mode === 'br' || s.watch ? `<button data-watch="${esc(s.code)}" title="Watch without playing">👁</button>` : ''}<button class="primary" data-join="${esc(s.code)}" ${full ? 'disabled' : ''}>${full ? 'Full' : 'Join'}</button></div>
     </div>`;
   }).join('');
   el.querySelectorAll('[data-join]').forEach((b) => { b.onclick = () => { $('join-code').value = b.dataset.join; joinLobby(); }; });
@@ -1575,10 +1279,9 @@ function setPublic(v) {
 
 // Menu sections. Phones show the section buttons as a bottom bar.
 const PANE_INFO = {
-  play: ['Play', 'Quick Play, ranked, the featured mode of the day, or pick a server.'],
+  play: ['Play', 'Quick Play, ranked, or pick a server.'],
   loadout: ['Loadout', 'One weapon per slot. Changes apply the next time you spawn.'],
-  character: ['Locker Room', 'Your look: costumes, gun skins, wraps and cosmetics. Earn tokens from missions to unlock more.'],
-  missions: ['Missions', 'The season pass, daily rewards and challenges, your level and missions. All of them pay tokens.'],
+  character: ['Locker Room', 'Your look: costumes, gun skins, wraps, cosmetics, your player card and achievements.'],
   shop: ['Shop', 'Everything you can buy with tokens. Prices never change and nothing leaves the shop. You can gift items and tokens to friends too.'],
   leaderboard: ['Leaderboard', 'Top players by kills, wins and headshots: this week, last week or all time, in every mode or just one.'],
   friends: ['Friends', 'Add friends by gamertag, see who\'s online, party up and chat.'],
@@ -1598,7 +1301,6 @@ function showPane(name) {
   if (opened) { opened.classList.remove('enter'); void opened.offsetWidth; opened.classList.add('enter'); clearTimeout(showPane.t); showPane.t = setTimeout(() => opened.classList.remove('enter'), 700); }
   if (name === 'character') { if (settingsUI) settingsUI.tryOn = null; renderCharacter(); }
   renderChip();
-  if (name === 'missions') renderMissions();
   if (name === 'shop') shop.render();
   if (name === 'play') { browser.start(); renderServers(); }
   if (name === 'friends') renderFriends();
@@ -1609,8 +1311,6 @@ function showPane(name) {
 document.querySelectorAll('#menu-nav [data-pane]').forEach((b) => { b.onclick = () => showPane(b.dataset.pane); });
 $('player-chip').onclick = () => showPane('character');
 
-game.onLevel = () => { if (net) net.send({ t: 'cos', c: myCos() }); };
-onProgress((e) => { if (e.type !== 'xp' && !game.active) renderChip(); });
 setInterval(() => { if (!game.active && menuPane === 'play') renderHome(); }, 60000);
 
 game.loadMap(settings.map);
@@ -1686,27 +1386,17 @@ function newNet() {
   return n;
 }
 
-// Highlight clips: on computers (not Low-end graphics), in real matches.
-function startHighlights() {
-  highlights.resetMatch();
-  if (opts.recordClips && !mobile && game.gfx !== 'potato' && net && !net.practice && !game.spectating) highlights.start(game.renderer.domElement);
-}
-game.onMoment = (m) => highlights.moment(m.score, m.label);
-game.onRendered = (now) => highlights.frame(now);
 game.onMatchStart = () => {
-  highlights.resetMatch();
   // Holiday greeting, once per holiday per session.
   for (const h of activeHolidays()) {
     if (holGreeted.has(h.id)) continue;
     holGreeted.add(h.id);
-    chat.system(`${h.icon} ${h.greet} Holiday event: ${h.noXp ? '' : `${HOLIDAY_XP}x XP, and `}finish a match for the ${h.name} banner${h.extra ? `. Also: ${h.extra}` : ''}.`);
+    chat.system(`${h.icon} ${h.greet} Holiday event: finish a match for the ${h.name} banner${h.extra ? `. Also: ${h.extra}` : ''}.`);
   }
 };
 const holGreeted = new Set();
-highlights.onChange = () => { game.highlight = highlights.best; };
 
 function enterGame() {
-  setTimeout(startHighlights, 0);
   $('menu').classList.add('hidden');
   if (!game.spectating && !net.practice) social.setWhere('lobby', net.code); // friends see you're in a match and can join
   $('pause-code').textContent = opts.streamer ? '•••••' : net.code;
@@ -1896,11 +1586,6 @@ function renderModNav() {
   if (!staff && menuPane === 'mod') showPane('play');
 }
 moderation.init(social);
-seasons.onTier = (e) => {
-  const what = e.item ? ` + ${seasonItemName(e.item)}` : '';
-  if (game.active) game.hud.mission(`Season tier ${e.tier}`, `+${e.tokens} tokens${e.item ? ' · new ' + (e.item.kind === 'wrap' ? 'wrap' : 'banner') + '!' : ''}`, `SEASON ${e.season.n}`);
-  else toast(`Season tier ${e.tier}: 🪙 ${e.tokens}${what}`);
-};
 profiles.init(social);
 community.init(social);
 clans.init(social);
@@ -2019,18 +1704,9 @@ leaderboard.onChampion = (boards) => {
   else toast(msg);
   renderChip();
 };
-// Double XP in Game Night servers while it's live.
-setXpBoost(() => !game.active ? 1 : (game.rules.gn && gameNight.isLive() ? GN_XP : 1) * (game.rules.mode === featuredMode() ? FEATURED_XP : 1) * (activeHolidays().some((h) => !h.noXp) ? HOLIDAY_XP : 1));
 // Finishing a match in a Game Night server earns the Midnight wrap (once).
 game.onMatchTracked = () => {
   invites.matchDone(settings.name);
-  // Mode of the week: matches on a server playing it count toward the weekly tokens.
-  if (game.rules.motw && game.rules.motw === motwNow().id) {
-    const p = motwProgress();
-    p.n = Math.min(MOTW_MATCHES, p.n + 1);
-    if (p.n >= MOTW_MATCHES && !p.paid) { p.paid = true; addTokens(MOTW_TOKENS); game.hud.mission(`${motwNow().icon} Mode of the week: ${motwNow().name}`, `+${MOTW_TOKENS} tokens`, 'WEEKLY MODE'); }
-    store.set('motw', p);
-  }
   // Holiday events: the holiday's banner and some tokens for the first match of each holiday.
   const holDone = new Set(store.get('holDone', []));
   for (const h of activeHolidays()) {
@@ -2042,26 +1718,16 @@ game.onMatchTracked = () => {
     game.hud.mission(`${h.icon} ${h.name} banner unlocked`, `+${HOLIDAY_TOKENS} tokens · ${h.greet}`, 'HOLIDAY EVENT');
   }
   store.set('holDone', [...holDone]);
-  if (game.rules.mode === featuredMode()) {
-    const paid = claimFeatured();
-    if (paid) game.hud.mission(`Featured mode: ${MODES[game.rules.mode].name}`, `+${paid} tokens`, 'DAILY FEATURED');
-  }
   if (game.rules.gn && gameNight.isLive() && grantWrap('midnight')) game.hud.mission('Midnight wrap unlocked', 'Played Game Night', 'GAME NIGHT');
-  // Play Hour bonus: your first Game Night match each day
-  if (game.rules.gn && gameNight.isLive() && store.get('playHourDay', '') !== new Date().toDateString()) {
-    store.set('playHourDay', new Date().toDateString());
-    addTokens(PLAY_HOUR_TOKENS);
-    game.hud.mission('Play Hour bonus', `+${PLAY_HOUR_TOKENS} tokens · thanks for playing together!`, 'PLAY HOUR');
-  }
 };
 gameNight.on((e) => {
   if (e.type === 'start') {
-    const msg = `🌙 Game Night is live! ${GN_XP}x XP in the Game Night server.`;
+    const msg = '🌙 Game Night is live! Everyone plays in one server.';
     if (net && !net.practice) {
-      chat.system(game.rules.gn ? `🌙 Game Night is live: ${GN_XP}x XP in this server!` : `${msg} Join it from the menu (Servers → Join game night).`);
+      chat.system(game.rules.gn ? '🌙 Game Night is live in this server!' : `${msg} Find it in the server list (🌙).`);
       game.hud.say('🌙 GAME NIGHT IS LIVE');
     } else toast(msg);
-    gameNight.notify('Game Night is live! Hop on: everyone plays in one server, double XP.');
+    gameNight.notify('Game Night is live! Hop on: everyone plays in one server.');
   } else if (e.type === 'soon') {
     const mins = Math.max(1, Math.round((e.w.start - Date.now()) / 60000));
     if (!net) toast(`🌙 Game Night starts in ${mins} min`);
@@ -2331,38 +1997,9 @@ moderation.onRename = (r) => {
 };
 
 // ---------- Replay theater (replay.js) ----------
-// Saved matches (the last 5, on this device): the home screen tile opens the list.
-var replayCount = 0; // var: the home screen renders before this line runs
-const countReplays = () => listReplays().then((l) => { const n = Math.max(l.length, game.recorder.last ? 1 : 0); if (n !== replayCount) { replayCount = n; renderHome(); } });
-setTimeout(countReplays, 1500);
-// Match history (game.js trackMatchEnd, last 20) with the replays still saved (the last 5); replays of
-// matches you only watched are listed too.
-async function openReplays() {
-  const list = await listReplays(), saved = new Set(list.map((r) => r.at)), hist = store.get('matchHistory', []);
-  if (!list.length && !hist.length && game.recorder.last) { openTheater(game.recorder.last, 'Your last match'); return; }
-  const nm = (mode, map) => `${esc(MODES[mode] ? MODES[mode].name : mode)} · ${esc(MAPS[map] ? MAPS[map].name : map)}`;
-  const when = (t) => new Date(t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-  const linked = new Set(hist.map((h) => h.rec));
-  const watched = list.filter((r) => !linked.has(r.at));
-  const kd = (h) => (h.k / Math.max(1, h.d)).toFixed(2);
-  const pop = document.createElement('div');
-  pop.className = 'overlay th-list';
-  pop.innerHTML = `<div class="panel"><div class="hp-head"><h2>🎬 MATCH HISTORY</h2><small>Your last ${hist.length} matches on this device · replays are kept for the last 5</small></div>
-    ${hist.length ? `<div class="mh-sum"><span><b>${hist.filter((h) => h.won).length}</b> wins</span><span><b>${hist.reduce((n, h) => n + h.k, 0)}</b> kills</span><span><b>${(hist.reduce((n, h) => n + h.k, 0) / Math.max(1, hist.reduce((n, h) => n + h.d, 0))).toFixed(2)}</b> K/D</span></div>` : ''}
-    <div class="mh-list">${hist.map((h) => `<div class="mh-row ${h.won ? 'won' : ''}"><span class="mh-res">${h.won ? '🏆' : `#${h.place}`}<small>${h.won ? 'Won' : `of ${h.of}`}</small></span>
-      <span class="mh-txt"><b>${nm(h.mode, h.map)}${h.ranked ? ' · ♛ Ranked' : ''}</b><small>${when(h.at)} · ${h.k} kills · ${h.d} deaths · K/D ${kd(h)}${h.sc && h.sc !== h.k ? ` · ${h.sc} pts` : ''}</small></span>
-      ${h.rec && saved.has(h.rec) ? `<button class="primary sm" data-at="${h.rec}">▶ Watch</button>` : '<small class="mh-none">no replay</small>'}</div>`).join('')}
-    ${watched.map((r) => `<div class="mh-row"><span class="mh-res">👁<small>Watched</small></span><span class="mh-txt"><b>${nm(r.mode, r.map)}</b><small>${when(r.at)} · ${Math.floor(r.secs / 60)}:${String(r.secs % 60).padStart(2, '0')} · ${r.players} players</small></span><button class="primary sm" data-at="${r.at}">▶ Watch</button></div>`).join('')}</div>
-    <button class="ghost" data-x>Close</button></div>`;
-  document.body.appendChild(pop);
-  pop.querySelector('[data-x]').onclick = () => pop.remove();
-  pop.querySelectorAll('[data-at]').forEach((b) => {
-    b.onclick = async () => { const rec = await loadReplay(Number(b.dataset.at)); pop.remove(); if (rec) openTheater(rec, new Date(rec.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })); else toast('That replay is gone.'); };
-  });
-}
 function openTheater(rec, title, focus = null) {
   if (!rec || game.active || game.theater) return;
-  const th = new Theater(game, rec, { title, focus, onClose: () => { $('menu').classList.remove('hidden'); countReplays(); renderHome(); } });
+  const th = new Theater(game, rec, { title, focus, onClose: () => { $('menu').classList.remove('hidden'); renderHome(); } });
   if (!th.open()) { toast('Could not open that replay.'); return; }
   $('menu').classList.add('hidden');
 }
@@ -2402,7 +2039,6 @@ const mapEditor = new MapEditor({
   },
   onCommunity: () => openCommunity(document.querySelector('#editor .editor-panel'), { toast, onPlay: (map, mode) => { mapEditor.close(); playCustom(map, mode); }, onCopy: (map) => { mapEditor.load(map); toast(`Copied "${map.name}". Save it to keep your own version.`); } }),
 });
-$('btn-editor').onclick = () => mapEditor.open();
 // A slow device gets one suggestion to switch to Low-end graphics.
 game.onSlow = (fps) => {
   const tip = document.createElement('div');
@@ -2414,10 +2050,9 @@ game.onSlow = (fps) => {
   no.onclick = () => tip.remove();
   setTimeout(() => tip.remove(), 15000);
 };
-$('tu-replay').onclick = (e) => { e.preventDefault(); startPractice(true); };
 game.onTick = (dt) => tutorial.tick(dt);
 tutorial.onDone = (first) => {
-  if (first) { addTokens(TUTORIAL_TOKENS); addXp(300); }
+  if (first) addTokens(TUTORIAL_TOKENS);
   if (document.pointerLockElement) document.exitPointerLock();
 };
 tutorial.onPlay = () => { leave(); quickPlay(); };
@@ -2529,12 +2164,9 @@ async function joinLobby(spectateArg = false) {
 function leave(reason) {
   if (net && liveEvent.live2() && liveEvent.live2().lobby === net.code) liveEvent.endLive(); // the owner left the match they called everyone into
   if (voice.inRoom) voice.leave(); // Game Night voice is for that server only
-  highlights.stop();
-  highlights.resetMatch();
   if (tutorial.active || !$('tutorial').classList.contains('hidden')) tutorial.stop();
   if (hosting) { announcer.stop(); hosting = null; }
   if (net) { net.destroy(); net = null; }
-  setTimeout(countReplays, 800); // the match just ended may be a new replay
   chat.setLobby(false);
   chat.setPaused(false);
   touch.show(false);
@@ -2547,7 +2179,6 @@ function leave(reason) {
   history.replaceState(null, '', location.pathname);
   social.setWhere('menu');
   showPane(reason ? 'play' : menuPane); // refreshes missions / unlocks earned in that match
-  updateMissionCount();
   status(reason || '', !!reason);
   updater.leftLobby(); // an update postponed until "after this server"
 }
@@ -2605,26 +2236,7 @@ $('btn-gnvc').onclick = async () => {
 setInterval(renderGnVc, 1000);
 
 // Settings: from the main menu or the pause menu; returns to whichever opened it.
-// "Keyboard & mouse" help in the menu, from the current key bindings.
-function renderKeyHelp() {
-  const k = (a) => `<kbd>${esc(keysLabel(a))}</kbd>`;
-  const move = ['forward', 'left', 'back', 'right'].map((a) => keysLabel(a).split(' / ')[0]).join('');
-  $('kb-help').innerHTML = [
-    [`<kbd>${esc(move)}</kbd>`, 'move'], ['<kbd>Mouse</kbd>', 'aim'], ['<kbd>LMB</kbd>', 'fire'], ['<kbd>RMB</kbd>', 'aim down sights'],
-    [k('jump'), 'jump'], [k('sprint'), 'sprint'], [k('crouch'), 'crouch · slide'], [k('reload'), 'reload'],
-    [`<kbd>${esc([1, 2, 3, 4].map((n) => keysLabel('slot' + n)).join(' '))}</kbd> / wheel`, 'switch'], [k('swap'), 'last weapon'],
-    [k('grenade'), 'quick throw'], [k('melee'), 'quick melee'], [k('inspect'), 'inspect'], [k('scores'), 'scoreboard'],
-    ['<kbd>Esc</kbd>', 'pause'], [k('chat'), 'chat'],
-  ].map(([key, what]) => `<span>${key} ${what}</span>`).join('');
-}
-onOpts((o, key) => { if (key === 'streamer' && net && !net.practice) { $('pause-code').textContent = o.streamer ? '•••••' : net.code; history.replaceState(null, '', o.streamer ? location.pathname : '?lobby=' + net.code); } if (!key || key === 'binds') renderKeyHelp(); });
-$('kb-change').onclick = (e) => {
-  e.preventDefault();
-  $('menu').classList.add('hidden');
-  settingsUI.onClose = () => { $('menu').classList.remove('hidden'); showPane(menuPane); };
-  settingsUI.open('Controls');
-};
-
+onOpts((o, key) => { if (key === 'streamer' && net && !net.practice) { $('pause-code').textContent = o.streamer ? '•••••' : net.code; history.replaceState(null, '', o.streamer ? location.pathname : '?lobby=' + net.code); } });
 // Secret PC-only Showroom (Konami code on the menus).
 new Showroom({
   game, mobile,
@@ -2632,11 +2244,11 @@ new Showroom({
   getName: () => settings.name || 'Player',
   getLoadout: () => settings.loadout,
   getMods: () => settings.mods,
-  // Level, rank, ranked division, clan, weekly trophy and season badges for the banner card.
+  // Ranked division, clan and weekly trophy for the banner card.
   getExtras: () => {
-    const lv = myLevel(), rk = myRanked(), c = clans.myClan();
-    return { level: lv.level, rankName: lv.rank.name, division: rk.played ? rk.div.name : null, divColor: rk.div.color, sr: rk.placing ? 0 : rk.sr,
-      clan: c ? c.tag : null, champ: social.tag ? leaderboard.isChamp(social.tag) : false, seasons: seasons.badges() };
+    const rk = myRanked(), c = clans.myClan();
+    return { division: rk.played ? rk.div.name : null, divColor: rk.div.color, sr: rk.placing ? 0 : rk.sr,
+      clan: c ? c.tag : null, champ: social.tag ? leaderboard.isChamp(social.tag) : false };
   },
 }).onCos = (c) => { game.myBanner = c.banner; if (net) net.send({ t: 'cos', c: { ...myCos(), ...c } }); renderChip(); };
 settingsUI = new SettingsUI({
@@ -2656,6 +2268,7 @@ settingsUI = new SettingsUI({
     renderChip();
   },
 });
+settingsUI.onTutorial = () => startPractice(true);
 $('btn-settings-menu').onclick = () => {
   $('menu').classList.add('hidden');
   settingsUI.onClose = () => { $('menu').classList.remove('hidden'); showPane(menuPane); };
@@ -2663,7 +2276,6 @@ $('btn-settings-menu').onclick = () => {
 };
 // An invite link always lands on Play with the code filled in.
 showPane(urlCode ? 'play' : menuPane);
-updateMissionCount();
 // Loadout starts open where there's room; on phones it's one tap away so the buttons stay on screen.
 $('pause-lo').open = !mobile || tablet;
 
@@ -2677,11 +2289,10 @@ document.addEventListener('keydown', (e) => {
 });
 touch.onChat = () => { game.keys.clear(); game.mouse.left = false; chat.open(); };
 
-// Esc backs out of Share, Updates, Settings and the Host panel.
+// Esc backs out of Updates, Settings and the Host panel.
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (!$('share-pop').classList.contains('hidden')) { e.preventDefault(); $('share-pop').classList.add('hidden'); }
-  else if (!$('chl-pop').classList.contains('hidden')) { e.preventDefault(); $('chl-pop').classList.add('hidden'); }
+  if (!$('chl-pop').classList.contains('hidden')) { e.preventDefault(); $('chl-pop').classList.add('hidden'); }
   else if (!$('settings').classList.contains('hidden')) { e.preventDefault(); settingsUI.close(); }
   else if (!$('host-panel').classList.contains('hidden')) { e.preventDefault(); hostPanel.close(); }
 });
@@ -2759,12 +2370,3 @@ gamepad.onActive = (v) => {
   const b = $('btn-resume');
   if (/to play/i.test(b.textContent)) b.textContent = v ? 'Press Ⓐ to play' : 'Click to play';
 };
-
-// "Download for PC": opens the Game Library page that installs it as a PC app (every game in one place). Hidden on phones
-// and tablets, and inside the app itself.
-(() => {
-  const b = document.getElementById('pcDownload'); if (!b) return;
-  const ua = navigator.userAgent;
-  if (/Electron|Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) { b.style.display = 'none'; return; }
-  b.addEventListener('click', (e) => { e.stopPropagation(); b.blur(); window.open('https://merchantsteam29.github.io/GameLibrary/?install', '_blank', 'noopener'); });
-})();

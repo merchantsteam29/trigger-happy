@@ -50,7 +50,6 @@ export const ACHIEVEMENTS = [
   { id: 'rampage', name: 'Rampage', icon: '🔥', tier: 'legend', desc: 'Get a 25-kill streak', have: st('bestStreak'), goal: 25 },
   { id: 'warlord', name: 'Warlord', icon: '⚜️', tier: 'legend', desc: 'Win 500 matches', have: st('wins'), goal: 500 },
   { id: 'lifer', name: 'Lifer', icon: '⏳', tier: 'gold', desc: 'Play 1,000 matches', have: st('matches'), goal: 1000 },
-  { id: 'seasoned', name: 'Seasoned', icon: '📅', tier: 'gold', desc: 'Finish 4 season passes (tier 30)', have: () => store.get('seasonBadges', []).length, goal: 4 },
   { id: 'pumpkins', name: 'Pumpkin Smasher', icon: '🎃', tier: 'silver', desc: "Smash 31 jack-o'-lanterns during Halloween", have: st('pumpkins'), goal: 31 },
 ];
 export const ACH = Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, a]));

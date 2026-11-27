@@ -14,9 +14,10 @@
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="tactical.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -51,7 +52,6 @@
 <link rel="modulepreload" href="js/gamenight.js">
 <link rel="modulepreload" href="js/gamepad.js">
 <link rel="modulepreload" href="js/guns.js">
-<link rel="modulepreload" href="js/highlights.js">
 <link rel="modulepreload" href="js/hostpanel.js">
 <link rel="modulepreload" href="js/invites.js">
 <link rel="modulepreload" href="js/leaderboard.js">
@@ -71,7 +71,6 @@
 <link rel="modulepreload" href="js/rig.js">
 <link rel="modulepreload" href="js/roles.js">
 <link rel="modulepreload" href="js/rulesets.js">
-<link rel="modulepreload" href="js/seasons.js">
 <link rel="modulepreload" href="js/servers.js">
 <link rel="modulepreload" href="js/settings.js">
 <link rel="modulepreload" href="js/settingsui.js">
@@ -90,7 +89,6 @@
 <link rel="modulepreload" href="js/achievements.js">
 <link rel="modulepreload" href="js/gifts.js">
 <link rel="modulepreload" href="js/shop.js">
-<link rel="modulepreload" href="js/modeweek.js">
 <link rel="modulepreload" href="js/qr.js">
 <link rel="modulepreload" href="js/devices.js">
 <link rel="modulepreload" href="js/changelog.js">
@@ -146,7 +144,6 @@
   <div id="dmg-arcs"></div>
   <div id="tutorial" class="hidden"></div>
   <div id="pings"></div>
-  <div id="killcam-tag" class="hidden"></div>
   <div id="captions" aria-live="off"></div>
   <div id="storm-fx"></div>
   <div id="spec-marks"></div>
@@ -212,7 +209,6 @@
     <div id="end-xp"></div>
     <div id="end-sr"></div>
     <div id="end-report"></div>
-    <div id="end-hl"></div>
     <div id="mvp-card"></div>
     <div id="vote-box"></div>
     <div id="podium"></div>
@@ -254,7 +250,6 @@
     <header class="topbar">
       <div class="brand"><span class="logo-mark"><img src="icons/icon.svg" alt=""></span><h1>TRIGGER <span>HAPPY</span></h1></div>
       <div class="topbar-right">
-        <button id="btn-share" class="share-btn" title="Share the game with a link or QR code">📤 <span>Share</span></button>
         <button id="player-chip" class="player-chip" title="Edit your character"><i id="chip-dot"></i><span id="chip-name"></span><em id="chip-tokens"></em></button>
       </div>
     </header>
@@ -264,25 +259,13 @@
         <button data-pane="loadout"><span class="ic">⌖</span><span class="lbl">Loadout<small>Pick your weapons</small></span></button>
         <button data-pane="character" data-short="Locker"><span class="ic">☺</span><span class="lbl">Locker Room<small>Your look: costumes, skins, cosmetics</small></span></button>
         <button data-pane="shop"><span class="ic">🛒</span><span class="lbl">Shop<small>Cosmetics, wraps & gifts</small></span></button>
-        <button data-pane="missions"><span class="ic">★</span><span class="lbl">Missions<small>Season pass &amp; daily rewards</small></span><b id="nav-missions-count"></b></button>
         <button data-pane="leaderboard" data-short="Leaders"><span class="ic">🏆</span><span class="lbl">Leaderboard<small>Weekly, all-time, per mode</small></span><b id="nav-lb-rank"></b></button>
         <button data-pane="friends"><span class="ic">☻</span><span class="lbl">Friends<small>Gamertags &amp; party chat</small></span><b id="nav-friends-count" class="alert"></b></button>
         <button data-pane="mod" id="nav-mod" class="hidden" data-short="Mod"><span class="ic">🛡</span><span class="lbl">Mod Panel<small>Warn, ban, rename players</small></span></button>
         <button id="btn-practice" title="Practice range"><span class="ic">🎯</span><span class="lbl">Practice<small>Solo range · every weapon</small></span></button>
-        <button id="btn-editor" title="Map editor"><span class="ic">🛠</span><span class="lbl">Map editor<small>Build your own map</small></span></button>
         <button id="btn-settings-menu" title="Settings"><span class="ic">⚙</span><span class="lbl">Settings<small>Controls, video, audio</small></span></button>
       </nav>
-      <div class="rail-foot">
-        <details class="controls">
-          <summary>Keyboard &amp; mouse</summary>
-          <div class="grid" id="kb-help"></div>
-          <a href="#" id="kb-change" class="kb-change">Change keys in Settings → Controls</a>
-          <a href="#" id="tu-replay" class="kb-change">🎓 Play the tutorial</a>
-        </details>
-        <button id="btn-install" class="install-btn hidden" title="Add Trigger Happy to your home screen / desktop">📲 Install app</button>
-        <button id="pcDownload" class="install-btn" title="The Game Library app for Windows: every game in one place">💻 Download for PC</button>
-        <div class="pad-status" id="pad-status"></div>
-      </div>
+      <div class="rail-foot"><div class="pad-status" id="pad-status"></div></div>
     </aside>
     <main class="menu-main">
       <div class="pane-head"><h2 id="pane-title">Servers</h2><p id="pane-sub"></p></div>
@@ -291,7 +274,6 @@
       <!-- Play -->
       <section class="menu-pane" data-pane="play">
         <div id="home-strip" class="home-strip"></div>
-        <aside id="home-side" class="home-side"></aside>
         <p id="menu-status"></p>
         <!-- Find servers -->
         <div class="card servers-card">
@@ -318,6 +300,8 @@
         <!-- Create server -->
         <div id="create-card" class="card create-card dialog hidden">
           <div class="sv-head"><h3>Create server</h3><button id="sv-create-close" class="ghost">Cancel</button></div>
+          <div class="cs-body">
+          <div class="cs-side">
           <div class="create-grid">
             <div class="field">
               <label for="sv-name">Server name</label>
@@ -367,14 +351,17 @@
               <label class="check"><input type="checkbox" id="sv-watch" checked> Allow spectators (👁 Watch)</label>
             </div>
           </div>
+          </div>
+          <div class="cs-match">
           <label class="sub">Game mode</label>
           <div id="mode-tiles" class="tiles"></div>
           <div id="mode-desc" class="note"></div>
           <label class="sub">Starting map</label>
           <div id="map-tiles" class="tiles maps"></div>
-          <button id="btn-host" class="primary big">Create server</button>
+          </div>
+          </div>
+          <div class="cs-foot"><button id="btn-host" class="primary big">Create server</button></div>
         </div>
-        <div id="home-bottom" class="home-bottom"></div>
       </section>
       <!-- Loadout -->
       <section class="menu-pane hidden" data-pane="loadout">
@@ -394,10 +381,6 @@
           </div>
         </div>
         <div id="menu-customize"></div>
-      </section>
-      <!-- Missions -->
-      <section class="menu-pane hidden" data-pane="missions">
-        <div id="menu-missions"></div>
       </section>
       <!-- Mod panel (staff only) -->
       <section class="menu-pane hidden" data-pane="leaderboard"><div id="menu-lb"></div></section>
@@ -508,15 +491,6 @@
     </div>
     <p id="spray-msg" class="note"></p>
     <div class="rp-btns"><button id="spray-save" class="primary">Save spray</button><button id="spray-remove" class="ghost">Remove spray</button><button id="spray-cancel" class="ghost">Cancel</button></div>
-  </div>
-</div>
-<div id="share-pop" class="overlay hidden">
-  <div class="panel mod-pop share-panel">
-    <h2>SHARE TRIGGER HAPPY</h2>
-    <p id="share-note" class="note"></p>
-    <div id="share-qr" class="share-qr"></div>
-    <div class="inv-row"><input id="share-link" readonly><button id="share-copy" class="primary">Copy link</button></div>
-    <div class="rp-btns"><button id="share-native" class="hidden">Share…</button><button id="share-close" class="ghost">Close</button></div>
   </div>
 </div>
 <div id="bug-pop" class="overlay hidden">

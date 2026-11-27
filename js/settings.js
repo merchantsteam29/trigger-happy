@@ -29,12 +29,10 @@ const DEFAULTS = {
   weatherFx: true,    // rain and lightning flashes (weather.js); fog and light still change when off
   blood: true,
   costumes: true, // show other players' costumes (costumes.js)
-  killcam: true,
   colorblind: 'off',  // off | protan | deutan | tritan (see access.js)
   captions: false,    // on-screen captions for footsteps, gunfire and explosions
   captionSize: 1,      // replay from your killer's view when you die        // off: hits and kills show grey sparks instead of blood
   autoRes: true,      // lower the resolution a little when frames drop (game.js)
-  recordClips: false, // opt-in highlight clips (highlights.js); off by default since browsers show a recording icon
   minimap: true,
   // PC-only extras from the secret Showroom (js/showroom.js)
   renderScale: 1,

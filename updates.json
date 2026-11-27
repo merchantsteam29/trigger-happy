@@ -1,5 +1,17 @@
 [
   {
+    "version": "2026.11.27.2",
+    "date": "2026-11-27",
+    "title": "Clean Slate",
+    "notes": [
+      "A new look",
+      "Simpler progress",
+      "Removed",
+      "Fixes",
+      "New Banner"
+    ]
+  },
+  {
     "version": "2026.11.27.1",
     "date": "2026-11-27",
     "title": "Full Deck",
@@ -84,41 +96,6 @@
       "Fixes",
       "More Costumes",
       "Blood Machine Remake"
-    ]
-  },
-  {
-    "version": "2026.10.15.27",
-    "date": "2026-10-15",
-    "title": "Staff HQ Update",
-    "notes": [
-      "One Big Update Log",
-      "4 New Banners",
-      "Staff Permissions",
-      "Trial Moderators",
-      "Suspect Alerts",
-      "Ban Evasion Finder",
-      "Evidence Clips",
-      "Aim-Snap Detector",
-      "Report Claiming",
-      "Quick Actions on Reports",
-      "Repeat Offenders",
-      "Report Trends",
-      "Live Matches for Staff",
-      "Chat Lock Everywhere",
-      "Go To Player",
-      "Punishment Ladder",
-      "Ranked Bans",
-      "Gift Freeze",
-      "Map Publish Ban",
-      "Undo",
-      "Owner Override Log",
-      "Owner Gifts",
-      "Live Events",
-      "Owner Stats",
-      "Message of the Day",
-      "Shop Spotlight",
-      "Update Countdown",
-      "Staff Test Servers"
     ]
   }
 ]

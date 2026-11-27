@@ -3,8 +3,8 @@ import { MAPS, setMapData, buildMapScene, boxes, quality, spawns } from './maps.
 import { moveBody, overlap, raycast, rayAABB, PLAYER_R, phys, GRAVITY } from './physics.js';
 import { MODES, TEAM_COLORS, ZOMBIE_COLOR, JUGG_COLOR, JUGG_TEAM, defaultSettings } from './host.js';
 import { WEAPONS, DEFAULT_LOADOUT, GUNGAME_LADDER, SLOTS } from './weapons.js';
-import { track, onMissionComplete, getCos, lookOk } from './missions.js';
-import { onProgress, myLevel } from './progress.js';
+import { track, getCos, lookOk, addTokens } from './missions.js';
+import { matchTokens } from './progress.js';
 import { rateMatch } from './ranked.js';
 import { statsFor, cleanModMap } from './mods.js';
 import { Viewmodel } from './viewmodel.js';
@@ -12,8 +12,7 @@ import { RemotePlayer, netClock } from './remote.js';
 import { Effects } from './effects.js';
 import { Hud } from './hud.js';
 import { sfx } from './audio.js';
-import { medalsFor, MEDALS } from './medals.js';
-import { momentOf } from './highlights.js';
+import { medalsFor } from './medals.js';
 import { binds, actionOf, mouseCode } from './binds.js';
 import { buildProjectile, modelQuality, buildHooks } from './models.js';
 import { clamp, esc, store } from './util.js';
@@ -124,21 +123,7 @@ export class Game {
     this.playedThisMatch = false;
     this.tagMeshes = new Map();
     this.tagData = null;
-    onMissionComplete((ms) => {
-      this.hud.mission(ms.name, `+${ms.tokens} tokens`);
-      sfx.kill(0.9);
-    });
-    // XP this match (end screen), level-ups and daily challenges (progress.js)
-    this.matchXp = 0;
-    onProgress((e) => {
-      if (e.type === 'xp') this.matchXp += e.amount;
-      else if (e.type === 'level') {
-        this.hud.mission(e.newRank ? `${e.rank.name.toUpperCase()} RANK · LEVEL ${e.level}` : `LEVEL ${e.level}`, `+${e.tokens} tokens${e.wrap ? ' · new wrap!' : ''}`, e.newRank ? 'RANK UP' : 'LEVEL UP');
-        sfx.kill(0.9);
-        if (this.onLevel) this.onLevel(e.level);
-      } else if (e.type === 'challenge') this.hud.mission(e.ch.text, `+${e.tokens} tokens`, 'DAILY CHALLENGE');
-      else if (e.type === 'allDaily') this.hud.mission('All 3 daily challenges', `+${e.tokens} bonus tokens`, 'DAILY COMPLETE');
-    });
+    this.matchTok = 0; // tokens from the last match (end screen)
     this.fovK = 1; // widens the view on portrait screens (see resize)
     onOpts((o) => {
       if (this.weather && this.weather.fx !== (o.weatherFx !== false)) this.setWeather();
@@ -464,87 +449,6 @@ export class Game {
     else if (act === 'spray') this.spray();
   }
 
-  // ---------- Kill cam ----------
-  // Every 50 ms the last 3.5 s of everyone's position and aim (yours too) is kept. When you die,
-  // the last 2.6 s play back from your killer's eyes, with a copy of you that falls over at
-  // the moment of the kill. Any key / tap skips it; it also ends when you respawn.
-  recordHistory(now) {
-    if (this.killcam && this.me.alive) this.endKillcam(); // respawned some other way
-    if (this.killcam || now - (this.histT || 0) < 50) return;
-    this.histT = now;
-    this.hist = this.hist || new Map();
-    const push = (id, x, y, z, yaw, pitch, cr) => {
-      let h = this.hist.get(id);
-      if (!h) this.hist.set(id, (h = []));
-      h.push({ t: now, x, y, z, yaw, pitch, cr });
-      while (h.length && now - h[0].t > 3500) h.shift();
-    };
-    const me = this.me;
-    if (me.alive) push('me', me.pos.x, me.pos.y, me.pos.z, me.yaw, me.pitch, me.crouch ? 1 : 0);
-    for (const [id, r] of this.remotes) if (r.alive) push(id, r.pos.x, r.pos.y, r.pos.z, r.yaw, r.pitch, r.crouch);
-  }
-  sampleHist(id, t, out) {
-    const h = this.hist && this.hist.get(id);
-    if (!h || !h.length) return null;
-    if (t <= h[0].t) return Object.assign(out, h[0]);
-    for (let i = 1; i < h.length; i++) {
-      if (h[i].t >= t) {
-        const a = h[i - 1], b = h[i], k = (t - a.t) / Math.max(1, b.t - a.t);
-        let dy = b.yaw - a.yaw;
-        if (dy > Math.PI) dy -= Math.PI * 2; else if (dy < -Math.PI) dy += Math.PI * 2;
-        return Object.assign(out, { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k, yaw: a.yaw + dy * k, pitch: a.pitch + (b.pitch - a.pitch) * k, cr: b.cr });
-      }
-    }
-    return Object.assign(out, h[h.length - 1]);
-  }
-  startKillcam(killer, head, now) {
-    const kh = this.hist && this.hist.get(killer), mh = this.hist && this.hist.get('me');
-    if (opts.killcam === false || this.rules.mode === 'practice' || this.spectating || !kh || kh.length < 8 || !mh || !this.remotes.get(killer)) return;
-    const meP = this.players.get(this.myId);
-    const ghost = new RemotePlayer(this.scene, 'killcam-me', meP ? meP.name : 'You', meP ? this.colorFor(meP) : '#fff', getCos(), this.mods);
-    if (meP && meP.role) ghost.setIdentity(meP.name, meP.role); // owner-only looks on your kill-cam ghost too
-    ghost.hasState = true; ghost.alive = true; ghost.replay = true;
-    ghost.setWeapon(this.curW); ghost.swapT = 0;
-    this.killcam = { killer, head, at: now, t0: now - 2600, ghost, died: false, s: {} };
-    for (const r of this.remotes.values()) r.replay = true;
-    this.hud.killcam(true, this.players.get(killer) ? this.players.get(killer).name : '');
-    // Held keys repeat and the trigger may still be down: only a fresh press after 0.3 s skips.
-    this.kcSkip = (e) => { if (!e.repeat && performance.now() - now > 300) this.endKillcam(); };
-    addEventListener('keydown', this.kcSkip);
-    addEventListener('pointerdown', this.kcSkip);
-  }
-  replayRemote(r) {
-    const k = this.killcam, t = Math.min(k.t0 + (performance.now() - k.at), k.at);
-    const s = this.sampleHist(r.id, t, {});
-    if (!s) return;
-    r.pos.set(s.x, s.y, s.z); r.yaw = s.yaw; r.pitch = s.pitch; r.tcrouch = s.cr || 0;
-  }
-  runKillcam(dt, now) {
-    const k = this.killcam, cam = this.camera;
-    const t = k.t0 + (now - k.at);
-    if (t > k.at + 700 || !this.deathInfo || this.me.alive) { this.endKillcam(); if (this.deathInfo && !this.me.alive) this.deathCam(dt, now); return; }
-    const tt = Math.min(t, k.at);
-    const s = this.sampleHist(k.killer, tt, k.s);
-    if (!s) { this.endKillcam(); return; }
-    cam.position.set(s.x, s.y + (s.cr ? 1.15 : 1.55), s.z);
-    cam.rotation.set(s.pitch, s.yaw, 0);
-    // You, as everyone else saw you, falling over at the moment of the kill.
-    const g = k.ghost, m = this.sampleHist('me', tt, {});
-    if (m) { g.pos.set(m.x, m.y, m.z); g.yaw = m.yaw; g.pitch = m.pitch; g.tcrouch = m.cr || 0; }
-    if (!k.died && t >= k.at) { k.died = true; g.die(cam.position, k.head, 3); }
-    g.update(dt);
-  }
-  endKillcam() {
-    const k = this.killcam;
-    if (!k) return;
-    this.killcam = null;
-    k.ghost.dispose();
-    for (const r of this.remotes.values()) r.replay = false;
-    removeEventListener('keydown', this.kcSkip);
-    removeEventListener('pointerdown', this.kcSkip);
-    this.hud.killcam(false);
-  }
-
   // ---------- Victory stage ----------
   // When a match ends, the MVP (in their cosmetics) does their victory pose (poses.js) on a spawn
   // point with room in front, while the MVP card is up.
@@ -746,12 +650,10 @@ export class Game {
   }
 
   reset() {
-    this.endKillcam();
     this.endStage();
     this.horrorOff();
     this.clearSprays();
     this.train.stop(true);
-    this.hist = null;
     this.active = false;
     this.setWeather(); // back to a clear sky behind the menu
     if (this.recorder) this.recorder.end();
@@ -1107,7 +1009,7 @@ export class Game {
         this.clearSprays(); // new match: walls are clean again
         this.streaks.clear();
         if (this.onMatchStart) this.onMatchStart();
-        this.matchXp = 0;
+        this.matchTok = 0;
         this.resetReport();
         this.rankRes = null;
         // The mouse was freed for the map vote: offer "Resume" to get back in.
@@ -1129,7 +1031,6 @@ export class Game {
     if (this.grapple) this.endGrapple(false);
     this.utilCd = 0;
     const me = this.me;
-    this.endKillcam();
     this.endDeathSpectate(); // back to your own view
     this.hud.el.classList.remove('cine');
     me.pos.set(m.p[0], m.p[1], m.p[2]);
@@ -1232,7 +1133,6 @@ export class Game {
           multi: this.multi, streak: this.lifeKills, firstBlood: !!m.fb, victimStreak,
         });
         this.hud.medals(medalIds, { longshot: `${Math.round(dist)} m` });
-        if (!practice && this.onMoment) this.onMoment(momentOf(medalIds, MEDALS, dist)); // highlight clip
         if (revenge) this.lastKiller = null; // one REVENGE per death
         if (!practice) track.kill({
           bot: !!(pv && pv.bot), weapon: m.w, weaponType: W && W.type, head: !!m.head, mode: this.rules.mode,
@@ -1251,7 +1151,6 @@ export class Game {
       this.headStreak = 0;
       this.lifeKills = 0;
       if (m.k !== this.myId) this.lastKiller = m.k; // for revenge kills
-      if (m.k !== this.myId) this.startKillcam(m.k, !!m.head, performance.now());
       this.deathInfo = {
         killer: m.k !== this.myId ? m.k : null, w: m.w, at: performance.now(), head: !!m.head && m.k !== this.myId,
         pos: this.me.pos.clone(), eye: this.me.eye, roll: Math.random() > 0.5 ? 1 : -1,
@@ -1333,12 +1232,13 @@ export class Game {
   trackMatchEnd(m) {
     const mode = this.rules.mode, me = this.players.get(this.myId), team = me ? me.team : 0;
     let won;
-    if (MODES[mode].redBlue) won = (team === 1 && m.title === 'RED TEAM WINS') || (team === 2 && m.title === 'BLUE TEAM WINS');
     if (this.rules.war) won = (team === 1 && m.title === `[${this.rules.war.a}] WINS THE CLAN WAR`) || (team === 2 && m.title === `[${this.rules.war.b}] WINS THE CLAN WAR`);
+    else if (MODES[mode].redBlue) won = (team === 1 && m.title === 'RED TEAM WINS') || (team === 2 && m.title === 'BLUE TEAM WINS');
     else if (MODES[mode].prop) won = (team === 2 && m.title === 'HUNTERS WIN') || (team === 1 && m.title === 'PROPS WIN');
     else if (MODES[mode].infect) won = (team === 2 && m.title === 'ZOMBIES WIN') || (team === 1 && m.title === 'SURVIVORS WIN');
     else won = !!m.scores && m.scores[0] && m.scores[0].id === this.myId;
     const mine = (m.scores || []).find((s) => s.id === this.myId);
+    if (!this.spectating && mine) { this.matchTok = matchTokens(!!won, mine.k); addTokens(this.matchTok); }
     if (this.onMatchTracked) this.onMatchTracked();
     // Match history (this device, last 20): result, place, score and the replay it links to.
     if (!this.spectating && mine) {
@@ -1392,7 +1292,6 @@ export class Game {
     this.renderer.clear();
     this.renderer.render(this.scene, this.camera);
     if (this.active && this.me.alive && !this.scoped) this.vm.render(this.renderer);
-    if (this.onRendered) this.onRendered(now); // highlight recorder copies the frame here (main.js)
   }
 
   // Frame-rate watch (in matches): auto resolution steps the resolution down when it's slow and
@@ -1473,8 +1372,6 @@ export class Game {
       if (this.myDisguise) this.propCam(cam);
     } else if (this.spectating) {
       this.specCam(dt);
-    } else if (this.killcam) {
-      this.runKillcam(dt, now);
     } else if (this.deathInfo) {
       if (!this.deathSpectate(dt, now)) { this.endDeathSpectate(); this.deathCam(dt, now); }
     } else {
@@ -1506,12 +1403,9 @@ export class Game {
       this.net.send({ t: 'st', q: this.stSeq, p: arr(me.pos), y: r2(me.yaw), pi: r2(me.pitch), w: this.curW, c: me.crouch ? 1 : 0, a });
     }
 
-    this.recordHistory(now);
     for (const r of this.remotes.values()) {
-      if (this.killcam) this.replayRemote(r);
       r.update(dt);
-      if (this.killcam && r.id === this.killcam.killer) { r.root.visible = r.limbs.visible = false; r.tag.visible = false; } // we're looking through their eyes
-      else if (this.specFP && r === this.specTarget && !this.me.alive) { r.root.visible = r.limbs.visible = false; r.tag.visible = false; } // spectating from their view
+      if (this.specFP && r === this.specTarget && !this.me.alive) { r.root.visible = r.limbs.visible = false; r.tag.visible = false; } // spectating from their view
       if (r.disguise && !this.isAlly(r)) r.tag.visible = false; // Prop Hunt: no name tags on hidden props
       if (r.stepped && r.crouch < 0.5 && r.pos.distanceTo(cam.position) < 32) this.posSound(this.stepSound(r.pos.x, r.pos.y, r.pos.z), r.pos, r.sprint > 0.5 ? 0.6 : 0.42, this.isAlly(r) ? null : { k: 'step' + r.id, label: r.sprint > 0.5 ? 'Running' : 'Footsteps', enemy: true, pri: 1 }); // teammates' steps aren't captioned
       // Enemies reloading nearby can be heard.
@@ -3471,10 +3365,9 @@ export class Game {
           banner: mvp.id === this.myId ? this.myBanner : r && r.cos && r.cos.banner },
         showMvp: !!mvp && now - e.at < 4500,
         vote: e.vote, onVote: (i) => this.voteMap(i),
-        xp: this.spectating ? null : { gained: this.matchXp, lv: myLevel() },
+        tokens: this.spectating ? 0 : this.matchTok,
         report: this.spectating ? null : this.report,
         ranked: this.rankRes,
-        highlight: this.highlight || null,
       });
     }
   }

@@ -9,6 +9,26 @@ import { APP_VERSION } from './version.js';
 // is being built, add each one to the top entry and bump its `v`; a new batch gets a new entry with
 // a new banner. Keep the hidden feature out (see CLAUDE.md).
 export const UPDATES = [
+  { v: '2026.11.27.2', name: 'Clean Slate', banner: 'cleanslate', notes: [
+    '## A new look',
+    'Every menu and the in-match HUD have a new clean, tactical style: dark panels, sharp edges, one orange accent and bigger, easier-to-read text',
+    'Play is just Quick Play, Ranked and the servers now',
+    'The server list has columns (server, mode, map, region, players), and Create server shows modes and maps on the left with the settings on the right',
+    'The Locker Room groups its items into Character, Weapons, Flair and Profile',
+    'Achievements moved to Locker Room → Profile, next to your player card',
+    '## Simpler progress',
+    'Every match you finish pays tokens: more for a win, a little for each kill',
+    'Levels and XP are gone, along with the season pass, daily login rewards, daily challenges and missions. Everything you unlocked stays yours',
+    'The Ember and rank wraps you used to earn from levels and streaks can now be bought in the shop',
+    '## Removed',
+    'The map editor, the kill cam, highlight clips, the featured mode, mode of the week, and the Share, Install and Download for PC buttons',
+    'During Game Night, Quick Play takes you to the Game Night server',
+    'The tutorial is in Settings → Controls',
+    '## Fixes',
+    'Team matches no longer count you as the winner just because you topped the scoreboard',
+    '## New Banner',
+    'Clean Slate, the banner of this update, is in the shop',
+  ] },
   { v: '2026.11.27.1', name: 'Full Deck', banner: 'fulldeck', notes: [
     '## Smoother matches',
     'No more short freezes the first time you see other players, fire, or see a grenade go off',

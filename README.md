@@ -6,16 +6,19 @@
 
 ## How to play
 
-On PC the tabs run along the top: **Play · Loadout · Locker Room · Shop · Missions · Leaderboard · Friends** (and the Mod
-Panel for staff), with Practice 🎯, the Map editor 🛠 and Settings ⚙ as icons on the right. On phones the same tabs sit
-in one slim bar along the bottom (short names: Locker, Leaders), with Practice, the Map editor and Settings as icons at its end.
+The menus and HUD have a clean, tactical look (dark panels, sharp edges, one orange accent). On PC the tabs run along
+the top: **Play · Loadout · Locker Room · Shop · Leaderboard · Friends** (and the Mod Panel for staff), with Practice 🎯
+and Settings ⚙ as icons on the right. On phones the same tabs sit in one slim bar along the bottom (short names: Locker,
+Leaders), with Practice and Settings as icons at its end.
 
-**Play** opens with two big buttons, **Quick Play** and **Ranked**, the servers list under them, your level, daily
-reward and challenges on the right, and Play Hour, Game Night, the featured mode, the mode of the week and your match
-history along the bottom. **Locker Room** has your character in 3D on the left and your items on the right, with the
-categories along the bottom. The **Shop** shows you in 3D trying on what you pick. Weapon wraps are picked in the Locker
-Room (not in Loadout). **Friends** lists your friends and challenges first, then your clan, inviting friends and linking
-devices.
+**Play** has two big buttons, **Quick Play** and **Ranked**, with the server list under them (columns: server, mode,
+map, region, players). **Locker Room** has your character in 3D on the left and your items on the right in four groups:
+**Character** (costumes, hats, hair, face, back), **Weapons** (gun skins, wraps, charms), **Flair** (banners, name tags,
+kill effects, victory poses, spray) and **Profile** (player card, achievements). The **Shop** shows you in 3D trying on
+what you pick. **Friends** lists your friends and challenges first, then your clan, inviting friends and linking devices.
+
+**Tokens** pay for everything in the Shop. Every match you finish pays tokens (🪙 25, +25 for a win, +2 a kill up to
++30); ranked, Game Night, holidays, the leaderboard, friend challenges and invites pay extra.
 
 Everything starts in the **Play** tab:
 
@@ -44,7 +47,7 @@ With rotation off, the same map comes back.
   floor mark every 10 m.
 - **Damage numbers:** they pop up on every hit, gold for headshots.
 - **Weapons:** the pause menu (Esc) lists every weapon, and picking one equips it straight away.
-- **Rules:** an infinite-ammo toggle, no timer and no score limit. Practice kills don't count for missions.
+- **Rules:** an infinite-ammo toggle, no timer and no score limit. Practice kills don't count for anything.
 - **Training courses** (pause menu): each starts on the firing line after 3, 2, 1. Your best in each goes on the
   **Training** leaderboard.
   - **🎯 Gridshot:** 60 seconds of orange targets, 4 at a time. Score: hits (with your accuracy).
@@ -58,10 +61,10 @@ If the relay is down you can still create servers and join with codes.
 
 ## Tutorial
 
-New players see **New here? Take the 1-minute tutorial** on the Servers screen. It runs in the Practice Range and walks
+**Settings → Controls → Play the tutorial** starts a 1-minute tutorial in the Practice Range that walks
 through looking, moving, sprinting, jumping, crouching, shooting, aiming down sights, reloading, switching weapons,
 quick melee and grenades (with the right buttons for keyboard, controller or touch), then pays 🪙 150 and offers a
-real match. Replay it any time from **Keyboard & mouse → Play the tutorial** in the menu.
+real match (the tokens are paid the first time only).
 
 ## Game modes
 
@@ -98,24 +101,15 @@ real match. Replay it any time from **Keyboard & mouse → Play the tutorial** i
 map, and stay inside the closing purple storm; last one standing wins) and the **Tournament** (knockout free-for-all
 rounds, then a 1v1 final). See [Game Night](#quick-play--game-night).
 
-**🎮 Play Hour:** the daily Game Night shows up big on the Play screen from 3 hours before, so everyone knows when to
-hop on together. Your first Game Night match each day pays **🪙 200**.
-
-**♛ GIGACHAD is playing:** when the owner presses **📣 Call everyone** in their pause menu, every player gets a pop-up and a
-**Join** card on the Play screen for up to 2 hours (until the owner leaves that match). The owner also gets a message with
+**♛ GIGACHAD is playing:** when the owner presses **📣 Call everyone** in their pause menu, every player gets a pop-up
+to join their match. The owner also gets a message with
 the join link to send to their players.
 
 **👋 Welcome back:** away for 3 days or more? You get a gift when you come back (🪙 300, 600 after a week, 1,000 after two)
 and a look at what's new since you last played.
 
-**📌 Message of the day:** the owner can pin a message on top of the Play screen (✕ hides it until a new one).
-
-**🎉 Events:** sometimes the owner runs an event (like a Double Token Weekend, or a featured map or mode). It shows as a
-row on the Play screen with a **Play** button, and while it runs, everything you earn gives extra tokens.
-
-**🎪 Mode of the week:** every Monday a new mix of a mode and silly rules, the same for everyone (Moon Snipers, Knife
-Frenzy, Tank Rockets, Pistol Panic, One-Shot Gun Game, Chaos CTF, Headshot Hill, Moon Zombies). **Play** on the home
-screen joins or starts a server playing it. Finish 3 matches of it in a week for 🪙 150.
+**🎉 Events:** sometimes the owner runs an event (like a Double Token Weekend, or a featured map). While it runs,
+everything you earn gives extra tokens, and Quick Play's new servers use the event's map.
 
 ## Emotes
 
@@ -278,7 +272,7 @@ game switches to controller mode (touching the mouse or keyboard switches back).
 
 **Change any button** in **Settings → Controller → Button layout**: pick an action, press the button you want, and two
 actions swap if it was taken (Menu always pauses). When you're out or spectating, **LB / RB** switch who you watch;
-any button skips the kill cam. PlayStation controllers show ✕ ○ □ △ / L1 / R1 names.
+PlayStation controllers show ✕ ○ □ △ / L1 / R1 names.
 
 Every menu works with the controller too: D-pad or left stick moves, **A** selects, **B** goes back, **LB/RB** switch
 menu sections or settings tabs, **LT/RT** switch loadout slots, the right stick scrolls, and left/right changes sliders.
@@ -303,9 +297,6 @@ still counts, and you hop onto edges you only just clip when jumping.
 
 **Damage drop-off:** every gun loses some damage at long range (the loadout card shows where). The Sniper Rifle still
 kills with a headshot and the Heavy Sniper Rifle with a body shot at any range.
-
-**Kill cam:** when another player kills you, the last few seconds replay from their eyes, with you falling at the
-moment of the kill. Any key, tap or controller button skips it; turn it off in Settings.
 
 **Headshots:** the head hitbox follows the player model (crouching, leaning, looking up/down). Headshots get a gold
 hitmarker and a "tink"; headshot kills show **HEADSHOT** (with a streak count), knock the victim's hat off, and are
@@ -419,24 +410,7 @@ Your **banner** is the card shown behind your name on the death screen of everyo
 ("**[BOT] Razor** — KILLED YOU", with the weapon and a headshot tag). Pick one in **Locker Room → Banner**:
 Standard and Carbon are free; Tiger, Woodland / Arctic Camo, Ocean, Sunset, Hazard, Bloodbath, Neon Grid, Code Rain,
 Inferno, Galaxy, Dragon Scale, Rainbow, Solid Gold, Diamond, Candy Stripe, Trigger Happy, Thunderstorm, Vaporwave, Overdrive, Harvest Moon, Mega Burst, Command Center, Masquerade, Armory, Cherry Blossom (drifting petals), Deep Sea (rising bubbles), Aurora (moving lights), Pixel Arcade, Glitch and Checkered Flag cost tokens (several are animated). Some can only be
-earned: season pass banners, a banner for each holiday event, ranked season banners and **Top Clan**. Bots wear random ones.
-
-## Levels, daily rewards & challenges
-
-- **XP and levels:** kills (100), headshots (+25), multi-kills (+50), finishing a match (250), winning (+250), the daily
-  login (100) and daily challenges all give XP. Your level shows next to your name on the scoreboard and results for
-  everyone. Every level pays tokens.
-- **Ranks:** Bronze (level 1), Silver (10), Gold (20), Platinum (35), Diamond (50). Each new rank unlocks an earned
-  wrap (Silver / Gold / Platinum / Diamond Ace) that can't be bought.
-- **Daily login:** claim a reward once a day from the Servers screen or **Missions**. It grows for 7 days in a row
-  (🪙 25 → 150); day 7 the first time also gives the **Ember** wrap. Miss a day and the streak starts over.
-- **Daily challenges:** 3 a day (easy, medium, hard), the same for everyone on the same date, worth tokens and XP,
-  plus a bonus for finishing all 3. They reset at midnight.
-
-## Install as an app
-
-Trigger Happy can be installed like an app, with its own icon, full screen and no browser bar. Use **Install app** on
-the Play screen (or at the bottom of the menu). On iPhone / iPad: Safari → Share → **Add to Home Screen**.
+earned: old season pass banners, a banner for each holiday event, ranked season banners and **Top Clan**. Bots wear random ones.
 
 ## Ranked
 
@@ -452,17 +426,15 @@ standard rules, show their rating in the server list, and your division shows on
   counts pays 🪙 50 extra. Everyone in the menu gets a heads-up when it starts.
 - **Ranked board:** Leaderboard → **♛ Ranked** lists the top 100 by SR (after placements), for everyone or one division.
 
-**Season rewards:** ranked seasons follow the season pass (a new one every Monday). Your best division each season is remembered. When the season ends you get the **Ranked**
+**Season rewards:** a new ranked season starts every Monday. Your best division each season is remembered. When the season ends you get the **Ranked**
 banner for that division and every one below it (Contender, Veteran, Elite, Master, Legend).
 
 ## Quick Play & Game Night
 
 - **Quick Play** (top of the Servers screen) drops you into the busiest public server with room, or starts a public
   FFA server with bots if there are none.
-- **Game Night** is a set time when everyone plays together. The Servers screen counts down to it (in your own time
-  zone); while it's live, **Join game night** puts everyone in the same 🌙 Game Night server (a second one opens if
-  it's full). Matches there give **double XP**, and finishing one earns the **Midnight** wrap. Tap **Remind me** to get
-  a browser notification when it starts (while the game is open in a tab).
+- **Game Night** is a set time when everyone plays together. While it's live, **Quick Play** puts everyone in the
+  same 🌙 Game Night server (a second one opens if it's full), and finishing a match there earns the **Midnight** wrap.
 - **Battle Royale:** in the Game Night server, 30 and 60 minutes in (every 30 minutes on longer nights), with a warning
   15 minutes and 1 minute before. One life, pistol and knife to start, 34 loot spots (guns, rare power weapons, health,
   ammo) and a storm that closes in over about 5 minutes. The winner tops the board; then the server goes back to normal.
@@ -502,41 +474,19 @@ matches), and the **Clans** tab on the weekly leaderboard ranks clans by their *
 ## Player profiles and player cards
 
 Click a gamertag (your own in **Friends**, a friend, or anyone on the **Leaderboard**) to see their **player card**: their
-character in their outfit, a title, four stats they picked, favorite gun, ranked division, season badges and up to 3
+character in their outfit, a title, four stats they picked, favorite gun, ranked division and up to 3
 achievements they picked to show, with an **Add friend** button. Players with a gamertag post their profile automatically.
 
 Set up yours in **Locker Room → Player card**: pick a title (any achievement you've unlocked) and the four stats to show
-(kills, K/D, wins, win rate, matches, headshots, headshot %, best streak, player kills or level). **⬇ Save image**
+(kills, K/D, wins, win rate, matches, headshots, headshot %, best streak or player kills). **⬇ Save image**
 downloads the card as a picture to share.
 
 ## Achievements
 
-**Missions → Achievements** has 36 feats you unlock once and keep: kill milestones, headshots, streaks, triple kills,
+**Locker Room → Profile → Achievements** has 35 feats you unlock once and keep: kill milestones, headshots, streaks, triple kills,
 air / low-health / long-range / suppressed / melee / explosive / barrel kills, using 20 guns, wins, matches, every map
 and 15 modes, Zombie Survival waves, winning a Battle Royale or a Tournament, Game Night matches, holiday banners,
-ranked divisions, kills on real players, finishing 4 season passes and smashing 31 Halloween jack-o'-lanterns. Each is a badge (bronze, silver, gold or legend); tap an unlocked one to show it on your profile.
-
-## Map editor
-
-**🛠 Map editor** (in the menu) lets you build your own map from above on a 60 × 44 m grid:
-- **Block:** drag to draw one. Pick its material (concrete, brick, wood, crates, stone, containers, snow, neon and more),
-  its **height**, and where it **starts** (raise it for bridges and floating platforms).
-- **Stairs** / **Ramp:** drag the way it should go up (a ramp is a smooth slope you can walk or slide up).
-- **Jump pad:** drag a small square on the ground or on a block. It launches players high into the air.
-- **Spawn:** click to place spawn points (up to 16, on top of blocks too). Pick a **team**: Anyone, 🔴 Red or 🔵 Blue.
-  With both red and blue spawns, team modes spawn each team on its own side (and Capture the Flag puts the bases there).
-- **Pickup:** click to place health, ammo or a power weapon (up to 8). Without any, the map gets the usual ones.
-- **Erase** removes things, **Undo** undoes.
-- **Theme:** Day, Night, Snow or Desert.
-
-**Save** keeps up to 5 maps on your device, **Code** copies a map code (starts with `M-`) and **Load code** opens one.
-**Play** hosts a private server on your map (Free For All, Team Deathmatch, Capture the Flag, Gun Game, Infection, King
-of the Hill or Prop Hunt, with bots); everyone who joins gets your map.
-
-**🌍 Community maps:** **🌍 Publish** shares your map with everyone (needs a gamertag, up to 5 maps; publishing a map
-with the same name again updates it). **🌍 Community maps** lists everyone's maps, by **♥ Top** or **New**, with a
-picture of each: **▶ Play** hosts a private match on it, **✎ Copy** opens your own copy in the editor, and **♥** likes it
-(once each). 🗑 takes one of yours down. Staff can hide maps that break the rules.
+ranked divisions, kills on real players and smashing 31 Halloween jack-o'-lanterns. Each is a badge (bronze, silver, gold or legend); tap an unlocked one to show it on your profile.
 
 ## Update history
 
@@ -547,28 +497,14 @@ everything that was new. Big updates are one long log with a heading for each ne
 
 Play your account on more than one phone, PC or browser. On the device that has it, open **Friends → Your devices →
 Link a device**: it shows a QR code. Scan it with the other device's camera (or open the link there), check that both
-screens show the same 4-digit code, and tap **Approve**. Level, tokens, items and stats then stay in sync between them
+screens show the same 4-digit code, and tap **Approve**. Tokens, items and stats then stay in sync between them
 (changes made during a match arrive when you're back in the menu). A gamertag the other device had is released and its
 progress moves into your account. Only link your own devices: a linked device keeps your account for good.
 
 ## Invite friends
 
 **Friends → Invite friends** gives you a link with your gamertag (the pause menu's **Copy invite** includes it too).
-The **📤 Share** button at the top of the menu shows the same link as a QR code: a friend scans it with their phone camera.
 When a new player opens it and finishes their first match, you both get 🪙 200, for up to 10 friends.
-
-## Season pass
-
-A free 30-tier pass every week: a new season starts every Monday 00:00 UTC (Season 1 **Ignition** ran 5 to 19 October 2026,
-then Season 2 **Frostbite**, then a new named season each week). All XP you earn fills it. Each tier needs 100 XP more than the
-last (1,000 for tier 1, 73,500 for all 30). Kills on bots give 30 XP, kills on real players 100. Every tier pays tokens; tiers 5, 10, 15, 20, 25 and 30 give season-only
-wraps and banners that can't be bought, and tier 30 earns the season badge. See it at the top of **Missions**.
-
-## Featured mode of the day
-
-Every day one mode is featured (the same for everyone): it gives **1.5x XP** (stacks with Game Night) and
-🪙 100 for the first match you finish in it that day. **Play it** on the Servers screen joins a public server
-playing it, or starts one. Featured servers have a ⭐ in the list.
 
 ## Leaderboard
 
@@ -579,12 +515,6 @@ Practice Range's training courses (pick a course). Last week's #1 on each board 
 scoreboard and results), plus 500 tokens and the **Weekly Champion** wrap. Each player's game posts its own signed
 totals, capped to what's possible in a week; staff can take a player off the board from the Mod Panel
 (**Hide from leaderboard**).
-
-## Highlights
-
-If you turn on **Settings → Video → Record highlight clips** (off by default; computers only), the game keeps a short rolling recording of the game screen (never your camera) during matches. When you do something big
-(multi-kills, streaks, longshots, headshots, first blood…) it saves that moment, and the results screen shows **your best
-moment** of the match as a clip you can **Save** (WebM video) or **Share**. Browsers may show a recording icon while it's on.
 
 ## HUD
 
@@ -597,7 +527,7 @@ moment** of the match as a clip you can **Save** (WebM video) or **Share**. Brow
   Blood, Double / Triple / Multi Kill, Killing Spree, Rampage, Unstoppable, Legendary, Godlike, Shutdown (ending
   someone's streak), Revenge, Headshot, Melee Kill, Boom (explosives) and Longshot (40 m+).
 - **Kill confirm:** a small "ELIMINATED <name>" line under the crosshair for each of your kills.
-- **After dying:** the kill cam, then the camera shows your killer. With a longer respawn (or once you're out in Last
+- **After dying:** the camera shows your killer. With a longer respawn (or once you're out in Last
   Man Standing, Battle Royale or a Tournament), you then watch living players (teammates in team modes) until you
   respawn. Q / E or click to switch.
 - **Reload ring** around the crosshair that fills as you reload.
@@ -613,14 +543,12 @@ Open **Settings** from the main menu or the pause menu. Everything is saved in y
 
 | Tab | Options |
 |---|---|
-| Controls | Mouse sensitivity (desktop) / look sensitivity (touch), aiming sensitivity, invert look, toggle aim with right mouse |
+| Controls | Mouse sensitivity (desktop) / look sensitivity (touch), aiming sensitivity, invert look, toggle aim with right mouse, key bindings, the tutorial |
 | Controller | Look sensitivity, aiming sensitivity, invert, stick dead zone, aim assist + strength, crouch toggle, auto-sprint, vibration, rebindable buttons |
-| Video | Field of view, weapon field of view, view bobbing, graphics (**Low-end** for school laptops and old phones: low resolution, no shadows or decorations, shorter view; Low; Normal; High), **auto resolution** (drops the resolution a little when frames dip, on by default), **kill cam**, **blood effects** (off shows grey sparks instead), FPS counter. If a match runs very slowly the game suggests Low-end once |
+| Video | Field of view, weapon field of view, view bobbing, graphics (**Low-end** for school laptops and old phones: low resolution, no shadows or decorations, shorter view; Low; Normal; High), **auto resolution** (drops the resolution a little when frames dip, on by default), **blood effects** (off shows grey sparks instead), FPS counter. If a match runs very slowly the game suggests Low-end once |
 | HUD & Audio | Time zone (shows your device's; change it in your system settings), volume, **hit sound** (Classic, Ding, Click, Thud or Off) and **kill sound** (Classic, Bell, Chime, Boom or Off), each previewed when you pick it, party chat, voice chat, **streamer mode** (hides server codes and shows other players as Player 1, Player 2…), minimap on/off, HUD size, and a **crosshair editor** with a live preview: shape (cross, T, circle, dot only), color, size, line length, thickness, gap, center dot, outline, and whether it spreads while you move |
-| Accessibility | **Colorblind mode** (Protanopia, Deuteranopia, Tritanopia, Grayscale: team, zombie and health bar colors), **sound captions** (footsteps, gunfire, reloads, explosions on screen with an arrow to where they came from) and caption size, kill cam, blood |
+| Accessibility | **Colorblind mode** (Protanopia, Deuteranopia, Tritanopia, Grayscale: team, zombie and health bar colors), **sound captions** (footsteps, gunfire, reloads, explosions on screen with an arrow to where they came from) and caption size, blood |
 | Mobile | Edit button layout (drag any touch button anywhere, resize each one), button size, button opacity |
-| Missions | 57 missions (kills, headshots, sniper / shotgun / melee / secondary / explosive kills, streaks, multi-kills, long shots, revenge, airborne, suppressed and low-health kills, matches, wins, team wins, maps and modes played, mode-specific goals, collecting cosmetics, kills on real players). Each one pays tokens 🪙 |
-| Customize | 23 hats, 9 hair styles (+ colors), 12 face items, 12 back items and 17 banners. Tap anything to preview it, then spend tokens on whatever you want. Other players see what you wear |
 
 ## Shop & gifts
 
@@ -633,10 +561,10 @@ received. Gifts arrive the next time your friend plays; an item they already hav
 
 Holidays of many faiths and cultures (New Year's, Lunar New Year, Holi, Purim, Nowruz, Eid al-Fitr, Passover, Easter,
 Orthodox Easter, Vaisakhi, Vesak, Eid al-Adha, Rosh Hashanah, Diwali, Guru Nanak Gurpurab, Hanukkah, Bodhi Day,
-Christmas). While one is on, the home screen and matches greet you, XP is 1.25x, and your first match of it earns that
+Christmas). While one is on, matches greet you, and your first match of it earns that
 holiday's banner and 🪙 150 (once a year). Moon-based dates can be a day off depending on where you live.
 
-**Halloween** (Oct 24–31) works the same way but without the XP boost: the sky turns a dusky purple and every
+**Halloween** (Oct 24–31) works the same way: the sky turns a dusky purple and every
 match hides 10 glowing jack-o'-lanterns near the spawns. Shoot them to smash them (each player has their own set);
 smash 31 for the **Pumpkin Smasher** achievement.
 
@@ -758,12 +686,9 @@ has verified.
     looked at by staff (with a thank-you pop-up when it happens), or not looked at within 7 days. They're never told what was done.
   - **Announce:** (owner) **🔧 Maintenance**: before pushing an update, start a 1 to 15 minute countdown with an optional
     message. Everyone gets a countdown bar on top (menus and matches, plus chat lines at 5 and 1 minutes), then a
-    **please refresh** prompt with **↻ Refresh now**; **Cancel** stops it. (owner) **📌 Message of the day**: a title, a message and an optional button (Quick Play, the Shop,
-    Missions, Leaderboard, Friends, Character, or an https web link), pinned on top of everyone's Play screen until it's
-    changed or cleared (players can hide it with ✕ until a new one comes). (owner) **✨ Shop spotlight**: up to 8 shop items shown first in everyone's Shop (Everything) under
+    **please refresh** prompt with **↻ Refresh now**; **Cancel** stops it. (owner) **✨ Shop spotlight**: up to 8 shop items shown first in everyone's Shop (Everything) under
     a title; it only changes the order, every item stays at the same price with no timer. (owner) **🎉 Run an event**: a name, **2x or 3x tokens** on everything players earn (not gifts), and / or
-    a featured **map** and **mode**, for 1 hour up to 7 days. Everyone gets a row on the Play screen with a **Play** button
-    (joins or starts a server with the event's mode and map), and Quick Play's new servers use the event map. **End it now**
+    a featured **map**, for 1 hour up to 7 days. Quick Play's new servers use the event map. **End it now**
     stops it early. Below that, post a message, either Info or Important, for 1 hour up to "until cleared". Every player sees it at
     the top of the menu, and players in a match get it in chat when it's posted.
   - **Appeals:** banned players can send one appeal per ban from their ban screen. Staff can **Unban** or **Deny**,

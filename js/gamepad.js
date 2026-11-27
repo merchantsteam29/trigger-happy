@@ -183,7 +183,6 @@ export class GamepadInput {
     // Sprint: click L3 (stays on until you stop pushing forward); crouching cancels it.
     const P = padButton;
     // Any button skips the kill cam.
-    if (g.killcam && btn.some((v, n) => n < 16 && v > 0.35 && !((this.prev[n] || 0) > 0.35))) g.endKillcam();
     // Push-to-talk (voice chat)
     const talk = down(P('voice'));
     if (talk !== this.talking) { this.talking = talk; if (this.hooks.ptt) this.hooks.ptt(talk); }
@@ -223,8 +222,8 @@ export class GamepadInput {
     }
     if (!alive) {
       // Dead or spectating: LB / RB (or the previous / next weapon buttons) change who you watch.
-      if (!g.killcam && (pressed(B.RB) || pressed(P('next')))) g.specIdx = (g.specIdx || 0) + 1;
-      if (!g.killcam && (pressed(B.LB) || pressed(P('prev')))) g.specIdx = (g.specIdx || 0) - 1;
+      if ((pressed(B.RB) || pressed(P('next')))) g.specIdx = (g.specIdx || 0) + 1;
+      if ((pressed(B.LB) || pressed(P('prev')))) g.specIdx = (g.specIdx || 0) - 1;
       return;
     }
     if (pressed(P('reload'))) g.startReload();

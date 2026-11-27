@@ -94,6 +94,10 @@ export const BANNER_STYLE = {
     bg: 'repeating-conic-gradient(from 0deg at 18% 50%, #ffffff10 0 6deg, transparent 6deg 18deg), radial-gradient(circle at 18% 50%, #fff7 0 6%, #2fe6ff88 12%, transparent 40%), linear-gradient(100deg, #10052a, #4a0f9a 45%, #ff2fd8)',
     accent: '#2fe6ff', emblem: '💥', anim: 'hue',
   },
+  cleanslate: { // "Clean Slate" (2026-11-27): the tactical menus: a gunmetal grid, an orange reticle and a scan line
+    bg: 'radial-gradient(circle at 84% 50%, transparent 0 15px, #ff6b1a 16px 18px, transparent 19px 26px, #ff6b1a66 27px 28px, transparent 29px), linear-gradient(90deg, #ffffff0d 1px, transparent 1px) 0 0, linear-gradient(0deg, #ffffff0d 1px, transparent 1px) 0 0, linear-gradient(0deg, transparent 0 48%, #ff6b1a33 48% 52%, transparent 52%), linear-gradient(100deg, #07090c, #141a21 55%, #2a1a10)',
+    accent: '#ff6b1a', emblem: '⌖', anim: 'shine', size: 'cover, 22px 22px, 22px 22px, cover, cover',
+  },
   fulldeck: { // "Full Deck" (2026-11-27): a carrier flight deck at sea, deck stripes and a glowing core
     bg: 'repeating-linear-gradient(90deg, transparent 0 30px, #ffd23a55 30px 34px, transparent 34px 60px) 0 70% / 100% 6px no-repeat, radial-gradient(circle at 82% 50%, #38e8ff66 0 12%, transparent 40%), linear-gradient(180deg, #9ec9ee 0 38%, #1d4e6e 38% 62%, #2a2d33 62%)',
     accent: '#38e8ff', emblem: '⚓', anim: 'shine',

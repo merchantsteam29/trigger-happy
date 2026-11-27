@@ -120,6 +120,7 @@ export const COSMETICS = {
     { id: 'newlook', name: 'New Look', price: 400 },
     { id: 'motion', name: 'In Motion', price: 400 },
     { id: 'fulldeck', name: 'Full Deck', price: 400 },
+    { id: 'cleanslate', name: 'Clean Slate', price: 400 },
     { id: 'sakura', name: 'Cherry Blossom', price: 400 },
     { id: 'deepsea', name: 'Deep Sea', price: 400 },
     { id: 'aurora', name: 'Aurora', price: 500 },
@@ -158,67 +159,6 @@ export const ICON_SLOTS = ['costume', 'killfx', 'pose', 'nametag', 'charm'];
 export const HAIR_COLORS = ['#3b2a1e', '#111111', '#e3c16f', '#b5462a', '#3d6fd8', '#e86fb6', '#e8e8e8'];
 export const DEFAULT_COS = { hat: 'helmet', hair: 'none', hairColor: HAIR_COLORS[0], face: 'goggles', back: 'backpack', banner: 'standard', killfx: 'none', pose: 'cheer', nametag: 'none', charm: 'none', costume: 'none', skin: 'none', skins: [] };
 
-// Each mission tracks one lifetime stat and pays tokens once when finished.
-export const MISSIONS = [
-  { id: 'first', name: 'First Blood', desc: 'Get your first kill', stat: 'kills', goal: 1, tokens: 50 },
-  { id: 'warm', name: 'Warming Up', desc: 'Get 10 kills', stat: 'kills', goal: 10, tokens: 75 },
-  { id: 'slayer', name: 'Slayer', desc: 'Get 50 kills', stat: 'kills', goal: 50, tokens: 150 },
-  { id: 'centurion', name: 'Centurion', desc: 'Get 100 kills', stat: 'kills', goal: 100, tokens: 250 },
-  { id: 'exec', name: 'Executioner', desc: 'Get 250 kills', stat: 'kills', goal: 250, tokens: 400 },
-  { id: 'legend', name: 'Legend', desc: 'Get 500 kills', stat: 'kills', goal: 500, tokens: 700 },
-  { id: 'sharp', name: 'Sharpshooter', desc: 'Get 10 headshot kills', stat: 'headshots', goal: 10, tokens: 100 },
-  { id: 'deadeye', name: 'Deadeye', desc: 'Get 50 headshot kills', stat: 'headshots', goal: 50, tokens: 300 },
-  { id: 'scoped', name: 'Scoped In', desc: 'Get 20 kills with snipers, the DMR or the Railgun', stat: 'sniperKills', goal: 20, tokens: 200 },
-  { id: 'close', name: 'Close Encounters', desc: 'Get 30 shotgun kills', stat: 'shotgunKills', goal: 30, tokens: 200 },
-  { id: 'blades', name: 'Blademaster', desc: 'Get 10 melee kills', stat: 'melee', goal: 10, tokens: 100 },
-  { id: 'slice', name: 'Slice & Dice', desc: 'Get 30 melee kills', stat: 'melee', goal: 30, tokens: 250 },
-  { id: 'sidearm', name: 'Sidearm Specialist', desc: 'Get 25 kills with secondaries', stat: 'secondary', goal: 25, tokens: 150 },
-  { id: 'pistolpro', name: 'Quick Draw', desc: 'Get 75 kills with secondaries', stat: 'secondary', goal: 75, tokens: 300 },
-  { id: 'boom', name: 'Demolition', desc: 'Get 10 explosive kills', stat: 'explosive', goal: 10, tokens: 150 },
-  { id: 'bigboom', name: 'Demolition Expert', desc: 'Get 40 explosive kills', stat: 'explosive', goal: 40, tokens: 300 },
-  { id: 'streak', name: 'On a Roll', desc: 'Get 5 kills in one life', stat: 'bestStreak', goal: 5, tokens: 100 },
-  { id: 'unstoppable', name: 'Unstoppable', desc: 'Get 10 kills in one life', stat: 'bestStreak', goal: 10, tokens: 300 },
-  { id: 'regular', name: 'Regular', desc: 'Play 3 matches to the end', stat: 'matches', goal: 3, tokens: 75 },
-  { id: 'veteran', name: 'Veteran', desc: 'Play 10 matches to the end', stat: 'matches', goal: 10, tokens: 150 },
-  { id: 'dedicated', name: 'Dedicated', desc: 'Play 25 matches to the end', stat: 'matches', goal: 25, tokens: 300 },
-  { id: 'nolife', name: 'Can’t Stop', desc: 'Play 50 matches to the end', stat: 'matches', goal: 50, tokens: 500 },
-  { id: 'champ', name: 'Champion', desc: 'Win a match', stat: 'wins', goal: 1, tokens: 150 },
-  { id: 'winner', name: 'Serial Winner', desc: 'Win 3 matches', stat: 'wins', goal: 3, tokens: 200 },
-  { id: 'dominator', name: 'Dominator', desc: 'Win 10 matches', stat: 'wins', goal: 10, tokens: 500 },
-  { id: 'giant', name: 'Giant Slayer', desc: 'Kill the Juggernaut 3 times', stat: 'juggKills', goal: 3, tokens: 150 },
-  { id: 'titan', name: 'Titan Slayer', desc: 'Kill the Juggernaut 10 times', stat: 'juggKills', goal: 10, tokens: 300 },
-  { id: 'ladder', name: 'Ladder Climber', desc: 'Get 20 kills in Gun Game', stat: 'gungameKills', goal: 20, tokens: 150 },
-  { id: 'survivor', name: 'Survivor', desc: 'Survive an Infection round', stat: 'survived', goal: 1, tokens: 150 },
-  { id: 'hill', name: 'King Maker', desc: 'Score 120 King of the Hill points', stat: 'hillPoints', goal: 120, tokens: 150 },
-  { id: 'emperor', name: 'Hill Emperor', desc: 'Score 400 King of the Hill points', stat: 'hillPoints', goal: 400, tokens: 300 },
-  { id: 'tags', name: 'Tag Collector', desc: 'Collect 15 dog tags in Kill Confirmed', stat: 'tags', goal: 15, tokens: 200 },
-  { id: 'oneshot', name: 'One Shot Wonder', desc: 'Get 15 kills in One in the Chamber', stat: 'oitcKills', goal: 15, tokens: 200 },
-  { id: 'party', name: 'Party Animal', desc: 'Play 5 different game modes', stat: 'modesPlayed', goal: 5, tokens: 150 },
-  { id: 'variety', name: 'Variety Gamer', desc: 'Play 12 different game modes', stat: 'modesPlayed', goal: 12, tokens: 300 },
-  { id: 'tourist', name: 'Tourist', desc: 'Play matches on 8 different maps', stat: 'mapsPlayed', goal: 8, tokens: 150 },
-  { id: 'traveler', name: 'World Traveler', desc: 'Play matches on 15 different maps', stat: 'mapsPlayed', goal: 15, tokens: 300 },
-  { id: 'mythic', name: 'Mythic', desc: 'Get 1000 kills', stat: 'kills', goal: 1000, tokens: 1000 },
-  { id: 'headhunter', name: 'Headhunter', desc: 'Get 150 headshot kills', stat: 'headshots', goal: 150, tokens: 600 },
-  { id: 'godlike', name: 'Godlike', desc: 'Get 15 kills in one life', stat: 'bestStreak', goal: 15, tokens: 500 },
-  { id: 'double', name: 'Double Trouble', desc: 'Get 5 multi-kills (2+ kills within 4 seconds)', stat: 'multiKills', goal: 5, tokens: 150 },
-  { id: 'triple', name: 'Triple Threat', desc: 'Get 3 triple kills', stat: 'tripleKills', goal: 3, tokens: 300 },
-  { id: 'longshot', name: 'Long Shot', desc: 'Get 10 kills from 40+ meters away', stat: 'longKills', goal: 10, tokens: 200 },
-  { id: 'payback', name: 'Payback', desc: 'Get 10 revenge kills on whoever killed you last', stat: 'revenge', goal: 10, tokens: 150 },
-  { id: 'skyfall', name: 'Sky Fall', desc: 'Get 10 kills while in the air', stat: 'airKills', goal: 10, tokens: 200 },
-  { id: 'silent', name: 'Silent Assassin', desc: 'Get 25 kills with a suppressed gun', stat: 'silentKills', goal: 25, tokens: 200 },
-  { id: 'clutch', name: 'Clutch', desc: 'Get 10 kills with 25 health or less', stat: 'clutchKills', goal: 10, tokens: 200 },
-  { id: 'teamplayer', name: 'Team Player', desc: 'Win 5 team matches', stat: 'teamWins', goal: 5, tokens: 250 },
-  { id: 'collector', name: 'Collector', desc: 'Buy 10 cosmetics or banners', stat: 'bought', goal: 10, tokens: 150 },
-  { id: 'fashion', name: 'Fashionista', desc: 'Buy 25 cosmetics or banners', stat: 'bought', goal: 25, tokens: 400 },
-  { id: 'carnage', name: 'Carnage', desc: 'Get 2,500 kills', stat: 'kills', goal: 2500, tokens: 1500 },
-  { id: 'brainiac', name: 'Big Brain', desc: 'Get 500 headshot kills', stat: 'headshots', goal: 500, tokens: 1000 },
-  { id: 'marathon', name: 'Marathon', desc: 'Play 100 matches to the end', stat: 'matches', goal: 100, tokens: 800 },
-  { id: 'ironman', name: 'Iron Will', desc: 'Play 250 matches to the end', stat: 'matches', goal: 250, tokens: 1200 },
-  { id: 'conqueror', name: 'Conqueror', desc: 'Win 50 matches', stat: 'wins', goal: 50, tokens: 800 },
-  { id: 'captain', name: 'Team Captain', desc: 'Win 25 team matches', stat: 'teamWins', goal: 25, tokens: 600 },
-  { id: 'realdeal', name: 'The Real Deal', desc: 'Get 100 kills on real players (not bots)', stat: 'playerKills', goal: 100, tokens: 800 },
-];
-
 // Before tokens, these missions unlocked these items. Players who finished them keep the item.
 const LEGACY_REWARDS = {
   first: ['hat', 'cap'], regular: ['hat', 'beanie'], sharp: ['face', 'shades'], blades: ['face', 'bandana'],
@@ -227,6 +167,11 @@ const LEGACY_REWARDS = {
   veteran: ['hair', 'long'], winner: ['back', 'cape'], centurion: ['hair', 'spiky'], hill: ['hat', 'headband'],
   party: ['hat', 'party'],
 };
+
+// (stat, goal) of the old missions above, for that one-time switch
+const LEGACY_DONE = { first: ['kills', 1], regular: ['matches', 3], sharp: ['headshots', 10], blades: ['melee', 10], sidearm: ['secondary', 25], boom: ['explosive', 10],
+  streak: ['bestStreak', 5], slayer: ['kills', 50], champ: ['wins', 1], giant: ['juggKills', 3], ladder: ['gungameKills', 20], survivor: ['survived', 1], veteran: ['matches', 10],
+  winner: ['wins', 3], centurion: ['kills', 100], hill: ['hillPoints', 120], party: ['modesPlayed', 5] };
 
 const SNIPERS = ['sniper', 'dmr', 'amr', 'railgun'];
 const SHOTGUNS = ['shotgun', 'autoshot', 'slug', 'doublebarrel', 'sawedoff'];
@@ -241,7 +186,6 @@ let streak = 0;
 
 const earnedWrap = (k) => (k.startsWith('wrap:') ? !!camoOf(k.slice(5)).reward : !!(findItem(k.split(':')[0], k.split(':')[1]) || {}).reward);
 export const getStat = (k) => (k === 'modesPlayed' ? modes.size : k === 'mapsPlayed' ? maps.size : k === 'bought' ? [...owned].filter((x) => !earnedWrap(x)).length : stats[k] || 0);
-export const missionDone = (m) => getStat(m.stat) >= m.goal;
 export const getTokens = () => tokens;
 export const allStats = () => ({ ...stats });
 
@@ -255,23 +199,11 @@ function save() {
 // pay tokens again for those missions.
 if (store.get('econ', 0) < 2) {
   for (const [id, [slot, item]] of Object.entries(LEGACY_REWARDS)) {
-    const m = MISSIONS.find((x) => x.id === id);
-    if (m && missionDone(m)) { owned.add(slot + ':' + item); claimed.add(id); }
+    if (LEGACY_DONE[id] && getStat(LEGACY_DONE[id][0]) >= LEGACY_DONE[id][1]) { owned.add(slot + ':' + item); claimed.add(id); }
   }
   store.set('econ', 2);
   save();
 }
-
-// Pays out any finished-but-unpaid missions (e.g. new missions you'd already met). Returns them.
-export function claimMissions() {
-  const paid = [];
-  for (const m of MISSIONS) {
-    if (!claimed.has(m.id) && missionDone(m)) { claimed.add(m.id); tokens += m.tokens; paid.push(m); }
-  }
-  if (paid.length) save();
-  return paid;
-}
-claimMissions();
 
 function findItem(slot, id) { return COSMETICS[slot] && COSMETICS[slot].find((c) => c.id === id); }
 // The owner (GIGACHAD, checked against this device's key in roles.js) has every cosmetic and wrap,
@@ -301,7 +233,6 @@ export function buy(slot, id) {
   tokens -= price;
   owned.add(slot + ':' + id);
   save();
-  for (const m of claimMissions()) onComplete(m); // Collector missions
   return true;
 }
 
@@ -314,11 +245,10 @@ export function buyWrap(id) {
   tokens -= c.price;
   owned.add('wrap:' + id);
   save();
-  for (const m of claimMissions()) onComplete(m); // Collector missions
   return true;
 }
 
-// Rewards from progress.js (levels, daily login, challenges, game night, leaderboard). Earned tokens
+// Rewards (match tokens, game night, leaderboard, gifts…). Earned tokens
 // are multiplied during an owner event (liveevent.js, wired in main.js); raw: gifts and refunds aren't.
 let tokenBoost = () => 1;
 export const setTokenBoost = (fn) => { tokenBoost = fn; };
@@ -357,8 +287,6 @@ export function sanitizeCos(c) {
   for (const slot of Object.keys(COSMETICS)) if (COSMETICS[slot].some((x) => x.id === c[slot])) out[slot] = c[slot];
   if (HAIR_COLORS.includes(c.hairColor)) out.hairColor = c.hairColor;
   out.skins = cleanSkins(c.skins);
-  // Level shown by your name (progress.js).
-  if (Number.isInteger(c.lvl) && c.lvl >= 1 && c.lvl <= 100) out.lvl = c.lvl;
   // Clan tag claimed by the player (shown only once the clan's member list confirms it: clans.js).
   if (typeof c.clan === 'string' && /^[A-Z0-9]{2,5}$/.test(c.clan)) out.clan = c.clan;
   // Ranked skill rating (ranked.js) and whether they're still in placement matches.
@@ -393,14 +321,11 @@ export function randomCos() {
   c.costume = Math.random() < 0.12 ? pick(shopCostume).id : 'none'; // a few bots wear a shop costume
   c.skin = 'none';
   c.skins = Math.random() < 0.15 ? [pick(SKIN_ITEMS.filter((x) => x.price)).id] : [];
-  c.lvl = 1 + Math.floor(Math.random() ** 2 * 40); // bots show a level too
   return c;
 }
 
 // ---------- Progress tracking ----------
-let onComplete = () => {};
-export function onMissionComplete(fn) { onComplete = fn; }
-// Every stat change ({ kills: 1, headshots: 1, … }), for XP and daily challenges (progress.js).
+// Every stat change ({ kills: 1, headshots: 1, … }), for achievements.
 const statListeners = [];
 export function onStats(fn) { statListeners.push(fn); }
 
@@ -411,7 +336,6 @@ function bump(updates, pre = null, mode = null) {
     else stats[k] = (stats[k] || 0) + v;
   }
   store.set('stats', stats);
-  for (const m of claimMissions()) onComplete(m);
   for (const fn of statListeners) fn(updates, mode);
 }
 
@@ -419,7 +343,7 @@ export const track = {
   kill({ bot, weapon, weaponType, head, secondary, explosive, juggernaut, mode, multi = 1, dist = 0, revenge, air, silent, lowHp }) {
     streak++;
     const u = { kills: 1, bestStreak: streak };
-    if (bot) u.botKills = 1; // bots give less XP (progress.js)
+    if (bot) u.botKills = 1; // (kills on bots)
     else u.playerKills = 1; // kills on real players (achievements)
     if (weapon) u['w_' + weapon] = 1; // per-gun kills (favorite gun on your profile)
     if (head) u.headshots = 1;

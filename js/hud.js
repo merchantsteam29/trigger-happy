@@ -7,7 +7,6 @@ import { badge, ROLE_INFO } from './roles.js';
 import { MedalQueue } from './medals.js';
 import { MAPS, MAP_BLURB } from './maps.js';
 import { sfx } from './audio.js';
-import { levelBadge } from './progress.js';
 import { srBadge } from './ranked.js';
 import { leaderboard } from './leaderboard.js';
 import { clans } from './clans.js';
@@ -91,7 +90,7 @@ export class Hud {
   fps(n) { $('fps').textContent = n + ' FPS'; }
 
   // Banner when a mission completes and unlocks a cosmetic.
-  // Toasts for missions, level-ups and daily challenges; several at once play one after another.
+  // Reward toasts (achievements, ranked, events); several at once play one after another.
   mission(name, reward, title = 'MISSION COMPLETE') {
     this.missionQ = this.missionQ || [];
     this.missionQ.push([name, reward, title]);
@@ -344,14 +343,6 @@ export class Hud {
     });
   }
 
-  // Kill cam tag (top of the screen) and the death card moved out of the way while it plays.
-  killcam(on, name = '') {
-    const el = $('killcam-tag');
-    el.classList.toggle('hidden', !on);
-    $('death').classList.toggle('kc', on);
-    if (on) el.innerHTML = `<b>◉ KILL CAM</b><span>${esc(name)}'s view</span><small>Any key or tap to skip</small>`;
-  }
-
   // Sound captions: [{ label, enemy, ang (radians, 0 = ahead), dist, age 0..1 }]
   captions(list) {
     const box = $('captions');
@@ -441,7 +432,7 @@ export class Hud {
       const c = colorFor ? colorFor(p) : p.color;
       const sc = mode === 'gungame' ? p.sc + 1 : p.sc;
       const kd = (p.k / Math.max(1, p.d)).toFixed(2);
-      return `<tr class="${p.id === myId ? 'me' : ''}" style="--c:${esc(c)}"><td class="rk">${rank}</td><td><span class="dot" style="background:${esc(c)}"></span>${levelBadge(p.lvl)}${clanTag(p.gt)}${esc(p.name)}${leaderboard.isChamp(p.gt) ? TROPHY : ''}${badge(p.role, true)}</td><td class="sc">${sc}</td><td>${p.k}</td><td>${p.d}</td><td class="kd">${kd}</td></tr>`;
+      return `<tr class="${p.id === myId ? 'me' : ''}" style="--c:${esc(c)}"><td class="rk">${rank}</td><td><span class="dot" style="background:${esc(c)}"></span>${clanTag(p.gt)}${esc(p.name)}${leaderboard.isChamp(p.gt) ? TROPHY : ''}${badge(p.role, true)}</td><td class="sc">${sc}</td><td>${p.k}</td><td>${p.d}</td><td class="kd">${kd}</td></tr>`;
     }).join('');
   }
 
@@ -468,24 +459,9 @@ export class Hud {
   // info: { scores, myId, mode, title, now, secs, nextMap, mvp, showMvp, vote, onVote }
   end(show, info = {}) {
     $('endscreen').classList.toggle('hidden', !show);
-    if (!show) { this.lastEnd = this.lastVote = this.lastMvp = this.lastXp = this.lastSr = this.lastHl = this.lastRep = ''; $('end-hl').innerHTML = ''; $('end-report').innerHTML = ''; return; }
+    if (!show) { this.lastEnd = this.lastVote = this.lastMvp = this.lastXp = this.lastSr = this.lastRep = ''; $('end-report').innerHTML = ''; return; }
     const { scores = [], myId, mode, title, now, secs, nextMap, mvp, showMvp, vote } = info;
     $('end-title').textContent = title || 'MATCH OVER';
-    // Your best moment (highlights.js): the clip with download / share
-    const hk = info.highlight ? info.highlight.url : '';
-    if (hk !== this.lastHl) {
-      this.lastHl = hk;
-      const h = info.highlight;
-      $('end-hl').innerHTML = h ? `<div class="hl-card"><video src="${h.url}" autoplay muted loop playsinline></video>
-        <div class="hl-side"><small>YOUR BEST MOMENT</small><b>${esc(h.label)}</b>
-        <a class="hl-btn" href="${h.url}" download="gun-game-3d-${esc(h.label.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}.${h.ext}">⬇ Save clip</a>
-        ${navigator.canShare ? '<button class="hl-btn" data-hlshare>↗ Share</button>' : ''}</div></div>` : '';
-      const sh = $('end-hl').querySelector('[data-hlshare]');
-      if (sh && h) sh.onclick = async () => {
-        const file = new File([h.blob], `gun-game-3d-highlight.${h.ext}`, { type: h.blob.type });
-        try { if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'Trigger Happy', text: `${h.label} in Trigger Happy!` }); } catch { /* cancelled */ }
-      };
-    }
     // Ranked: rating change
     const rk = info.ranked ? JSON.stringify(info.ranked) : '';
     if (rk !== this.lastSr) {
@@ -494,12 +470,11 @@ export class Hud {
       $('end-sr').innerHTML = !r ? '' : !r.counted ? `<span class="muted">🏆 ${esc(r.reason)}</span>`
         : `🏆 <b class="${r.delta >= 0 ? 'up' : 'down'}">${r.delta >= 0 ? '+' : ''}${r.delta} SR</b> ${srBadge(r.sr, r.placing)} <span style="color:${r.div.color}">${esc(r.div.name)}</span>${r.newDiv ? ` · <b>${r.delta >= 0 ? 'Promoted' : 'Dropped'} to ${esc(r.newDiv.name)}!</b>` : ''}${r.placing ? ` · placement ${r.played}/5` : ''}`;
     }
-    // XP earned this match and your level bar
-    const xk = info.xp ? JSON.stringify([info.xp.gained, info.xp.lv.level, Math.round(info.xp.lv.pct * 100)]) : '';
+    // Tokens earned this match
+    const xk = info.tokens ? String(info.tokens) : '';
     if (xk !== this.lastXp) {
       this.lastXp = xk;
-      const x = info.xp;
-      $('end-xp').innerHTML = x ? `${levelBadge(x.lv.level)}<span class="ex-txt"><b>+${x.gained.toLocaleString()} XP</b> · ${esc(x.lv.rank.name)} · level ${x.lv.level}</span><span class="ex-bar"><i style="width:${x.lv.pct * 100}%"></i></span><small>${x.lv.need ? `${x.lv.into.toLocaleString()} / ${x.lv.need.toLocaleString()}` : 'MAX'}</small>` : '';
+      $('end-xp').innerHTML = info.tokens ? `<span class="ex-txt"><b>+${info.tokens} tokens</b> for this match</span>` : '';
     }
     // Your match: totals and your best guns (game.js rep())
     const rp = info.report, rpk = rp ? JSON.stringify(rp) : '';
@@ -525,7 +500,7 @@ export class Hud {
       $('podium').innerHTML = top.map((p, i) => !p ? '<div class="pd empty"></div>' :
         `<div class="pd p${[2, 1, 3][i]} ${p.id === myId ? 'me' : ''}" style="--c:${esc(p.color)}"><div class="pd-name">${esc(p.name)}</div><div class="pd-sc">${p.sc} ${label}</div><div class="pd-step">${[2, 1, 3][i]}</div></div>`).join('');
       $('end-body').innerHTML = scores.map((p, i) =>
-        `<tr class="${p.id === myId ? 'me' : ''}"><td class="rk">${i + 1}</td><td><span class="dot" style="background:${esc(p.color)}"></span>${levelBadge(p.cos && p.cos.lvl)}${clanTag(p.gt)}${esc(p.name)}${leaderboard.isChamp(p.gt) ? TROPHY : ''}${badge(p.role, true)}</td><td class="sc">${p.sc} ${label}</td><td>${p.k} K</td><td>${p.d} D</td></tr>`
+        `<tr class="${p.id === myId ? 'me' : ''}"><td class="rk">${i + 1}</td><td><span class="dot" style="background:${esc(p.color)}"></span>${clanTag(p.gt)}${esc(p.name)}${leaderboard.isChamp(p.gt) ? TROPHY : ''}${badge(p.role, true)}</td><td class="sc">${p.sc} ${label}</td><td>${p.k} K</td><td>${p.d} D</td></tr>`
       ).join('');
     }
     // Map vote

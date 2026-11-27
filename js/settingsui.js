@@ -15,7 +15,7 @@ import { WEAPONS } from './weapons.js';
 import { CB_MODES } from './access.js';
 import { PAD_ACTIONS, padButton, setPadButton, resetPadButtons, buttonName, padStyle, padInput } from './gamepad.js';
 import { hasMods, cleanMods } from './mods.js';
-import { COSMETICS, SLOT_LABELS, ICON_SLOTS, HAIR_COLORS, MISSIONS, getStat, missionDone, isOwned, priceOf, buy, getTokens, getCos, setCos, ownsWrap, buyWrap, wearSkin } from './missions.js';
+import { COSMETICS, SLOT_LABELS, ICON_SLOTS, HAIR_COLORS, isOwned, priceOf, buy, getTokens, getCos, setCos, ownsWrap, buyWrap, wearSkin } from './missions.js';
 import { SKIN_ITEMS, skinFor } from './gunskins.js';
 
 const $ = (id) => document.getElementById(id);
@@ -38,6 +38,7 @@ const TABS = [
     { key: 'invertY', label: 'Invert look up / down', type: 'check' },
     { key: 'aimToggle', label: 'Toggle aim with right mouse', hint: 'Click once to aim, again to stop (instead of holding)', type: 'check', only: 'desktop' },
     { special: 'keybinds', only: 'desktop' },
+    { special: 'tutorial' },
   ] },
   { name: 'Controller', rows: [
     { special: 'padinfo' },
@@ -58,8 +59,6 @@ const TABS = [
     { key: 'bobbing', label: 'View bobbing', type: 'range', min: 0, max: 1.5, step: 0.05, fmt: pct },
     { special: 'graphics' },
     { key: 'autoRes', label: 'Auto resolution', hint: 'Lowers the resolution a little when the game slows down, so it stays smooth', type: 'check' },
-    { key: 'recordClips', label: 'Record highlight clips', hint: 'Off by default. Records the game screen (never your camera) to keep a clip of your best moment each match. Your browser may show a recording icon while it is on. Computers only', type: 'check' },
-    { key: 'killcam', label: 'Kill cam', hint: 'When you die, replay the last few seconds from your killer\'s eyes (any key or tap skips it)', type: 'check' },
     { key: 'blood', label: 'Blood effects', hint: 'Off: hits and kills show grey sparks instead of red blood', type: 'check' },
     { key: 'costumes', label: 'Show other players\' costumes', hint: 'Off: everyone looks like a normal soldier to you', type: 'check' },
     { key: 'showFps', label: 'Show FPS counter', type: 'check' },
@@ -92,7 +91,6 @@ const TABS = [
     { key: 'colorblind', label: 'Colorblind mode', hint: 'Changes team, zombie and health bar colors so they are easier to tell apart', type: 'choice', options: CB_MODES },
     { key: 'captions', label: 'Sound captions', hint: 'Shows footsteps, gunfire, reloads and explosions on screen, with an arrow pointing where they came from', type: 'check' },
     { key: 'captionSize', label: 'Caption size', type: 'range', min: 0.8, max: 1.6, step: 0.05, fmt: mul },
-    { key: 'killcam', label: 'Kill cam', hint: 'Replay of how you died', type: 'check' },
     { key: 'blood', label: 'Blood effects', type: 'check' },
   ] },
   { name: 'Mobile', rows: [
@@ -101,8 +99,6 @@ const TABS = [
     { key: 'btnScale', label: 'Button size', type: 'range', min: 0.7, max: 1.5, step: 0.05, fmt: mul },
     { key: 'btnOpacity', label: 'Button opacity', type: 'range', min: 0.25, max: 1, step: 0.05, fmt: pct },
   ] },
-  { name: 'Missions', rows: [{ special: 'missions' }] },
-  { name: 'Customize', rows: [{ special: 'customize' }] },
 ];
 
 export class SettingsUI {
@@ -207,7 +203,7 @@ export class SettingsUI {
     if (have) actions = `<button class="primary" data-act="one" ${pick.id === cur ? 'disabled' : ''}>Apply to ${esc(WEAPONS[this.wrapGun].name)}</button><button data-act="all">Apply to all guns</button>`;
     else if (pick.reward) actions = `<span class="wr-need">🔒 ${esc(pick.name)} can't be bought. Earn it: ${esc(pick.how)}.</span>`;
     else if (tokens >= pick.price) actions = `<button class="primary" data-act="buy">Buy ${esc(pick.name)} · 🪙 ${pick.price}</button>`;
-    else actions = `<span class="wr-need">${esc(pick.name)} costs 🪙 ${pick.price}. You need ${pick.price - tokens} more: complete Missions to earn tokens.</span>`;
+    else actions = `<span class="wr-need">${esc(pick.name)} costs 🪙 ${pick.price}. You need ${pick.price - tokens} more: play matches to earn tokens.</span>`;
     box.innerHTML = `<div class="set-label">Weapon wraps<small>Looks only: wraps never change stats. Other players see them.</small></div>
       <div class="wr-body">
         <div class="wr-preview"><div class="wr-canvas"></div><select class="wr-gun">${gunOpts}</select></div>
@@ -252,7 +248,7 @@ export class SettingsUI {
     else if (have) actions = `<button class="primary" data-skin-on>Use on ${esc(WEAPONS[pick.gun].name)}</button>`;
     else if (pick.reward) actions = `<span class="wr-need">🔒 ${esc(pick.name)} can't be bought. ${esc(pick.how)}.</span>`;
     else if (tokens >= pick.price) actions = `<button class="primary" data-skin-buy>Buy & use · 🪙 ${pick.price}</button>`;
-    else actions = `<span class="wr-need">${esc(pick.name)} costs 🪙 ${pick.price}. You need ${pick.price - tokens} more: complete Missions to earn tokens.</span>`;
+    else actions = `<span class="wr-need">${esc(pick.name)} costs 🪙 ${pick.price}. You need ${pick.price - tokens} more: play matches to earn tokens.</span>`;
     box.innerHTML = `<div class="set-label">Gun skins<small>A whole new look for one weapon. Looks only: damage, speed and accuracy never change. Other players see it. Skins keep their own colors (wraps don't change them).</small></div>
       <div class="wr-body">
         <div class="wr-preview"><div class="wr-canvas"></div><p class="note">${esc(pick.desc || '')}</p></div>
@@ -330,13 +326,15 @@ export class SettingsUI {
     wr.gun = holder;
   }
 
-  // ctx lets the main menu host these views: rerender() after a change, goCustomize() for the link.
+  // ctx lets the main menu host these views: rerender() after a change.
   special(kind, ctx = {}) {
     const rerender = ctx.rerender || (() => this.render());
-    const goCustomize = ctx.goCustomize || (() => this.open('Customize'));
     const el = document.createElement('div');
     el.className = 'set-row';
-    if (kind === 'graphics') {
+    if (kind === 'tutorial') {
+      el.innerHTML = '<div class="set-label">Tutorial<small>A 1-minute walk through the controls in the Practice Range</small></div><button>Play the tutorial</button>';
+      el.querySelector('button').onclick = () => { this.close(); if (this.onTutorial) this.onTutorial(); };
+    } else if (kind === 'graphics') {
       const g = this.game.gfx;
       const names = { potato: 'Low-end', low: 'Low', normal: 'Normal', high: 'High' };
       el.innerHTML = `<div class="set-label">Graphics<small>Low-end: for school laptops and old phones (low resolution, no shadows or decorations, shorter view). Low: no shadows. High: sharpest.</small></div>
@@ -363,23 +361,6 @@ export class SettingsUI {
           }
         };
       });
-    } else if (kind === 'missions') {
-      el.className = 'missions';
-      const done = MISSIONS.filter(missionDone).length;
-      const left = MISSIONS.filter((m) => !missionDone(m)).reduce((s, m) => s + m.tokens, 0);
-      el.innerHTML = `<div class="ms-head"><span class="tok-pill">🪙 ${getTokens()}</span> <b>${done} / ${MISSIONS.length}</b> complete · ${left} tokens still to earn · spend them in <a href="#" data-go>Customize</a></div>` +
-        MISSIONS.map((m) => ({ m, ok: missionDone(m), p: Math.min(getStat(m.stat), m.goal) / m.goal }))
-          .sort((a, b) => a.ok - b.ok || b.p - a.p) // closest-to-done first, finished at the bottom
-          .map(({ m, ok }) => {
-            const v = Math.min(getStat(m.stat), m.goal);
-            return `<div class="ms ${ok ? 'done' : ''}">
-              <div class="ms-info"><b>${ok ? '✓ ' : ''}${esc(m.name)}</b><small>${esc(m.desc)}</small></div>
-              <div class="ms-bar"><i style="width:${(v / m.goal) * 100}%"></i></div>
-              <div class="ms-prog">${v}/${m.goal}</div>
-              <div class="ms-reward">🪙 ${ok ? 'Earned' : 'Reward'}: ${m.tokens}</div>
-            </div>`;
-          }).join('');
-      el.querySelector('[data-go]').onclick = (e) => { e.preventDefault(); goCustomize(); };
     } else if (kind === 'customize') {
       // Character: a preview column, then a tab per slot with item cards that each show you
       // wearing that item. Tapping one you don't own tries it on until you buy it or pick another.
@@ -387,17 +368,20 @@ export class SettingsUI {
       const cos = getCos();
       const t = this.tryOn;
       const shown = t ? { ...cos, [t.slot]: t.id } : cos;
-      const TABS = [['costume', 'Costumes'], ['hat', 'Hats'], ['hair', 'Hair'], ['face', 'Face'], ['back', 'Back'], ['banner', 'Banners'], ['killfx', 'Kill effects'], ['pose', 'Victory poses'], ['nametag', 'Name tags'], ['charm', 'Weapon charms'], ['spray', 'Spray'], ['card', 'Player card'], ['skins', 'Gun skins'], ['wraps', 'Weapon wraps']];
-      if (!TABS.some(([k]) => k === this.czTab)) this.czTab = t ? t.slot : 'hat';
-      const tab = this.czTab;
+      const TABS = [['costume', 'Costumes'], ['hat', 'Hats'], ['hair', 'Hair'], ['face', 'Face'], ['back', 'Back'], ['skins', 'Gun skins'], ['wraps', 'Wraps'], ['charm', 'Charms'], ['banner', 'Banners'], ['nametag', 'Name tags'], ['killfx', 'Kill effects'], ['pose', 'Victory poses'], ['spray', 'Spray'], ['card', 'Player card'], ['ach', 'Achievements']];
+      // The tabs come in four groups: a row of groups, then the open group's tabs.
+      const GROUPS = [['Character', ['costume', 'hat', 'hair', 'face', 'back']], ['Weapons', ['skins', 'wraps', 'charm']], ['Flair', ['banner', 'nametag', 'killfx', 'pose', 'spray']], ['Profile', ['card', 'ach']]];
+      if (!TABS.some(([k]) => k === this.czTab) || (this.czTab === 'ach' && !ctx.achievements)) this.czTab = t ? t.slot : 'hat';
+      const tab = this.czTab, group = GROUPS.find(([, ks]) => ks.includes(tab)) || GROUPS[0], tabName = (k) => TABS.find(([x]) => x === k)[1];
       el.innerHTML = `<aside class="cz-side">
           <div class="cz-stage"><canvas width="200" height="262"></canvas></div>
           <div class="cz-emotes"></div>
-          <div class="cz-wallet"><span>🪙 ${getTokens()}</span><small>Earn more in Missions</small></div>
+          <div class="cz-wallet"><span>🪙 ${getTokens()}</span><small>Earn tokens by playing matches</small></div>
           <div class="cz-side-slot"></div>
         </aside>
         <div class="cz-main">
-          <div class="cz-tabs">${TABS.map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'sel' : ''}">${n}</button>`).join('')}</div>
+          <div class="cz-groups">${GROUPS.map(([g, ks]) => `<button data-tab="${g === group[0] ? tab : ks[0]}" class="${g === group[0] ? 'sel' : ''}">${g}</button>`).join('')}</div>
+          <div class="cz-tabs">${group[1].filter((k) => k !== 'ach' || ctx.achievements).map((k) => `<button data-tab="${k}" class="${k === tab ? 'sel' : ''}">${tabName(k)}</button>`).join('')}</div>
           <div class="cz-buy hidden"></div>
           <div class="cz-panel"></div>
         </div>`;
@@ -424,7 +408,9 @@ export class SettingsUI {
         const have = isOwned(slot, c.id), on = cos[slot] === c.id && !t, trying = t && t.slot === slot && t.id === c.id;
         return { have, on, trying, tag: on ? '<em class="cz-tag on">Equipped</em>' : have ? '<em class="cz-tag">Owned</em>' : c.reward ? '<em class="cz-tag lock">🔒 Earn</em>' : `<em class="cz-tag price">🪙 ${c.price}</em>` };
       };
-      if (tab === 'skins') {
+      if (tab === 'ach') {
+        panel.appendChild(ctx.achievements());
+      } else if (tab === 'skins') {
         panel.appendChild(this.skinsView(rerender));
       } else if (tab === 'wraps') {
         panel.appendChild(this.wrapsView(rerender));

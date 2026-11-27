@@ -1,6 +1,5 @@
 import { store } from './util.js';
 import { onStats, addTokens, grantWrap, allStats } from './missions.js';
-import { onProgress, myLevel } from './progress.js';
 import { moderation } from './moderation.js';
 import { COURSES, COURSE_IDS, cleanScore, trainBests } from './training.js';
 import { myRanked, divisionOf, PLACEMENTS } from './ranked.js';
@@ -63,7 +62,6 @@ class Leaderboard {
     this.hideRaw = null;
     this.onChange = null;
     onStats((u, mode) => this.add({ kills: u.kills || 0, wins: u.wins || 0, heads: u.headshots || 0 }, mode));
-    onProgress((e) => { if (e.type === 'xp') this.add({ xp: e.amount }); });
   }
 
   loadMine() {
@@ -165,7 +163,7 @@ class Leaderboard {
   // Your lifetime totals.
   lifetime() {
     const st = allStats();
-    return { xp: myLevel().total || 0, kills: st.kills || 0, wins: st.wins || 0, heads: st.headshots || 0, m: this.modesAll };
+    return { xp: 0, kills: st.kills || 0, wins: st.wins || 0, heads: st.headshots || 0, m: this.modesAll };
   }
 
   // ---------- Training courses (all time) ----------

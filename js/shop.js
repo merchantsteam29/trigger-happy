@@ -44,7 +44,7 @@ export class Shop {
     el.innerHTML = `<div class="shop shop2">
       <aside class="shop-stage">
         <div class="shop-3d"></div>
-        <div class="shop-wallet"><b>🪙 ${getTokens().toLocaleString()}</b><small>Earn tokens from missions, daily rewards, levels and events</small></div>
+        <div class="shop-wallet"><b>🪙 ${getTokens().toLocaleString()}</b><small>Earn tokens by playing matches</small></div>
       </aside>
       <div class="shop-right">
         <nav class="shop-cats">${CATS.map(([k, n, ic]) => `<button data-cat="${k}" class="${k === this.cat ? 'sel' : ''}"><span>${ic}</span>${n}${k === 'gifts' && gifts.received.length ? ` <em>${gifts.received.length}</em>` : ''}</button>`).join('')}</nav>

@@ -19,7 +19,6 @@ export const CARD_STATS = {
   hsrate: { name: 'Headshot %', v: (p) => (p.kills ? Math.round((p.heads / p.kills) * 100) + '%' : '–') },
   streak: { name: 'Best streak', v: (p) => p.streak },
   pk: { name: 'Player kills', v: (p) => (p.pk || 0).toLocaleString() },
-  level: { name: 'Level', v: (p) => p.level || 1 },
 };
 export const DEFAULT_STATS = ['kills', 'kd', 'wins', 'streak'];
 export const cleanCardStats = (a) => { const out = (Array.isArray(a) ? a : []).filter((k) => CARD_STATS[k]).slice(0, 4); return out.length === 4 ? out : DEFAULT_STATS; };
@@ -46,7 +45,7 @@ export function cardHtml(p, extra = {}) {
       <div class="pc-id">
         ${title ? `<em class="pc-title" style="--tier:${TIER_COLOR[title.tier]}">${title.icon} ${esc(title.name)}</em>` : ''}
         <b class="pc-name">${extra.clan ? `<span class="pc-clan">[${esc(extra.clan)}]</span> ` : ''}${esc(p.name || p.tag)}</b>
-        <small>@${esc(p.tag)}${extra.rankName ? ` · ${esc(extra.rankName)}` : ''} · Level ${p.level || 1}</small>
+        <small>@${esc(p.tag)}${extra.rankName ? ` · ${esc(extra.rankName)}` : ''}</small>
         <div class="pc-chips">${extra.badges || ''}</div>
       </div>
       <span class="pc-emblem">${bn.emblem || '★'}</span>
@@ -97,7 +96,7 @@ export async function cardImage(p, drawAvatar, extra = {}) {
   g.fillText((extra.clan ? `[${extra.clan}] ` : '') + (p.name || p.tag), 204, y, 370);
   y += 24;
   g.font = '600 15px system-ui, sans-serif'; g.fillStyle = '#c9c2dd';
-  g.fillText(`@${p.tag}${extra.rankName ? ' · ' + extra.rankName : ''} · Level ${p.level || 1}`, 204, y, 370);
+  g.fillText(`@${p.tag}${extra.rankName ? ' · ' + extra.rankName : ''}`, 204, y, 370);
   y += 22;
   const W = WEAPONS[p.fav], dv = p.srPlayed ? divisionOf(p.sr) : null;
   g.font = '600 14px system-ui, sans-serif'; g.fillStyle = '#e8e2f5';
