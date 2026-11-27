@@ -1,7 +1,11 @@
 {
-  "version": "2026.11.9.1",
+  "version": "2026.11.27.1",
   "notes": [
-    "New Download for PC button next to Install app: the Game Library for Windows, with Trigger Happy and all our other games in one place"
+    "New map: Carrier, an aircraft carrier at sea with a hangar below",
+    "New mode: Core Rush, carry the core into the enemy base",
+    "New weapons: Lever-Action Rifle and Ricochet Disc",
+    "Smoother matches: no more freezes the first time things appear, higher frame rates",
+    "Bots carrying a flag or the core now go for the capture"
   ],
   "files": [
     "./", "index.html", "style.css", "version.json", "manifest.webmanifest", "sw.js",

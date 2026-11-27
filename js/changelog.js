@@ -9,6 +9,25 @@ import { APP_VERSION } from './version.js';
 // is being built, add each one to the top entry and bump its `v`; a new batch gets a new entry with
 // a new banner. Keep the hidden feature out (see CLAUDE.md).
 export const UPDATES = [
+  { v: '2026.11.27.1', name: 'Full Deck', banner: 'fulldeck', notes: [
+    '## Smoother matches',
+    'No more short freezes the first time you see other players, fire, or see a grenade go off',
+    'Long play sessions no longer slowly use up more and more graphics memory',
+    'Higher frame rates, most of all with lots of players around (Normal graphics updates shadows a little less often)',
+    '## New map: Carrier',
+    'An aircraft carrier at sea: parked jets on the flight deck, a sniper perch on the tower, and a hangar underneath',
+    'Get down to the hangar by the deck elevator or the stairwells. No rails at the bow and stern, so mind the drop',
+    '## New mode: Core Rush',
+    'Red vs Blue: grab the core from the middle of the map and carry it into the enemy base to score',
+    'Drop it if you die; it goes back to the middle after 15 seconds',
+    '## New weapons',
+    'Lever-Action Rifle (primary): two body shots or one headshot, loaded a round at a time',
+    'Ricochet Disc (secondary): saw discs that bounce off walls twice, so you can hit people round corners',
+    '## Smarter bots',
+    'Bots carrying a flag or the core keep running for the base instead of stopping to fight, so they actually capture now',
+    '## New Banner',
+    'Full Deck, the banner of this update, is in the shop',
+  ] },
   { v: '2026.10.16.10', name: 'In Motion', banner: 'motion', notes: [
     '## Moderator looks',
     "Moderators get their own versions of the owner's items, in steel blue and silver with a shield badge",

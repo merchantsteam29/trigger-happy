@@ -1,5 +1,18 @@
 [
   {
+    "version": "2026.11.27.1",
+    "date": "2026-11-27",
+    "title": "Full Deck",
+    "notes": [
+      "Smoother matches",
+      "New map: Carrier",
+      "New mode: Core Rush",
+      "New weapons",
+      "Smarter bots",
+      "New Banner"
+    ]
+  },
+  {
     "version": "2026.10.16.10",
     "date": "2026-10-16",
     "title": "In Motion",
@@ -106,30 +119,6 @@
       "Shop Spotlight",
       "Update Countdown",
       "Staff Test Servers"
-    ]
-  },
-  {
-    "version": "2026.10.14.26",
-    "date": "2026-10-14",
-    "title": "The Mega Update",
-    "notes": [
-      "Smoother Replays",
-      "Ranked Revival",
-      "Smarter Bots",
-      "Replays for Staff",
-      "Moderation Tools",
-      "Your Reports",
-      "Match History",
-      "Name Tags",
-      "Weapon Charms",
-      "Your Own Spray",
-      "3D Character",
-      "Party Up",
-      "Friend Challenges",
-      "Clan Bases",
-      "Day and Night",
-      "Glass",
-      "Foundry"
     ]
   }
 ]

@@ -119,6 +119,7 @@ export const COSMETICS = {
     { id: 'together', name: 'Together', price: 400 },
     { id: 'newlook', name: 'New Look', price: 400 },
     { id: 'motion', name: 'In Motion', price: 400 },
+    { id: 'fulldeck', name: 'Full Deck', price: 400 },
     { id: 'sakura', name: 'Cherry Blossom', price: 400 },
     { id: 'deepsea', name: 'Deep Sea', price: 400 },
     { id: 'aurora', name: 'Aurora', price: 500 },

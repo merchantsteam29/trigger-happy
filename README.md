@@ -83,6 +83,7 @@ real match. Replay it any time from **Keyboard & mouse → Play the tutorial** i
 | Kill Confirmed | Red vs Blue. Kills drop dog tags: grab enemy tags to score, your team's to deny. First team to 40 |
 | One in the Chamber | Revolver with one bullet that kills in one hit, no reloading; each kill gives a bullet back. First to 20 |
 | Weapon Rotation | Everyone has the same random weapon, changing every 40 seconds. First to 25 |
+| Core Rush | Red vs Blue. Grab the core from the middle of the map and carry it into the enemy base to score. Drop it if you die: it goes back to the middle after 15s. First to 5 |
 | Capture the Flag | Red vs Blue. Grab the enemy flag and bring it to your base while your own flag is home. Dropped flags return after 20s, or touch your own to return it. First to 3 captures |
 | Bounty Hunter | The leader carries a bounty (gold). Killing them is worth 3 points, anyone else 1. First to 30 |
 | Domination | Red vs Blue over three zones A, B, C. Stand in a zone with only your team to capture it; each zone you own scores a point per second. First to 200 |
@@ -129,7 +130,7 @@ team sees it, with the distance. One ping every 2.5 s (at most 4 in 15 s).
 
 ## Map pickups
 
-In Free For All, Team Deathmatch, King of the Hill, Capture the Flag, Domination, Hardpoint, Kill Confirmed, Bounty
+In Free For All, Team Deathmatch, King of the Hill, Capture the Flag, Core Rush, Domination, Hardpoint, Kill Confirmed, Bounty
 Hunter, Last Man Standing and Zombie Survival, every map has **health packs** (+50 health, back after 20 s), **ammo crates** (full mags
 and grenades, back after 25 s) and a **power weapon** in the middle that appears 30 s into the match and 90 s after
 someone takes it; everyone is told who has it. Power weapons are gold, pickup-only and far stronger than any loadout
@@ -204,6 +205,7 @@ The lobby creator gets a **Host panel** button in the pause menu (Esc):
 | Haunted Manor | A dark manor at night: three rooms inside, outside stairs up to a roof terrace with an attic tower, graveyards with a crypt on both sides, hedges, a pumpkin patch and dead trees |
 | Skyline | Sunset city: a tall tower, a brick block and apartments with stairs up the outside, a climbable kiosk in the plaza, and **ziplines** between the roofs |
 | Foundry | Industrial yard: **elevators** up to two high decks (or take the stairs), and **moving bridges** that shuttle out to a tower in the middle, the only way onto its top. Stand on a platform and it carries you |
+| Carrier | An aircraft carrier at sea: parked jets on the flight deck, a sniper perch on the tower, and a **hangar deck** below, reached by the deck **elevator** or two stairwells. The bow and stern have no rails: fall off and you're out |
 | Farmstead | Sunny farm: a big barn with hay lofts at both ends, silos, farmhouses with boarded windows, sheds and a cornfield to sneak through |
 
 **Ziplines** (Skyline): stand under a cable (or by its post) and press **E** to grab it. You ride the way you're facing;
@@ -242,8 +244,8 @@ slot, and so on). Attachments show on the gun model, and other players see yours
 
 | Slot | Options |
 |---|---|
-| Primary | Assault Rifle, Carbine, Battle Rifle, Burst Rifle, SMG, PDW, Vector, LMG, Minigun, DMR, Sniper Rifle, Heavy Sniper Rifle, Railgun, Shotgun, Auto Shotgun, Slug Shotgun, Double Barrel, Grenade Launcher, Rocket Launcher, Crossbow, Harpoon Gun, Flamethrower (short-range stream of fire, no headshot bonus) |
-| Secondary | Pistol, Burst Pistol, Hand Cannon, Revolver, Auto Revolver, Machine Pistol, Micro SMG, Sawed-Off, Flare Gun, Nailgun (rapid-fire nails that stick) |
+| Primary | Assault Rifle, Carbine, Battle Rifle, Burst Rifle, SMG, PDW, Vector, LMG, Minigun, DMR, Lever-Action Rifle (2 body shots or 1 headshot), Sniper Rifle, Heavy Sniper Rifle, Railgun, Shotgun, Auto Shotgun, Slug Shotgun, Double Barrel, Grenade Launcher, Rocket Launcher, Crossbow, Harpoon Gun, Flamethrower (short-range stream of fire, no headshot bonus) |
+| Secondary | Pistol, Burst Pistol, Hand Cannon, Revolver, Auto Revolver, Machine Pistol, Micro SMG, Sawed-Off, Flare Gun, Nailgun (rapid-fire nails that stick), Ricochet Disc (saw discs that bounce off walls twice) |
 | Melee | Combat Knife, Katana, Baseball Bat (knockback), Fire Axe, Sledgehammer (one-shot, knockback), Frying Pan (two hits, *clang*) — backstabs one-shot |
 | Utility | Frag, Sticky, Throwing Knives, Smoke, Flashbang, Vortex (pulls players in), Grappling Hook (pulls you to walls and ledges) |
 

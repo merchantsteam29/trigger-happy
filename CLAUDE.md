@@ -83,6 +83,7 @@ node tools/release.mjs 2026.10.10.15 "Player-facing note" ["Another note"]
 - Bots (`bot.js`) run inside the host (`p.bot`), with A* paths over `nav.js` and "Auto" skill that
   follows how real players are doing (`HostLogic.botSkill`). They throw frags (`throwNade`: the host sends `proj` / `boom`
   and applies the splash), grapple up to higher waypoints, ride ziplines (`wanderSpot` / `rideZip`) and like high ground.
+- Core Rush (`core`): `HostLogic.core` (`makeCore`: the most central standable spot equally far from the CTF bases; `tickCore` / `dropCoreOf`), snapshot `co`, drawn by `game.js` `updateCore`. Bots carrying a flag or the core keep running (`carrying` in bot.js).
 - Modes are entries in `MODES` (`host.js`) with flags: `teams`, `redBlue`, `infect` (Infection
   rules), `prop` (Prop Hunt, `prophunt.js`), `duel`, `snd` (Search & Destroy: rounds, bomb, sites from the map's hills), `horror`, `br`, `event` (Game Night only, hidden from pickers), `coop`, `loadout`, `practice`.
 
@@ -206,6 +207,11 @@ Voice uses PeerJS calls (`whffa-v1-vc-<room>-<tag>`) with signed tokens (`voice.
 
 ## Gotchas
 
+- **Shaders are warmed ahead of time** (`game.js` `warmShaders` / `warmSoon`: after a map loads, a player joins or `buildGun` runs,
+  through `buildHooks` in models.js). Something new that appears mid-match with a material type / flags not seen before (an effect
+  made on the fly) should get a hidden sample in the scene, like `Effects.samples`, or it freezes the game the first time it's drawn.
+- Other players' guns are flattened (`flattenGun`: one mesh per material, no shadows); only anchors (`fore`, `muzzle`) are read on them.
+  `RemotePlayer.dispose` frees their GPU buffers. Normal graphics redraw shadows every other frame (`frame()`).
 - Line endings are mixed (`* text=auto`). When patching files with scripts, normalize `\r\n` first.
 - In JS `String.replace`, `$&` and `$1` in the replacement are special. Use a function or `split/join` when
   inserting code that contains `$`.
