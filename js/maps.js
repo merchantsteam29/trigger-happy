@@ -7,7 +7,7 @@ export const boxes = [];
 export const spawns = [];
 export const breakables = []; // wooden boards (mat 'boards', id `brk`): see walls.js
 export const movers = []; // moving platforms: { box, at (start coords), d (offset), period, pause, phase }: see movers.js
-export const MAP_ORDER = ['warehouse', 'yard', 'town', 'pit', 'outpost', 'docks', 'arena', 'compound', 'rooftops', 'station', 'canyon', 'construction', 'castle', 'hangar', 'mall', 'temple', 'oilrig', 'subway', 'skyislands', 'arctic', 'neonstreets', 'manor', 'skyline', 'farm', 'foundry'];
+export const MAP_ORDER = ['warehouse', 'yard', 'town', 'pit', 'outpost', 'docks', 'arena', 'compound', 'rooftops', 'station', 'canyon', 'construction', 'castle', 'hangar', 'mall', 'temple', 'oilrig', 'subway', 'skyislands', 'arctic', 'neonstreets', 'manor', 'skyline', 'farm', 'foundry', 'carrier'];
 // Short descriptions for the map pickers and the end-of-match vote.
 export const MAP_BLURB = {
   warehouse: 'Indoor · mezzanines', yard: 'Outdoor · containers', town: 'Rooftops · houses', pit: 'Small · jump pads',
@@ -18,6 +18,7 @@ export const MAP_BLURB = {
   temple: 'Pyramid · jungle', oilrig: 'Decks · derrick', subway: 'Tracks · platforms',
   skyislands: 'Floating · don\'t fall', arctic: 'Snow · big base', neonstreets: 'Night city · highway', manor: 'Night · graveyard · roof',
   skyline: 'City · ziplines', farm: 'Farm · barn · silos', foundry: 'Industrial · lifts · moving bridges',
+  carrier: 'At sea · flight deck · hangar below',
 };
 // Render quality (lowered on mobile before any map is built).
 export const quality = { shadowSize: 2048, pointLights: true, decor: true }; // decor: off in Low-end graphics
@@ -1453,6 +1454,97 @@ export const MAPS = {
       add2(-28, 0, -14, -24, 3, -10, 'tank');
       add2(-14, 0, 14, -12.6, 4, 15.4, 'pipe');
       for (const [x, y, z] of [[-28, 0, -2], [-20, 0, -18], [-10, 0, -14], [-18, 6, 16], [-24, 0, 6], [-8, 0, 2], [-2, 0, -18], [-28, 0, 18]]) spawn2(x, y, z);
+    },
+  },
+
+  // An aircraft carrier at sea: parked jets on the flight deck, the island (control tower) with a perch
+  // on its roof, and the hangar deck underneath, reached by the elevator in the middle or the two
+  // stairwells. The bow and stern have no rails: off the edge is a long way down (voidY).
+  carrier: {
+    name: 'Carrier',
+    theme: { sky: '#9ec9ee', fog: [70, 170], hemi: ['#eef6ff', '#4a6a88', 2.0], sun: ['#fff4dc', 2.7, [30, 45, 20]] },
+    bounds: 34,
+    voidY: -9,
+    hills: [[0, -5, -5, 3], [-25, 0, 0, 3], [25, 0, 0, 3], [-11, 0, -9, 2.5], [11, 0, 9, 2.5]],
+    movers: [[-2, -5.25, -2, 2, -4.85, 2, [0, 4.85, 0], 10, 0.2, 0]], // the deck elevator
+    build({ add, add2, crate2, spawn2, stairs }) {
+      // Flight deck, with holes for the elevator and the two stairwells
+      const holes = [[-2, -2, 2, 2], [-17, -8, -15, 0], [15, 0, 17, 8]];
+      const xs = [...new Set([-32, 32, ...holes.flatMap((h) => [h[0], h[2]])])].sort((a, b) => a - b);
+      for (let i = 0; i < xs.length - 1; i++) {
+        const xa = xs[i], xb = xs[i + 1];
+        let z = -12;
+        for (const h of holes.filter((q) => q[0] <= xa && q[2] >= xb).sort((a, b) => a[1] - b[1])) {
+          if (h[1] > z) add(xa, -1, z, xb, 0, h[1], 'tarmac');
+          z = Math.max(z, h[3]);
+        }
+        if (z < 12) add(xa, -1, z, xb, 0, 12, 'tarmac');
+      }
+      add2(-30, 0, 11.85, 30, 0.9, 12, 'rail'); // rails down both sides; the bow and stern are open
+      // Hull and the hangar deck inside it
+      add(-30, -9, 9.4, 30, -1, 10.5, 'hull');
+      add(-30, -9, -10.5, 30, -1, -9.4, 'hull');
+      add2(22.4, -9, -10.5, 30, -1, 10.5, 'hull');
+      add(-22.4, -9, -9.4, 22.4, -5, 9.4, 'metalFloor');
+      add(-22, -5, 9, 22, -1, 9.4, 'hangarWall');
+      add(-22, -5, -9.4, 22, -1, -9, 'hangarWall');
+      add2(22, -5, -9.4, 22.4, -1, 9.4, 'hangarWall');
+      // Stairwells down to the hangar (railed on the deck except the way in)
+      stairs(-17, -8, -15, 0, -5, 0, '+z', 'stairs');
+      add2(-17.15, 0, -8, -17, 0.9, 0, 'rail'); add2(-15, 0, -8, -14.85, 0.9, 0, 'rail'); add2(-17, 0, -8.15, -15, 0.9, -8, 'rail');
+      // Jets: nose toward -x (each has a twin facing the other way); y0 = the deck they're parked on
+      const jet = (x, z, y0 = 0) => {
+        add2(x - 4.5, y0 + 0.9, z - 0.7, x + 4.5, y0 + 2.1, z + 0.7, 'planeBody');
+        add2(x - 6, y0 + 1.1, z - 0.5, x - 4.5, y0 + 1.9, z + 0.5, 'planeNose');
+        add2(x - 1, y0 + 1.3, z - 4, x + 2, y0 + 1.5, z + 4, 'planeBody');
+        add2(x + 3, y0 + 1.5, z - 2, x + 4.5, y0 + 1.65, z + 2, 'planeBody');
+        add2(x + 3, y0 + 2.1, z - 0.1, x + 4.5, y0 + 3.6, z + 0.1, 'planeTail');
+        for (const [gx, gz] of [[-3.5, 0], [1, -1.2], [1, 1.2]]) add2(x + gx - 0.15, y0, z + gz - 0.15, x + gx + 0.15, y0 + 0.9, z + gz + 0.15, 'steelDark');
+      };
+      jet(-22, -7); jet(-9, 5); jet(-6, 4, -5);
+      // The island: a perch on its roof, stairs up both ends
+      add(-4, 0, 8.5, 4, 6, 11.5, 'shipWhite');
+      add(-1.5, 6, 10, 1.5, 8.5, 11.5, 'shipWhite');
+      add(-4, 6, 8.5, 4, 6.9, 8.65, 'rail');
+      stairs(-12, 9, -4, 11, 0, 6, '+x', 'stairs', add);
+      stairs(4, 9, 12, 11, 0, 6, '-x', 'stairs', add);
+      // Deck clutter
+      crate2(-27, 6); crate2(-27, 6, 1.2); crate2(-25.8, 6);
+      add2(-25, 0, 2, -22.6, 2.2, 3.4, 'fuelTruck');
+      add2(-12, 0, -6, -11.7, 1.8, -1.5, 'steelDark'); // jet blast deflector
+      for (const [x, z] of [[-19, 10], [-19.9, 10], [-30, -10]]) add2(x - 0.45, 0, z - 0.45, x + 0.45, 1.1, z + 0.45, 'barrel');
+      // Hangar clutter
+      crate2(-18, 6, -5); crate2(-18, 6, -3.8); crate2(-12, -6, -5); crate2(-20, -3, -5);
+      for (const [x, y, z] of [[-29, 0, 0], [-26, 0, 9], [-14, 0, -10], [-5, 0, -5], [-29, 0, -8], [-19, -5, -6], [-14, -5, 6]]) spawn2(x, y, z);
+    },
+    decor(g, M) {
+      addMerged(g, [new THREE.BoxGeometry(420, 0.2, 420).translate(0, -8.1, 0)], M.ocean);
+      // deck markings: edge lines, the angled landing strip, catapult tracks
+      const lines = [];
+      for (const z of [-11.4, 11.4]) lines.push(new THREE.BoxGeometry(60, 0.02, 0.15).translate(0, 0.011, z));
+      for (let x = -28; x <= 28; x += 4) lines.push(new THREE.BoxGeometry(2, 0.02, 0.18).translate(x, 0.011, -0.1));
+      for (const z of [-4, 4]) lines.push(new THREE.BoxGeometry(14, 0.02, 0.12).translate(-24 * Math.sign(z), 0.011, z));
+      addMerged(g, lines, M.roadLine);
+      // the island's windows and mast
+      addMerged(g, [
+        new THREE.BoxGeometry(2.8, 0.7, 0.05).translate(0, 7.7, 9.98),
+        new THREE.BoxGeometry(7.6, 0.5, 0.05).translate(0, 4.6, 8.48),
+        new THREE.BoxGeometry(0.05, 0.6, 1.3).translate(-1.52, 7.7, 10.75), new THREE.BoxGeometry(0.05, 0.6, 1.3).translate(1.52, 7.7, 10.75),
+      ], M.windowDark);
+      addMerged(g, [
+        new THREE.BoxGeometry(0.3, 4, 0.3).translate(0, 10.5, 10.75),
+        new THREE.BoxGeometry(2.4, 0.15, 0.3).translate(0, 11.6, 10.75),
+        new THREE.BoxGeometry(0.15, 0.15, 1.6).translate(0, 10.6, 10.75),
+      ], M.steel, true);
+      // hangar ceiling lights
+      const lamps = [];
+      for (let x = -20; x <= 20; x += 5) for (const z of [-5, 5]) lamps.push(new THREE.BoxGeometry(1.4, 0.08, 0.5).translate(x, -1.05, z));
+      addMerged(g, lamps, M.lightPanel);
+      if (quality.pointLights) for (const x of [-11, 11]) { // the deck shuts out the sun down there
+        const l = new THREE.PointLight('#fff1d6', 34, 26, 1.4);
+        l.position.set(x, -1.6, 0);
+        g.add(l);
+      }
     },
   },
 
