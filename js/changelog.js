@@ -9,13 +9,15 @@ import { APP_VERSION } from './version.js';
 // is being built, add each one to the top entry and bump its `v`; a new batch gets a new entry with
 // a new banner. Keep the hidden feature out (see CLAUDE.md).
 export const UPDATES = [
-  { v: '2026.11.27.2', name: 'Clean Slate', banner: 'cleanslate', notes: [
+  { v: '2026.11.27.3', name: 'Clean Slate', banner: 'cleanslate', notes: [
     '## A new look',
     'Every menu and the in-match HUD have a new clean, tactical style: dark panels, sharp edges, one orange accent and bigger, easier-to-read text',
     'Play is just Quick Play, Ranked and the servers now',
     'The server list has columns (server, mode, map, region, players), and Create server shows modes and maps on the left with the settings on the right',
     'The Locker Room groups its items into Character, Weapons, Flair and Profile',
     'Achievements moved to Locker Room → Profile, next to your player card',
+    'Every popup, panel, badge and the minimap use the new colors and sharp corners too',
+    'A new app icon to match: the orange reticle smiley on gunmetal',
     '## Simpler progress',
     'Every match you finish pays tokens: more for a win, a little for each kill',
     'Levels and XP are gone, along with the season pass, daily login rewards, daily challenges and missions. Everything you unlocked stays yours',

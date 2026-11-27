@@ -1,7 +1,7 @@
 {
-  "version": "2026.11.27.2",
+  "version": "2026.11.27.3",
   "notes": [
-    "New clean, tactical look for every menu and the HUD",
+    "New clean, tactical look for every menu, popup and the HUD, plus a new app icon",
     "Matches pay tokens directly; levels, XP, season pass, daily rewards and missions are gone",
     "Server list with columns and a two-column Create server screen",
     "Locker Room grouped into Character, Weapons, Flair and Profile (achievements are there now)",

@@ -116,11 +116,8 @@ body:not(.mobile) .menu-panel, body.tablet .menu-panel { grid-template-rows: 64p
 .topbar { border-bottom: 1px solid var(--line); background: rgba(8,10,13,0.6); }
 .topbar .brand { gap: 12px; }
 .logo-mark { position: relative; }
-.topbar .logo-mark { width: 30px; height: 30px; }
-.logo-mark img { display: none; }
-.logo-mark::before { content: ''; position: absolute; inset: 3px; border: 2px solid var(--accent); border-radius: 50%; }
-.logo-mark::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--accent);
-  box-shadow: 0 -12px 0 -2px var(--accent), 0 12px 0 -2px var(--accent), -12px 0 0 -2px var(--accent), 12px 0 0 -2px var(--accent); }
+.topbar .logo-mark { width: 34px; height: 34px; }
+.logo-mark img { filter: none !important; transform: none !important; }
 .brand h1, .topbar h1 { font-family: var(--font-logo); font-weight: 800; font-size: 26px; letter-spacing: 5px; color: #fff; text-shadow: none; }
 .brand h1 span { color: var(--accent); text-shadow: none; }
 .topbar .player-chip { border-radius: 2px; background: rgba(255,255,255,0.04); border: 1px solid var(--line-2); padding: 6px 14px 6px 8px; font-family: var(--font-display);

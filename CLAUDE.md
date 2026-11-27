@@ -163,7 +163,7 @@ Voice uses PeerJS calls (`whffa-v1-vc-<room>-<tag>`) with signed tokens (`voice.
 - **Input and settings:** `settings.js` (`opts`, `setOpt`, `onOpts`), `settingsui.js`, `binds.js`, `gamepad.js`
   (rebindable `PAD_ACTIONS`), `touch.js`, `access.js` (colorblind modes), `tutorial.js`
 - **Look:** `style.css` (base layout, HUD positions), then `ui.css` (UI v3: every screen's look), then `tactical.css`
-  (UI v4, 2026-11-27: the tactical theme: tokens, Barlow Condensed type, no italics / slants, square plates, corner-bracket
+  (UI v4, 2026-11-27: the tactical theme; the old pink / violet colors and round corners in style.css and ui.css were also converted. Tokens, Barlow Condensed type, no italics / slants, square plates, corner-bracket
   frames, and the new Play / servers / Create server / Locker layouts). Classes and ids are shared with the JS, so restyle
   in `tactical.css` and keep them. Icons: `icons/icon.svg` is the
   source; the PNGs (favicon, 192/512, maskable, apple-touch) are rendered from it. `icons/mark.svg` is the logo without its tile.

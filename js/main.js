@@ -114,7 +114,7 @@ const chat = new Chat({
     if (m) {
       if (!social.party) { chat.system('You\'re not in a party. Invite friends from the Friends menu.'); return; }
       social.sayParty(m[1]);
-      chat.add(`[Party] ${social.tag}`, '#c9a2ff', m[1], true);
+      chat.add(`[Party] ${social.tag}`, '#5cc8ff', m[1], true);
       return;
     }
     if (net) net.send({ t: 'chat', text });
@@ -1018,7 +1018,7 @@ function renderFriends() {
     $('pt-follow').classList.toggle('hidden', !canFollow);
     $('pt-follow').dataset.code = p.lobby || '';
     $('pt-log').innerHTML = social.partyLog.map((l) => (l.from
-      ? `<div class="cl"><b style="color:${l.mine ? 'var(--accent)' : '#c9a2ff'}">${esc(l.from)}:</b> ${esc(moderation.clean(l.text))}</div>`
+      ? `<div class="cl"><b style="color:${l.mine ? 'var(--accent)' : '#5cc8ff'}">${esc(l.from)}:</b> ${esc(moderation.clean(l.text))}</div>`
       : `<div class="cl sys">${esc(l.text)}</div>`)).join('') || '<div class="cl sys">Say hi to your party!</div>';
     $('pt-log').scrollTop = $('pt-log').scrollHeight;
   }
@@ -1111,7 +1111,7 @@ social.onLeaderLobby = (code, leader) => {
   return true;
 };
 // Party chat also shows up in the match chat; "/p message" in match chat talks to your party.
-social.onPartyChat = ({ from, text, mine }) => { if (from && net && !mine) chat.add(`[Party] ${from}`, '#c9a2ff', moderation.clean(text)); };
+social.onPartyChat = ({ from, text, mine }) => { if (from && net && !mine) chat.add(`[Party] ${from}`, '#5cc8ff', moderation.clean(text)); };
 applyGamertag();
 renderFriends();
 window.social = social; // debugging
