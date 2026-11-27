@@ -53,6 +53,34 @@ export function mergeStatic(root) {
   return root;
 }
 
+// Other players' guns: nothing on them moves (only the `fore` anchor is read, for the left hand), so every
+// mesh, animated groups included, is merged into the gun's own space: one draw per material instead of 9-14
+// (each also drawn again for shadows). Empty groups and anchor points stay where they were.
+export function flattenGun(g) {
+  g.updateMatrixWorld(true);
+  _inv.copy(g.matrixWorld).invert();
+  const byMat = new Map();
+  g.traverse((o) => { if (o.isMesh && o.geometry) { if (!byMat.has(o.material)) byMat.set(o.material, []); byMat.get(o.material).push(o); } });
+  for (const [mat, meshes] of byMat) {
+    if (meshes.length < 2 && meshes[0].parent === g) continue;
+    const geos = meshes.map((m) => {
+      const geo = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+      for (const k of Object.keys(geo.attributes)) if (!KEEP_ATTRS.includes(k)) geo.deleteAttribute(k);
+      geo.clearGroups();
+      return geo.applyMatrix4(_rel.multiplyMatrices(_inv, m.matrixWorld));
+    });
+    const merged = mergeGeometries(geos);
+    geos.forEach((x) => x.dispose());
+    if (!merged) continue;
+    const mesh = new THREE.Mesh(merged, mat);
+    mesh.castShadow = meshes.some((m) => m.castShadow);
+    mesh.receiveShadow = meshes.some((m) => m.receiveShadow);
+    for (const m of meshes) { if (m.parent) m.parent.remove(m); m.geometry.dispose(); }
+    g.add(mesh);
+  }
+  return g;
+}
+
 // Weapon models: guns are in guns.js, melee weapons and throwables below, shared parts in modelkit.js.
 // Barrel / blade points down -Z; origin is the right-hand grip. Named children drive animation:
 // mag, bolt, pump, slide, cyl, lid, pin, spin (groups) and fore, muzzle, port (anchor points).
@@ -262,6 +290,9 @@ const builders = {
 
 // mods: the gun's attachments (see mods.js); guns get their defaults if left out.
 // skin: a gun skin id (gunskins.js) for this weapon, or null.
+// Called after every gun build (game.js warms the new model's shaders: warmSoon).
+export const buildHooks = { built: null };
+
 export function buildGun(id, mods = null, skin = null) {
   const g = new THREE.Group();
   const key = builders[id] ? id : 'ar';
@@ -275,6 +306,7 @@ export function buildGun(id, mods = null, skin = null) {
   const parts = {};
   g.traverse((o) => { if (o.name) parts[o.name] = o; });
   for (const p of Object.values(parts)) p.userData.base = p.position.clone();
+  if (buildHooks.built) buildHooks.built();
   g.userData.parts = parts;
   return g;
 }

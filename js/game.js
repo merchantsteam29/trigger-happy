@@ -15,7 +15,7 @@ import { sfx } from './audio.js';
 import { medalsFor, MEDALS } from './medals.js';
 import { momentOf } from './highlights.js';
 import { binds, actionOf, mouseCode } from './binds.js';
-import { buildProjectile, modelQuality } from './models.js';
+import { buildProjectile, modelQuality, buildHooks } from './models.js';
 import { clamp, esc, store } from './util.js';
 import { opts, onOpts } from './settings.js';
 import { applyColorblind, pal } from './access.js';
@@ -117,6 +117,7 @@ export class Game {
     this.mods = {}; // weapon id -> attachments (set from the loadout screen)
     this.wCache = new Map();
     this.fx = new Effects(this.scene);
+    buildHooks.built = () => this.warmSoon(); // a new gun model (players' and your own)
     this.hud = new Hud();
     this.loadMap('warehouse');
     this.fps = { frames: 0, acc: 0 };
@@ -348,6 +349,38 @@ export class Game {
     for (const p of this.projectiles || []) this.scene.remove(p.mesh);
     this.projectiles = [];
     this.fx.clear();
+    this.warmShaders(); // the new map straight away (it's drawn next frame)
+  }
+
+  // Shaders are compiled the first time something is drawn, which froze the game for up to a second
+  // (the first look at the other players, your first shot, the first grenade). Instead, compile what's
+  // in the scenes ahead of time, hidden things included: right after the map loads, a player joins or
+  // a gun is built. compileAsync lets the graphics driver do it on its own threads where it can.
+  warmSoon() {
+    clearTimeout(this.warmT);
+    this.warmT = setTimeout(() => this.warmShaders(), 100);
+  }
+
+  warmShaders() {
+    const r = this.renderer, warmed = this.warmed || (this.warmed = new WeakSet());
+    const go = (scene, cam) => {
+      // Only objects with a material we haven't warmed yet (a whole-scene pass took ~5 ms, ~20 on a slow
+      // CPU, every time a bot picked up a gun). compile() reads them through traverse() and takes the
+      // lights from the real scene, so the shaders match what will be drawn.
+      const fresh = [];
+      scene.traverse((o) => {
+        if (!o.material) return;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        if (mats.every((m) => warmed.has(m))) return;
+        fresh.push(o);
+        for (const m of mats) warmed.add(m);
+      });
+      if (!fresh.length) return;
+      const only = { traverse: (fn) => fresh.forEach(fn), traverseVisible: () => {} };
+      try { if (r.compileAsync) r.compileAsync(only, cam, scene).catch(() => {}); else r.compile(only, cam, scene); } catch (e) { /* a warm-up must never break the game */ }
+    };
+    go(this.scene, this.camera);
+    if (this.vm && this.vm.scene) go(this.vm.scene, this.vm.camera);
   }
 
   // ---------- Input ----------
@@ -793,6 +826,7 @@ export class Game {
     const r = new RemotePlayer(this.scene, p.id, p.name, p.color, p.cos, cleanModMap(p.mods));
     if (p.role) r.setIdentity(p.name, p.role);
     this.remotes.set(p.id, r);
+    this.warmSoon();
   }
 
   onNet(m) {
@@ -1346,6 +1380,12 @@ export class Game {
     if (this.stage) this.runStage(dt, now);
     this.watchPerf(dt);
     this.fx.update(gdt);
+    // Shadows are drawn by rendering the whole map a second time. On Normal graphics that happens every
+    // other frame (moving shadows update 30 times a second at 60 FPS); High keeps every frame.
+    const sm = this.renderer.shadowMap;
+    this.frameNo = (this.frameNo || 0) + 1;
+    sm.autoUpdate = false;
+    sm.needsUpdate = this.gfx === 'high' || this.frameNo % 2 === 0 || !this.active;
     this.renderer.clear();
     this.renderer.render(this.scene, this.camera);
     if (this.active && this.me.alive && !this.scoped) this.vm.render(this.renderer);

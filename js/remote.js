@@ -2,7 +2,7 @@ import { poseHand, poseBody, poseProp } from './poses.js';
 import * as THREE from 'three';
 import { overlap, raycast } from './physics.js';
 import { RoundedBoxGeometry as RoundedBox } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { buildGun, modelQuality, mergeStatic } from './models.js';
+import { buildGun, modelQuality, mergeStatic, flattenGun } from './models.js';
 import { buildCosmetics } from './cosmetics.js';
 import { buildCostume } from './costumes.js';
 import { skinFor } from './gunskins.js';
@@ -299,11 +299,11 @@ export class RemotePlayer {
       // Their skin for this weapon, and their wrap (the owner's own only on the verified owner).
       const sk = skinFor(this.cos && this.cos.skins, id);
       const m = this.mods[id] && !lookOk('wrap', this.mods[id].camo, this.role) ? { ...this.mods[id], camo: 'default' } : this.mods[id];
-      const g = buildGun(id, m, sk && lookOk('skin', sk.id, this.role) ? sk.id : null);
+      const g = flattenGun(buildGun(id, m, sk && lookOk('skin', sk.id, this.role) ? sk.id : null)); // one draw per material (nothing on it moves)
       attachCharm(g, this.charmId());
       g.userData.charmId = this.cos && this.cos.charm;
       g.scale.setScalar(1.25);
-      if (!modelQuality.remoteShadows) g.traverse((o) => { o.castShadow = false; });
+      g.traverse((o) => { o.castShadow = false; }); // a gun's shadow is a few pixels, but it cost ~11 shadow draws per player
       this.gunHolder.add(g);
       this.guns[id] = g;
     }
@@ -752,5 +752,13 @@ export class RemotePlayer {
     if (this.propMesh) this.scene.remove(this.propMesh);
     if (this.bubble) this.scene.remove(this.bubble);
     if (this.hatFly && this.hat) this.scene.remove(this.hat);
+    // Free their GPU buffers (merged body, guns, cosmetics, name tag): they used to stay in video memory
+    // for the rest of the session, a few hundred per match. A geometry or texture that turns out to be
+    // shared is simply uploaded again the next time it's drawn. Materials stay (their shaders are shared).
+    const seen = new Set();
+    for (const g of [this.root, this.limbs, this.propMesh, this.bubble, this.hat]) {
+      if (g) g.traverse((o) => { if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); } });
+    }
+    if (this.tag && this.tag.material && this.tag.material.map) this.tag.material.map.dispose();
   }
 }

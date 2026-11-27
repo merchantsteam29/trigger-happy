@@ -42,6 +42,16 @@ export class Effects {
     this.fxLight = new THREE.PointLight('#ffffff', 0, 16, 2);
     scene.add(this.fxLight);
     this.fxLT = 0;
+    // Never drawn (hidden): samples of the materials explosion() and smoke() create on the fly, so the
+    // game's shader warm-up (game.js warmShaders) compiles them before the first grenade goes off.
+    this.samples = new THREE.Group();
+    this.samples.visible = false;
+    this.samples.add(
+      new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })),
+      new THREE.Mesh(sphereGeo, new THREE.MeshStandardMaterial({ transparent: true, roughness: 1, depthWrite: false })),
+      new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.Texture(), transparent: true, depthWrite: false, fog: true })),
+    );
+    scene.add(this.samples);
   }
 
   // color: optional (e.g. laser beams); beams also linger a little longer and look thicker.
