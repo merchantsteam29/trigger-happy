@@ -1,11 +1,10 @@
 {
-  "version": "2026.11.27.4",
+  "version": "2026.11.27.5",
   "notes": [
-    "The pink and purple look is back, on the new simpler menus",
-    "Matches pay tokens directly; levels, XP, season pass, daily rewards and missions are gone",
-    "Server list with columns and a two-column Create server screen",
-    "Locker Room grouped into Character, Weapons, Flair and Profile (achievements are there now)",
-    "Removed: map editor, kill cam, highlight clips, featured mode, mode of the week, Share / Install buttons"
+    "Trigger Happy is back: welcome-back pop-up for returning players",
+    "Welcome Back Weekend: double tokens until Monday Nov 30",
+    "Results screen shows tokens with events counted in",
+    "New banner: Back in Action"
   ],
   "files": [
     "./", "index.html", "style.css", "version.json", "manifest.webmanifest", "sw.js",

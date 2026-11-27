@@ -54,7 +54,7 @@ import { Theater, encodeClip, decodeClip } from './replay.js';
 import { Lobby3D } from './lobby.js';
 import { challenges, renderChallenges } from './challenges.js';
 import { clanBaseMap } from './clanbase.js';
-import { liveEvent } from './liveevent.js';
+import { liveEvent, builtinEvent } from './liveevent.js';
 import { UPDATES } from './changelog.js';
 
 const $ = (id) => document.getElementById(id);
@@ -206,7 +206,9 @@ function renderHome() {
     : rkNow ? `${rkNow} playing ranked now`
       : rkWeek.paid ? `Weekly reward earned · Ranked Hour ${hourAt}`
         : `This week ${rkWeek.n}/${RANKED_WEEKLY.matches} · Ranked Hour ${hourAt}`;
-  el.innerHTML = `<div class="play-big">
+  const boost = liveEvent.boostEvent();
+  const boostLine = boost ? `<div class="home-boost">🪙 <b>${boost.tokens}x tokens</b> · ${esc(boost.name)} · ends ${esc(new Date(boost.until).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }))}</div>` : '';
+  el.innerHTML = `${boostLine}<div class="play-big">
       <button class="big-play bp-quick" data-quick title="Joins the busiest public server, or starts one with bots if there are none">
         <span class="bp-kicker">Quick Play</span>
         <span class="bp-title">Jump into a match</span>
@@ -271,6 +273,33 @@ async function playRanked() {
 // Away 3+ days: a gift of tokens (more the longer you were gone) and what's new since you last played.
 function welcomeBack() {
   const last = store.get('lastSeen', 0), now = Date.now();
+  // The comeback (2026-11-27): every returning player sees what changed once, gift or not.
+  const comeback = builtinEvent(now), seenBack = store.get('seenComeback', ''), returning = !!last || (allStats().matches || 0) > 0;
+  if (comeback && returning && seenBack !== comeback.id) {
+    store.set('seenComeback', comeback.id);
+    store.set('lastSeen', now); setInterval(() => store.set('lastSeen', Date.now()), 5 * 60000);
+    store.set('lastVersion', UPDATES[0].v);
+    const days = last ? Math.floor((now - last) / 864e5) : 0, gift = days >= 14 ? 1000 : days >= 7 ? 600 : days >= 3 ? 300 : 0;
+    if (gift) addTokens(gift, true);
+    const ends = new Date(comeback.until).toLocaleString([], { weekday: 'long', hour: 'numeric', minute: '2-digit' });
+    const pop = document.createElement('div');
+    pop.id = 'welcome-pop';
+    pop.innerHTML = `<div class="card wb-back"><h2>💗 Trigger Happy is back!</h2>
+      <p>We're picking the game back up. Thanks for sticking around.</p>
+      <div class="wb-boost">🪙 <b>Double tokens</b> on everything until ${esc(ends)}${gift ? ` · plus a <b>🪙 ${gift}</b> welcome-back gift` : ''}</div>
+      <h3>What's new</h3><ul>
+        <li><b>New map and mode</b><small>Carrier, and Core Rush</small></li>
+        <li><b>New weapons</b><small>Lever-Action Rifle and Ricochet Disc</small></li>
+        <li><b>Simpler menus</b><small>Quick Play, Ranked and the servers. Achievements moved to Locker Room → Profile</small></li>
+        <li><b>Tokens every match</b><small>Levels, XP, missions and the season pass are gone. Your tokens and items are all still yours</small></li>
+      </ul>
+      <div class="mp-actions"><button class="primary" data-wb-play>▶ Play now</button><button class="ghost" data-wb-close>Later</button></div></div>`;
+    document.body.appendChild(pop);
+    pop.querySelector('[data-wb-play]').onclick = () => { pop.remove(); quickPlay(); };
+    pop.querySelector('[data-wb-close]').onclick = () => pop.remove();
+    renderChip();
+    return;
+  }
   store.set('lastSeen', now);
   setInterval(() => store.set('lastSeen', Date.now()), 5 * 60000);
   const lastV = store.get('lastVersion', '');

@@ -14,6 +14,12 @@ const MOTD = 'whffa/v1/motd'; // the owner's message of the day: { id, title, te
 // Where a message of the day's button can take players: a page of the menu, or a web link (https only).
 export const MOTD_GO = [['', 'No button'], ['play', 'Quick Play'], ['shop', 'The Shop'], ['leaderboard', 'Leaderboard'], ['friends', 'Friends'], ['character', 'Locker Room'], ['link', 'A web link…']];
 const low = (s) => String(s || '').toLowerCase();
+// Built-in events that ship with an update (no owner key needed): double tokens for everyone in the window.
+// Welcome Back Weekend: the game being picked back up (2026-11-27), until Monday Nov 30, 3 AM US Eastern.
+export const BUILTIN_EVENTS = [
+  { id: 'back2026', name: 'Welcome Back Weekend', tokens: 2, start: Date.UTC(2026, 10, 27, 0), until: Date.UTC(2026, 10, 30, 8) },
+];
+export const builtinEvent = (now = Date.now()) => BUILTIN_EVENTS.find((e) => now >= e.start && now < e.until) || null;
 export const EVENT_HOURS = [[1, '1 hour'], [3, '3 hours'], [24, '1 day'], [48, '2 days'], [72, '3 days (a weekend)'], [168, '7 days']];
 
 class LiveEvent {
@@ -58,7 +64,9 @@ class LiveEvent {
 
   // The event running right now (null when there's none).
   live() { const e = this.ev; return e && !e.off && e.until > Date.now() ? e : null; }
-  tokenBoost() { const e = this.live(); return e ? e.tokens : 1; }
+  tokenBoost() { const e = this.live(), b = builtinEvent(); return Math.max(e ? e.tokens : 1, b ? b.tokens : 1); }
+  // The double-tokens event to show on the Play screen: the owner's, or a built-in one.
+  boostEvent() { const e = this.live(); if (e && e.tokens > 1) return e; return builtinEvent(); }
 
   async start({ name, tokens = 1, map = '', mode = '', hours = 24 }) {
     if (!roles.isOwner()) throw new Error('Only the owner can run events.');

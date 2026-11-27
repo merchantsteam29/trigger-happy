@@ -108,7 +108,11 @@ the join link to send to their players.
 and a look at what's new since you last played.
 
 **🎉 Events:** sometimes the owner runs an event (like a Double Token Weekend, or a featured map). While it runs,
-everything you earn gives extra tokens, and Quick Play's new servers use the event's map.
+everything you earn gives extra tokens, and Quick Play's new servers use the event's map. A strip over Quick Play shows a
+double-tokens event and when it ends.
+
+**💗 Welcome Back Weekend (Nov 27–30, 2026):** the game is back! Double tokens for everyone until Monday Nov 30, and
+returning players get a pop-up with what changed.
 
 ## Emotes
 

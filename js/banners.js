@@ -94,6 +94,10 @@ export const BANNER_STYLE = {
     bg: 'repeating-conic-gradient(from 0deg at 18% 50%, #ffffff10 0 6deg, transparent 6deg 18deg), radial-gradient(circle at 18% 50%, #fff7 0 6%, #2fe6ff88 12%, transparent 40%), linear-gradient(100deg, #10052a, #4a0f9a 45%, #ff2fd8)',
     accent: '#2fe6ff', emblem: '💥', anim: 'hue',
   },
+  comeback: { // "Back in Action" (2026-11-27): the game picked back up: a pink heart reticle on a purple night with a sunrise glow
+    bg: 'radial-gradient(circle at 84% 50%, #ffffff 0 4px, transparent 5px 15px, #ff2d75 16px 19px, transparent 20px 27px, #ff2d7566 28px 30px, transparent 31px), radial-gradient(ellipse at 84% 130%, #ffb34788 0 30%, transparent 60%), radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 48% 22%, #fff, transparent), radial-gradient(1px 1px at 65% 65%, #fff, transparent), linear-gradient(100deg, #120a24, #3a1258 55%, #ff2d75)',
+    accent: '#ff5b95', emblem: '💗', anim: 'twinkle',
+  },
   cleanslate: { // "Clean Slate" (2026-11-27): the tactical menus: a gunmetal grid, an orange reticle and a scan line
     bg: 'radial-gradient(circle at 84% 50%, transparent 0 15px, #ff6b1a 16px 18px, transparent 19px 26px, #ff6b1a66 27px 28px, transparent 29px), linear-gradient(90deg, #ffffff0d 1px, transparent 1px) 0 0, linear-gradient(0deg, #ffffff0d 1px, transparent 1px) 0 0, linear-gradient(0deg, transparent 0 48%, #ff6b1a33 48% 52%, transparent 52%), linear-gradient(100deg, #07090c, #141a21 55%, #2a1a10)',
     accent: '#ff6b1a', emblem: '⌖', anim: 'shine', size: 'cover, 22px 22px, 22px 22px, cover, cover',

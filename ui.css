@@ -1226,3 +1226,9 @@ body:not(.mobile) .cz2 .cz-tabs, body.tablet .cz2 .cz-tabs { order: 1; margin: 0
 body:not(.mobile) .cz2 .cz-buy, body.tablet .cz2 .cz-buy { order: 2; margin: 0 0 10px; }
 body:not(.mobile) .cz2 .cz-panel, body.tablet .cz2 .cz-panel { order: 3; }
 .cz2 .cz-tabs button { flex: 0 1 auto; }
+
+/* Double-tokens events (owner or built-in, e.g. Welcome Back Weekend 2026-11-27): a strip over Quick Play / Ranked, and the welcome-back pop-up's line. */
+.home-boost, .wb-boost { margin: 0 0 12px; padding: 10px 16px; border-radius: 12px; background: var(--grad, linear-gradient(100deg, #ff2d75, #ff8a1f)); color: #fff;
+  font-weight: 700; box-shadow: 0 6px 20px rgba(255, 45, 117, .35); }
+.wb-boost { margin: 12px 0; }
+.wb-back h2 { margin-top: 0; }

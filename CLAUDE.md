@@ -121,6 +121,7 @@ node tools/release.mjs 2026.10.10.15 "Player-facing note" ["Another note"]
 | `gift/<tag>/<id>` | gifts (claimed and cleared by the receiver); `grant: 1` ones are the owner's (`gifts.grant`: checked against `OWNER.pub`, up to `GRANT_MAX` tokens or any `grantable` item; logged on the record as act `grant`) | gifts.js |
 | `ref/…` | invite rewards | invites.js |
 | `gamenight` | Game Night schedule (owner-signed) | gamenight.js |
+| (built-in) | `BUILTIN_EVENTS` in liveevent.js: double-token windows shipped in code (no owner key needed), e.g. Welcome Back Weekend 2026-11-27..30. `tokenBoost()` takes the bigger of it and the owner event; `boostEvent()` feeds the Play screen's `.home-boost` strip; main.js `welcomeBack` shows returning players the comeback pop-up once per event id (`seenComeback`) | liveevent.js |
 | `maint` | the owner's maintenance countdown (`liveEvent.startMaint` / `cancelMaint`; main.js `liveEvent.onMaint` draws `#maint-bar` and `#maint-pop`) | liveevent.js |
 | `spotlight` | the owner's shop spotlight (`liveEvent.setSpot` / `spotlight()`, shown first in shop.js Everything; only reorders, the shop never rotates) | liveevent.js |
 | `ownerlive` | the owner's "Call everyone" (`liveEvent.goLive` / `endLive` / `live2`; main.js `ownerLiveCard`; owner-signed, retained, max 2 h) | liveevent.js |

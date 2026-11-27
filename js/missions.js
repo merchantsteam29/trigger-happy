@@ -121,6 +121,7 @@ export const COSMETICS = {
     { id: 'motion', name: 'In Motion', price: 400 },
     { id: 'fulldeck', name: 'Full Deck', price: 400 },
     { id: 'cleanslate', name: 'Clean Slate', price: 400 },
+    { id: 'comeback', name: 'Back in Action', price: 400 },
     { id: 'sakura', name: 'Cherry Blossom', price: 400 },
     { id: 'deepsea', name: 'Deep Sea', price: 400 },
     { id: 'aurora', name: 'Aurora', price: 500 },
@@ -252,6 +253,7 @@ export function buyWrap(id) {
 // are multiplied during an owner event (liveevent.js, wired in main.js); raw: gifts and refunds aren't.
 let tokenBoost = () => 1;
 export const setTokenBoost = (fn) => { tokenBoost = fn; };
+export const tokenBoostNow = () => tokenBoost();
 export function addTokens(n, raw = false) { if (n > 0) { tokens += Math.round(raw ? n : n * tokenBoost()); save(); } }
 // Gifts (gifts.js): take tokens if there are enough.
 export function spendTokens(n) { n = Math.round(n); if (!(n > 0) || tokens < n) return false; tokens -= n; save(); return true; }

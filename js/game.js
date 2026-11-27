@@ -3,7 +3,7 @@ import { MAPS, setMapData, buildMapScene, boxes, quality, spawns } from './maps.
 import { moveBody, overlap, raycast, rayAABB, PLAYER_R, phys, GRAVITY } from './physics.js';
 import { MODES, TEAM_COLORS, ZOMBIE_COLOR, JUGG_COLOR, JUGG_TEAM, defaultSettings } from './host.js';
 import { WEAPONS, DEFAULT_LOADOUT, GUNGAME_LADDER, SLOTS } from './weapons.js';
-import { track, getCos, lookOk, addTokens } from './missions.js';
+import { track, getCos, lookOk, addTokens, tokenBoostNow } from './missions.js';
 import { matchTokens } from './progress.js';
 import { rateMatch } from './ranked.js';
 import { statsFor, cleanModMap } from './mods.js';
@@ -1238,7 +1238,7 @@ export class Game {
     else if (MODES[mode].infect) won = (team === 2 && m.title === 'ZOMBIES WIN') || (team === 1 && m.title === 'SURVIVORS WIN');
     else won = !!m.scores && m.scores[0] && m.scores[0].id === this.myId;
     const mine = (m.scores || []).find((s) => s.id === this.myId);
-    if (!this.spectating && mine) { this.matchTok = matchTokens(!!won, mine.k); addTokens(this.matchTok); }
+    if (!this.spectating && mine) { this.matchTok = Math.round(matchTokens(!!won, mine.k) * tokenBoostNow()); addTokens(this.matchTok, true); }
     if (this.onMatchTracked) this.onMatchTracked();
     // Match history (this device, last 20): result, place, score and the replay it links to.
     if (!this.spectating && mine) {

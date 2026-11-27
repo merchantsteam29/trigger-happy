@@ -9,6 +9,15 @@ import { APP_VERSION } from './version.js';
 // is being built, add each one to the top entry and bump its `v`; a new batch gets a new entry with
 // a new banner. Keep the hidden feature out (see CLAUDE.md).
 export const UPDATES = [
+  { v: '2026.11.27.5', name: 'Back in Action', banner: 'comeback', notes: [
+    '## Trigger Happy is back',
+    "We're picking the game back up! Returning players get a welcome-back pop-up with what changed",
+    '## Welcome Back Weekend',
+    'Double tokens on everything until Monday, November 30 (shown on the Play screen with when it ends)',
+    'The results screen now shows the tokens you actually got, with any double-tokens event counted in',
+    '## New Banner',
+    'Back in Action, the banner of this update, is in the shop',
+  ] },
   { v: '2026.11.27.4', name: 'Clean Slate', banner: 'cleanslate', notes: [
     '## Simpler menus',
     'Play is just Quick Play, Ranked and the servers now',
