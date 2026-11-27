@@ -178,7 +178,8 @@ The lobby creator gets a **Host panel** button in the pause menu (Esc):
 
 Every map has a sky with a sun glow (stars at night) and reflections on metal and water. The most played maps have extra
 detail: a roof and skylights in the Warehouse, the port beyond the Container Yard walls, mesas around Desert Town, a
-cargo ship at Harbor Docks and detailed jets on the Carrier. Low-end graphics skips the extras.
+cargo ship at Harbor Docks and detailed jets on the Carrier, and every other map has its own surroundings (skylines,
+forests, mountains, cliffs, farm fields, a planet, a sea of clouds…). Low-end graphics skips the extras.
 
 | Map | Style |
 |---|---|

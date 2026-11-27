@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { detailBoxes, MAP_EXTRA, palmCrown, FROND } from './mapdetail.js';
+import { BACKDROPS } from './mapbackdrops.js';
 
 // Collision boxes {x0,y0,z0,x1,y1,z1,mat} and spawn points for the current map.
 // These arrays are mutated in place when the map changes so importers keep valid references.
@@ -2092,6 +2093,7 @@ export function buildMapScene(scene, id) {
   // Set dressing (mapdetail.js): container frames, jersey barriers, trims... and the map's own extras.
   const dressed = quality.decor !== false ? detailBoxes(group, boxes) : new Set();
   if (quality.decor !== false && MAP_EXTRA[id]) MAP_EXTRA[id](group, boxes);
+  else if (quality.decor !== false && BACKDROPS[id]) BACKDROPS[id](group, boxes); // the other maps (mapbackdrops.js)
   for (const [name, list] of Object.entries(byMat)) {
     if (name === 'invisible' || name === 'boards' || name === 'glass' || dressed.has(name)) continue; // collision only (e.g. walls that stop you falling overboard); boards: walls.js; dressed: drawn by mapdetail.js
     const def = M[name] || { color: '#ff00ff' };

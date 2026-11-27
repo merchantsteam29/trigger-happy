@@ -99,6 +99,10 @@ export function detailBoxes(group, boxes) {
       if (alongX) geo.rotateY(Math.PI / 2);
       jersey.push(geo.translate(cx, b.y0, cz));
       stripes.push(alongX ? B(len * 0.98, 0.08, w * 0.36, cx, b.y1 - 0.12, cz) : B(w * 0.36, 0.08, len * 0.98, cx, b.y1 - 0.12, cz));
+    } else if (m === 'platform' && sy > 0.5) {
+      // Yellow safety line along the long edges of a station platform.
+      const alongX = sx >= sz;
+      for (const s of [-1, 1]) stripes.push(alongX ? B(sx, 0.012, 0.3, cx, b.y1 + 0.006, cz + s * (sz / 2 - 0.35)) : B(0.3, 0.012, sz, cx + s * (sx / 2 - 0.35), b.y1 + 0.006, cz));
     } else if (m === 'pillar' && sy > 2.5) {
       for (const y of [b.y0 + 0.15, b.y1 - 0.12]) caps.push(B(sx + 0.16, 0.24, sz + 0.16, cx, y, cz));
     } else if (m === 'roof' && sy < 0.6) {

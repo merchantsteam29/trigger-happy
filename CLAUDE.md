@@ -150,7 +150,9 @@ Voice uses PeerJS calls (`whffa-v1-vc-<room>-<tag>`) with signed tokens (`voice.
 - **Players and visuals:** `remote.js` (other players; 2026-11-27 remake: capsule limbs via `rig.js` `Limb` when
   `modelQuality.rounded`, a face under the face items), `viewmodel.js` (first-person gun; its scene gets a `RoomEnvironment` on the first render),
   `mapdetail.js` (non-colliding set dressing: `detailBoxes` dresses boxes by material on every map, e.g. container frames, jersey
-  `barrier` and `palm` replace their plain boxes; `MAP_EXTRA[id]` adds per-map extras and backdrops; skipped on Low-end),
+  `barrier` and `palm` replace their plain boxes; `MAP_EXTRA[id]` adds per-map extras and backdrops; skipped on Low-end), `mapbackdrops.js` (`BACKDROPS[id]` for the maps without a
+  `MAP_EXTRA`: skylines, forests, mountains… built from seeded `rng(id)` and placed by `ringSpot` so each piece stays outside the play
+  rectangle; no shadows, shared materials),
   `rig.js`, `models.js` / `guns.js` / `modelkit.js` (low-poly models), `cosmetics.js`, `camos.js`,
   `banners.js`, `effects.js`, `audio.js` (synthesized sounds), `radar.js`, `hud.js`, `medals.js`
 - **Weapons and rules:** `weapons.js` (stats, `SLOTS`), `mods.js` (attachments), `rulesets.js` (rule presets),

@@ -9,7 +9,11 @@ import { APP_VERSION } from './version.js';
 // is being built, add each one to the top entry and bump its `v`; a new batch gets a new entry with
 // a new banner. Keep the hidden feature out (see CLAUDE.md).
 export const UPDATES = [
-  { v: '2026.11.27.7', name: 'Remastered', banner: 'remastered', notes: [
+  { v: '2026.11.27.8', name: 'Remastered', banner: 'remastered', notes: [
+    '## Every map dressed up',
+    'The other 22 maps got their own surroundings: city skylines with lit windows around the night maps, snowy pine forests and mountains, jungle, cliffs, a tower crane, a runway and control tower, farm fields with a windmill, smokestacks, an arena full of stands, a planet over the Space Station, a sea of clouds under Sky Islands, and more',
+    'Subway platforms have yellow safety lines, and the Shopping Mall atrium has a glass roof and store banners',
+    'None of it gets in your way or slows the game down: it all stands outside the play area',
     '## Smoother again',
     'Fixed the lag from the new look: players are lighter to draw, the new map details cast no shadows, and sky reflections are only on Normal and High graphics on PC',
     '## Better looking players',
