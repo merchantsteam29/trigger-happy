@@ -6,8 +6,7 @@
 
 ## How to play
 
-The menus and HUD have a clean, tactical look (dark panels, sharp edges, one orange accent). On PC the tabs run along
-the top: **Play · Loadout · Locker Room · Shop · Leaderboard · Friends** (and the Mod Panel for staff), with Practice 🎯
+On PC the tabs run along the top: **Play · Loadout · Locker Room · Shop · Leaderboard · Friends** (and the Mod Panel for staff), with Practice 🎯
 and Settings ⚙ as icons on the right. On phones the same tabs sit in one slim bar along the bottom (short names: Locker,
 Leaders), with Practice and Settings as icons at its end.
 

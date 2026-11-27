@@ -3232,7 +3232,7 @@ export class Game {
     const r = best
       ? { label: (best.sc > me.sc ? '1ST · ' : '') + best.name, score: val(best), pct: val(best) / total, color: this.colorFor(best) }
       : { label: '—', score: 0, pct: 0, color: '#8a94a3' };
-    return { l: { label: (me.sc >= (best ? best.sc : 0) ? '1ST · ' : '') + 'YOU', score: val(me), pct: val(me) / total, color: '#ff6b1a' }, r };
+    return { l: { label: (me.sc >= (best ? best.sc : 0) ? '1ST · ' : '') + 'YOU', score: val(me), pct: val(me) / total, color: '#ff2d75' }, r };
   }
 
   drawRadar() {
