@@ -9,7 +9,9 @@ import { APP_VERSION } from './version.js';
 // is being built, add each one to the top entry and bump its `v`; a new batch gets a new entry with
 // a new banner. Keep the hidden feature out (see CLAUDE.md).
 export const UPDATES = [
-  { v: '2026.11.27.6', name: 'Remastered', banner: 'remastered', notes: [
+  { v: '2026.11.27.7', name: 'Remastered', banner: 'remastered', notes: [
+    '## Smoother again',
+    'Fixed the lag from the new look: players are lighter to draw, the new map details cast no shadows, and sky reflections are only on Normal and High graphics on PC',
     '## Better looking players',
     'Players and bots have rounded arms and legs, a face, ears, a shaped vest with pouches, boots and gloves',
     '## Better looking guns',

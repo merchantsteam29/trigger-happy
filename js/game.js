@@ -73,6 +73,7 @@ export class Game {
     this.gfx = params.has('lowgfx') ? 'low' : store.get('gfx', null) || (this.lowGfx ? 'low' : 'normal');
     this.lowGfx = this.gfx === 'low' || this.gfx === 'potato';
     quality.decor = this.gfx !== 'potato';
+    quality.env = !this.lowGfx && !mobile; // sky reflections (maps.js skyEnv): normal / high graphics on PC only
     this.dynScale = 1;
     this.perf = { frames: 0, acc: 0, slow: 0 };
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' });
@@ -208,6 +209,7 @@ export class Game {
     this.gfx = level;
     this.lowGfx = level === 'low' || level === 'potato';
     quality.decor = level !== 'potato';
+    quality.env = !this.lowGfx && !this.mobile;
     store.set('gfx', level);
     store.set('lowgfx', this.lowGfx);
     this.dynScale = 1;

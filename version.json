@@ -1,10 +1,9 @@
 {
-  "version": "2026.11.27.6",
+  "version": "2026.11.27.7",
   "notes": [
-    "Remastered: better looking players, guns and maps",
-    "Sky with a sun glow, reflections and ground shading on every map",
-    "Warehouse, Container Yard, Desert Town, Harbor Docks and Carrier got extra detail",
-    "New banner: Remastered"
+    "Fixed the lag from the Remastered update",
+    "Players are lighter to draw, new map details cast no shadows",
+    "Sky reflections only on Normal and High graphics on PC"
   ],
   "files": [
     "./", "index.html", "style.css", "version.json", "manifest.webmanifest", "sw.js",

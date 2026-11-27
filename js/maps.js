@@ -2111,7 +2111,7 @@ export function buildMapScene(scene, id) {
   // Sky dome and reflections (2026-11-27): a gradient sky with a glow around the sun, baked into an environment
   // map so metal, water and glossy floors reflect it. The environment also lights everything a little, so the
   // hemisphere light is turned down to match. Low-end graphics keep the flat sky and no reflections.
-  const env = quality.decor !== false && envHook.renderer ? skyEnv(t, group) : null;
+  const env = quality.decor !== false && quality.env !== false && envHook.renderer ? skyEnv(t, group) : null;
   if (lastEnv && lastEnv !== env) lastEnv.dispose();
   lastEnv = env;
   scene.environment = env;

@@ -6,7 +6,7 @@ const unit = new THREE.BoxGeometry(1, 1, 1);
 // (OVER x its thickness) so upper and lower limbs overlap into a smooth elbow / knee. Phones keep the boxes.
 const OVER = 0.8;
 let capsule = null;
-const capsuleGeo = () => capsule || (capsule = new THREE.CapsuleGeometry(0.5, 1, 5, 12).scale(1, 0.5, 1).rotateX(Math.PI / 2));
+const capsuleGeo = () => capsule || (capsule = new THREE.CapsuleGeometry(0.5, 1, 2, 8).scale(1, 0.5, 1).rotateX(Math.PI / 2));
 const _d = new THREE.Vector3(), _p = new THREE.Vector3();
 
 // A box stretched between two points. Its parent must have an identity transform

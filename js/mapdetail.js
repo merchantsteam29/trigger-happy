@@ -115,13 +115,13 @@ export function detailBoxes(group, boxes) {
       }
     }
   }
-  addMerged(group, frames, MAT.frame, true);
+  addMerged(group, frames, MAT.frame);
   addMerged(group, frameLight, MAT.frameLight);
-  addMerged(group, jersey, MAT.jersey, true);
+  addMerged(group, jersey, MAT.jersey);
   addMerged(group, stripes, MAT.jerseyStripe);
-  addMerged(group, caps, MAT.pillarCap, true);
-  addMerged(group, trims, MAT.trim, true);
-  addMerged(group, trunks, MAT.trunk, true);
+  addMerged(group, caps, MAT.pillarCap);
+  addMerged(group, trims, MAT.trim);
+  addMerged(group, trunks, MAT.trunk);
   addMerged(group, rings, MAT.trunkRing);
   return skip;
 }
@@ -188,7 +188,7 @@ export const MAP_EXTRA = {
       for (let i = -3; i <= 3; i++) white.push(B(3, 0.012, 0.12, x, 0.006, i).rotateY(0.7).translate(0, 0, 0));
     }
     addMerged(g, kick, MAT.kick, false);
-    addMerged(g, pil, MAT.frame, true);
+    addMerged(g, pil, MAT.frame);
     addMerged(g, win, MAT.window);
     addMerged(g, mul, MAT.mullion);
     addMerged(g, roof, MAT.roof, false);
@@ -211,7 +211,7 @@ export const MAP_EXTRA = {
     addMerged(g, posts, MAT.wire);
     addMerged(g, wire, MAT.wire);
     const crane = [B(0.9, 18, 0.9, -20, 9, -40), B(0.9, 18, 0.9, 20, 9, -40), B(42, 1.4, 1.4, 0, 18, -40), B(3.5, 2.4, 2.4, -6, 16.4, -40), B(0.9, 18, 0.9, -20, 9, -46), B(0.9, 18, 0.9, 20, 9, -46), B(42, 1.4, 1.4, 0, 18, -46)];
-    addMerged(g, crane, MAT.crane, true);
+    addMerged(g, crane, MAT.crane);
   },
   town(g) {
     // Mesas and dunes on the horizon.
@@ -241,9 +241,9 @@ export const MAP_EXTRA = {
     white.push(B(10, 9, 12, 28, 10, -52));
     dark.push(B(2.5, 6, 2.5, 30, 17, -52), B(10.5, 0.5, 12.5, 28, 14.7, -52));
     for (let x = -28; x <= 18; x += 6.5) for (let l = 0; l < 3; l++) for (const z of [-56, -52, -48]) cont.push([x, z, l]);
-    addMerged(g, hull, MAT.hull, true);
+    addMerged(g, hull, MAT.hull);
     addMerged(g, red, MAT.shipRed);
-    addMerged(g, white, std('#e8ecef', 0.6), true);
+    addMerged(g, white, std('#e8ecef', 0.6));
     addMerged(g, dark, MAT.shipDark);
     const byCol = CONTAINER_COLS.map(() => []);
     cont.forEach(([x, z, l], i) => byCol[(i * 5 + l) % byCol.length].push(B(6, 2.5, 3.6, x, 6.8 + l * 2.6, z)));
@@ -253,7 +253,7 @@ export const MAP_EXTRA = {
       crane.push(B(1, 26, 1, x - 5, 13, 40), B(1, 26, 1, x + 5, 13, 40), B(1, 26, 1, x - 5, 13, 48), B(1, 26, 1, x + 5, 13, 48));
       crane.push(B(12, 2, 10, x, 26, 44), B(2, 1.6, 44, x, 27, 30));
     }
-    addMerged(g, crane, MAT.crane, true);
+    addMerged(g, crane, MAT.crane);
   },
   carrier(g, boxes) {
     // Jets: a canopy, a pointed nose, intakes and an exhaust on each parked jet (found from its nose box).
@@ -272,9 +272,9 @@ export const MAP_EXTRA = {
       ex.push(new THREE.CylinderGeometry(0.5, 0.42, 0.7, 14).rotateZ(Math.PI / 2).translate(back - dir * 0.3, (body.y0 + body.y1) / 2, ncz));
     }
     addMerged(g, canopy, MAT.canopy);
-    addMerged(g, gray, MAT.jetGray, true);
-    addMerged(g, dark, MAT.jetDark, true);
-    addMerged(g, ex, MAT.exhaust, true);
+    addMerged(g, gray, MAT.jetGray);
+    addMerged(g, dark, MAT.jetDark);
+    addMerged(g, ex, MAT.exhaust);
     // Escort ships on the horizon.
     const ship = [], shipD = [];
     for (const [x, z, s] of [[-140, -70, 1], [150, 60, 0.8], [40, -150, 0.9]]) {

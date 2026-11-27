@@ -230,7 +230,8 @@ Voice uses PeerJS calls (`whffa-v1-vc-<room>-<tag>`) with signed tokens (`voice.
 - In JS `String.replace`, `$&` and `$1` in the replacement are special. Use a function or `split/join` when
   inserting code that contains `$`.
 - **Sky and reflections:** `maps.js` `buildMapScene` adds a sky dome (`skyDome`, reads `scene.background` every frame, so tinting
-  the background still works) and bakes it into `scene.environment` (`skyEnv`), turning the hemisphere light down to match. Horror mode
+  the background still works) and bakes it into `scene.environment` (`skyEnv`), turning the hemisphere light down to match; only when `quality.env` (Normal / High on PC, set in game.js). Keep player models and
+  `mapdetail.js` cheap (no shadows on set dressing, few materials per body part): the first Remastered build lagged. Horror mode
   clears `scene.environment` (game.js `horrorOn`). Box sides standing on something get darker toward the bottom (vertex colors, `boxGeo`).
 - Three.js 0.160 lights use physical units: a SpotLight needs intensity of about 20, not 1–2.
 - `sanitizeCos` (missions.js) decides which cosmetics fields reach other players. `clan`, `lvl`, `sr` and `v`
