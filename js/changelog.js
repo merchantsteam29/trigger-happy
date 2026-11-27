@@ -9,6 +9,23 @@ import { APP_VERSION } from './version.js';
 // is being built, add each one to the top entry and bump its `v`; a new batch gets a new entry with
 // a new banner. Keep the hidden feature out (see CLAUDE.md).
 export const UPDATES = [
+  { v: '2026.11.27.6', name: 'Remastered', banner: 'remastered', notes: [
+    '## Better looking players',
+    'Players and bots have rounded arms and legs, a face, ears, a shaped vest with pouches, boots and gloves',
+    '## Better looking guns',
+    'Guns in your hands catch the light: reflections, a rim light, worn finishes and real wood grain',
+    '## Better looking maps',
+    'Every map has a real sky with a glow around the sun (and stars on night maps), reflections on metal and water, and shading where things meet the ground',
+    'Containers have frames and door bars, concrete barriers have their real shape, and roofs have trims',
+    'Warehouse: a roof with skylights, high windows, steel columns and floor markings (and no more rain indoors)',
+    'Container Yard: the rest of the port beyond the walls, a second crane and razor wire',
+    'Desert Town: new palm trees, and mesas and dunes on the horizon',
+    'Harbor Docks: a cargo ship across the water and harbor cranes',
+    'Carrier: detailed jets with canopies and engines, and escort ships on the horizon',
+    'Phones keep the faster simple shapes, and Low-end graphics skips the extras',
+    '## New Banner',
+    'Remastered, the banner of this update, is in the shop',
+  ] },
   { v: '2026.11.27.5', name: 'Back in Action', banner: 'comeback', notes: [
     '## Trigger Happy is back',
     "We're picking the game back up! Returning players get a welcome-back pop-up with what changed",

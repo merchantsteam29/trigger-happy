@@ -147,7 +147,10 @@ Voice uses PeerJS calls (`whffa-v1-vc-<room>-<tag>`) with signed tokens (`voice.
 - **Core:** `main.js` (menus, wiring, everything UI outside a match) · `game.js` (client match:
   input, movement, shooting, camera, effects, HUD feeding) · `host.js` (`HostLogic`) · `net.js` ·
   `physics.js` (boxes, `moveBody`, `raycast`) · `maps.js` (map data + scene build) · `nav.js`
-- **Players and visuals:** `remote.js` (other players), `viewmodel.js` (first-person gun),
+- **Players and visuals:** `remote.js` (other players; 2026-11-27 remake: capsule limbs via `rig.js` `Limb` when
+  `modelQuality.rounded`, a face under the face items), `viewmodel.js` (first-person gun; its scene gets a `RoomEnvironment` on the first render),
+  `mapdetail.js` (non-colliding set dressing: `detailBoxes` dresses boxes by material on every map, e.g. container frames, jersey
+  `barrier` and `palm` replace their plain boxes; `MAP_EXTRA[id]` adds per-map extras and backdrops; skipped on Low-end),
   `rig.js`, `models.js` / `guns.js` / `modelkit.js` (low-poly models), `cosmetics.js`, `camos.js`,
   `banners.js`, `effects.js`, `audio.js` (synthesized sounds), `radar.js`, `hud.js`, `medals.js`
 - **Weapons and rules:** `weapons.js` (stats, `SLOTS`), `mods.js` (attachments), `rulesets.js` (rule presets),
@@ -226,6 +229,9 @@ Voice uses PeerJS calls (`whffa-v1-vc-<room>-<tag>`) with signed tokens (`voice.
 - Line endings are mixed (`* text=auto`). When patching files with scripts, normalize `\r\n` first.
 - In JS `String.replace`, `$&` and `$1` in the replacement are special. Use a function or `split/join` when
   inserting code that contains `$`.
+- **Sky and reflections:** `maps.js` `buildMapScene` adds a sky dome (`skyDome`, reads `scene.background` every frame, so tinting
+  the background still works) and bakes it into `scene.environment` (`skyEnv`), turning the hemisphere light down to match. Horror mode
+  clears `scene.environment` (game.js `horrorOn`). Box sides standing on something get darker toward the bottom (vertex colors, `boxGeo`).
 - Three.js 0.160 lights use physical units: a SpotLight needs intensity of about 20, not 1–2.
 - `sanitizeCos` (missions.js) decides which cosmetics fields reach other players. `clan`, `lvl`, `sr` and `v`
   ride along there.

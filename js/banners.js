@@ -94,6 +94,10 @@ export const BANNER_STYLE = {
     bg: 'repeating-conic-gradient(from 0deg at 18% 50%, #ffffff10 0 6deg, transparent 6deg 18deg), radial-gradient(circle at 18% 50%, #fff7 0 6%, #2fe6ff88 12%, transparent 40%), linear-gradient(100deg, #10052a, #4a0f9a 45%, #ff2fd8)',
     accent: '#2fe6ff', emblem: '💥', anim: 'hue',
   },
+  remastered: { // "Remastered" (2026-11-27): the visual remake: a sunlit sky gradient, a sun glow and a glossy sweep
+    bg: 'radial-gradient(circle at 82% 38%, #fff 0 5%, #ffe9b0 7%, #ffb34766 16%, transparent 34%), linear-gradient(115deg, transparent 0 46%, #ffffff30 48% 52%, transparent 54%), linear-gradient(180deg, #2a1a5a 0%, #6a2a8a 45%, #ff5b95 85%, #ffb347)',
+    accent: '#ffe9b0', emblem: '✨', anim: 'shine',
+  },
   comeback: { // "Back in Action" (2026-11-27): the game picked back up: a pink heart reticle on a purple night with a sunrise glow
     bg: 'radial-gradient(circle at 84% 50%, #ffffff 0 4px, transparent 5px 15px, #ff2d75 16px 19px, transparent 20px 27px, #ff2d7566 28px 30px, transparent 31px), radial-gradient(ellipse at 84% 130%, #ffb34788 0 30%, transparent 60%), radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 48% 22%, #fff, transparent), radial-gradient(1px 1px at 65% 65%, #fff, transparent), linear-gradient(100deg, #120a24, #3a1258 55%, #ff2d75)',
     accent: '#ff5b95', emblem: '💗', anim: 'twinkle',

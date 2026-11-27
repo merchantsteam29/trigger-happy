@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { detailBoxes, MAP_EXTRA, palmCrown, FROND } from './mapdetail.js';
 
 // Collision boxes {x0,y0,z0,x1,y1,z1,mat} and spawn points for the current map.
 // These arrays are mutated in place when the map changes so importers keep valid references.
@@ -166,6 +167,7 @@ export const MAPS = {
     hills: [[0, 0, -6, 4], [-14, 4, 16.5, 3.5], [22, 0, 0, 4], [14, 4, -16.5, 3.5], [-22, 0, 0, 4]],
     build({ add, add2, crate2, spawn2, stairs }) {
       add(-31, -1, -21, 31, 0, 21, 'floor');
+      add(-31, 10.05, -21, 31, 10.3, 21, 'invisible'); // the roof (drawn by mapdetail.js): keeps rain outside
       add(-31, 0, 20, 31, 10, 21, 'wall');
       add(-31, 0, -21, 31, 10, -20, 'wall');
       add(30, 0, -20, 31, 10, 20, 'wall');
@@ -328,18 +330,15 @@ export const MAPS = {
       for (const [x, y, z] of [[-30, 0, -2], [-24, 0, -16], [-12, 0, -10], [-24, 4.3, -16], [-22, 0, 4.5], [-10, 0, 18], [-2, 0, -6], [-23, 0, 14]]) spawn2(x, y, z);
     },
     decor(g, M) {
-      const fronds = [];
+      const fa = [], fb = [];
       for (const [x, z] of [[-0.5, 6.5], [0.5, -6.5], [-25.7, -1.7], [25.7, 1.7]]) {
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2;
-          const leaf = new THREE.BoxGeometry(0.5, 0.06, 2.4).translate(0, 0, 1.1);
-          leaf.rotateX(0.45);
-          leaf.rotateY(a);
-          leaf.translate(x, 3.6, z);
-          fronds.push(leaf);
-        }
+        const [a, b] = palmCrown(x, 3.45, z, 8, 2.8);
+        fa.push(...a); fb.push(...b);
       }
-      addMerged(g, fronds, M.leaf, true);
+      const [m1, m2] = FROND();
+      addMerged(g, fa, m1, true);
+      addMerged(g, fb, m2, true);
+      void M;
     },
   },
 
@@ -2090,8 +2089,11 @@ export function buildMapScene(scene, id) {
   const onGround = (b) => b.y0 <= 0.05 || solid.some((o) => o !== b && Math.abs(o.y1 - b.y0) < 0.06 && o.x0 < b.x1 && o.x1 > b.x0 && o.z0 < b.z1 && o.z1 > b.z0);
   const byMat = {};
   for (const b of boxes) if (!b.mover) (byMat[b.mat] ||= []).push(b); // moving platforms: movers.js
+  // Set dressing (mapdetail.js): container frames, jersey barriers, trims... and the map's own extras.
+  const dressed = quality.decor !== false ? detailBoxes(group, boxes) : new Set();
+  if (quality.decor !== false && MAP_EXTRA[id]) MAP_EXTRA[id](group, boxes);
   for (const [name, list] of Object.entries(byMat)) {
-    if (name === 'invisible' || name === 'boards' || name === 'glass') continue; // collision only (e.g. walls that stop you falling overboard); boards: walls.js
+    if (name === 'invisible' || name === 'boards' || name === 'glass' || dressed.has(name)) continue; // collision only (e.g. walls that stop you falling overboard); boards: walls.js; dressed: drawn by mapdetail.js
     const def = M[name] || { color: '#ff00ff' };
     const mat = new THREE.MeshStandardMaterial({
       map: def.map || null, color: def.color || '#ffffff', vertexColors: true,
