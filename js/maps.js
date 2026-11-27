@@ -1469,7 +1469,7 @@ export const MAPS = {
     movers: [[-2, -5.25, -2, 2, -4.85, 2, [0, 4.85, 0], 10, 0.2, 0]], // the deck elevator
     build({ add, add2, crate2, spawn2, stairs }) {
       // Flight deck, with holes for the elevator and the two stairwells
-      const holes = [[-2, -2, 2, 2], [-17, -8, -15, 0], [15, 0, 17, 8]];
+      const holes = [[-2, -2, 2, 2], [-18, -7, -15, 0], [15, 0, 18, 7]];
       const xs = [...new Set([-32, 32, ...holes.flatMap((h) => [h[0], h[2]])])].sort((a, b) => a - b);
       for (let i = 0; i < xs.length - 1; i++) {
         const xa = xs[i], xb = xs[i + 1];
@@ -1490,8 +1490,8 @@ export const MAPS = {
       add(-22, -5, -9.4, 22, -1, -9, 'hangarWall');
       add2(22, -5, -9.4, 22.4, -1, 9.4, 'hangarWall');
       // Stairwells down to the hangar (railed on the deck except the way in)
-      stairs(-17, -8, -15, 0, -5, 0, '+z', 'stairs');
-      add2(-17.15, 0, -8, -17, 0.9, 0, 'rail'); add2(-15, 0, -8, -14.85, 0.9, 0, 'rail'); add2(-17, 0, -8.15, -15, 0.9, -8, 'rail');
+      stairs(-18, -7, -15, 0, -5, 0, '+z', 'stairs'); // 3 m wide, with a landing between their foot and the hull
+      add2(-18.15, 0, -7, -18, 0.9, 0, 'rail'); add2(-15, 0, -7, -14.85, 0.9, 0, 'rail'); add2(-18, 0, -7.15, -15, 0.9, -7, 'rail');
       // Jets: nose toward -x (each has a twin facing the other way); y0 = the deck they're parked on
       const jet = (x, z, y0 = 0) => {
         add2(x - 4.5, y0 + 0.9, z - 0.7, x + 4.5, y0 + 2.1, z + 0.7, 'planeBody');
@@ -1501,7 +1501,7 @@ export const MAPS = {
         add2(x + 3, y0 + 2.1, z - 0.1, x + 4.5, y0 + 3.6, z + 0.1, 'planeTail');
         for (const [gx, gz] of [[-3.5, 0], [1, -1.2], [1, 1.2]]) add2(x + gx - 0.15, y0, z + gz - 0.15, x + gx + 0.15, y0 + 0.9, z + gz + 0.15, 'steelDark');
       };
-      jet(-22, -7); jet(-9, 5); jet(-6, 4, -5);
+      jet(-23, -7); jet(-9, 5); jet(-6, 4, -5);
       // The island: a perch on its roof, stairs up both ends
       add(-4, 0, 8.5, 4, 6, 11.5, 'shipWhite');
       add(-1.5, 6, 10, 1.5, 8.5, 11.5, 'shipWhite');
@@ -1515,7 +1515,7 @@ export const MAPS = {
       for (const [x, z] of [[-19, 10], [-19.9, 10], [-30, -10]]) add2(x - 0.45, 0, z - 0.45, x + 0.45, 1.1, z + 0.45, 'barrel');
       // Hangar clutter
       crate2(-18, 6, -5); crate2(-18, 6, -3.8); crate2(-12, -6, -5); crate2(-20, -3, -5);
-      for (const [x, y, z] of [[-29, 0, 0], [-26, 0, 9], [-14, 0, -10], [-5, 0, -5], [-29, 0, -8], [-19, -5, -6], [-14, -5, 6]]) spawn2(x, y, z);
+      for (const [x, y, z] of [[-29, 0, 0], [-26, 0, 9], [-14, 0, -10], [-5, 0, -5], [-30.5, 0, -8.5], [-19, -5, -6], [-14, -5, 6]]) spawn2(x, y, z);
     },
     decor(g, M) {
       addMerged(g, [new THREE.BoxGeometry(420, 0.2, 420).translate(0, -8.1, 0)], M.ocean);

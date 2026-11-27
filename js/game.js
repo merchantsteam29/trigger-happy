@@ -789,6 +789,8 @@ export class Game {
     this.updateStorm();
     this.updatePickups(0);
     this.updateFlags(0); // and CTF flags
+    this.coreData = null;
+    this.updateCore(0); // and the Core Rush core
     this.domData = null;
     this.updateDom(0); // and Domination zones
     this.hud.show(false);
@@ -1004,6 +1006,7 @@ export class Game {
         this.pickupData = m.pk || null;
         this.rot = m.rot || null;
         this.flagData = m.fl || null;
+        this.coreData = m.co || null;
         this.domData = m.dom || null;
         this.propHide = m.ph ?? 0;
         this.duel = m.du || null;
@@ -1526,6 +1529,7 @@ export class Game {
     this.updateTags(now);
     this.updatePickups(now);
     this.updateFlags(now);
+    this.updateCore(now);
     this.updateDom(now);
 
     this.vm.update(dt, {
@@ -3146,6 +3150,42 @@ export class Game {
     }
   }
 
+  // Core Rush: the core (in the middle, dropped, or floating over its carrier) and a ring at each base.
+  updateCore(now) {
+    const d = this.coreData;
+    if (!d) {
+      if (this.coreObjs) { this.scene.remove(this.coreObjs.core, ...this.coreObjs.bases); this.coreObjs = null; }
+      return;
+    }
+    if (!this.coreObjs) {
+      const core = new THREE.Group();
+      const gem = new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 0), new THREE.MeshStandardMaterial({ color: '#bff8ff', emissive: '#38e8ff', emissiveIntensity: 1.6, roughness: 0.3, metalness: 0.2 }));
+      const glow = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 12), new THREE.MeshBasicMaterial({ color: '#38e8ff', transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending }));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.035, 6, 32), new THREE.MeshBasicMaterial({ color: '#9ff4ff' }));
+      core.add(gem, glow, ring);
+      core.userData = { gem, ring };
+      const bases = [1, 2].map((t) => {
+        const b = new THREE.Mesh(new THREE.RingGeometry(2.1, 2.5, 40), new THREE.MeshBasicMaterial({ color: TEAM_COLORS[t], transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
+        b.rotation.x = -Math.PI / 2;
+        return b;
+      });
+      this.scene.add(core, ...bases);
+      this.coreObjs = { core, bases };
+    }
+    const [x, y, z, carrier, state, rx, ry, rz, bx, by, bz] = d, o = this.coreObjs;
+    o.bases[0].position.set(rx, ry + 0.03, rz);
+    o.bases[1].position.set(bx, by + 0.03, bz);
+    let px = x, py = y + 1, pz = z;
+    if (state === 1) {
+      const holder = carrier === this.myId ? this.me.pos : this.remotes.get(carrier)?.pos;
+      if (holder) { px = holder.x; py = holder.y + 2.3; pz = holder.z; }
+    }
+    o.core.visible = !(state === 1 && carrier === this.myId); // don't block our own view
+    o.core.position.set(px, py + Math.sin(now * 0.003) * 0.12, pz);
+    o.core.userData.gem.rotation.set(now * 0.0013, now * 0.002, 0);
+    o.core.userData.ring.rotation.set(Math.PI / 2 + Math.sin(now * 0.001) * 0.4, now * 0.0017, 0);
+  }
+
   modeBar() {
     const mode = this.rules.mode, me = this.players.get(this.myId);
     if (mode === 'practice' && this.train.run) return this.train.bar(performance.now());
@@ -3166,6 +3206,14 @@ export class Game {
       if (mode === 'ctf' && this.flagData) {
         const st = (t) => { const f = this.flagData.find((d) => d[0] === t); return !f ? '' : f[5] === 1 ? (f[4] === this.myId ? 'YOU HAVE IT' : 'TAKEN') : f[5] === 2 ? 'DROPPED' : 'HOME'; };
         bar = `<span class="red">RED FLAG ${st(1)}</span><span class="lim"> · </span><span class="blue">BLUE FLAG ${st(2)}</span>`;
+      }
+      if (mode === 'core' && this.coreData) {
+        const [, , , carrier, state] = this.coreData, mine = this.myTeam, enemy = mine === 1 ? 2 : 1;
+        const base = (t) => `<span class="${t === 1 ? 'red' : 'blue'}">${t === 1 ? 'RED' : 'BLUE'} BASE</span>`;
+        const holder = state === 1 ? this.players.get(carrier) : null;
+        bar = carrier === this.myId ? `<span class="jugg">YOU HAVE THE CORE</span><span class="lim"> · take it to the </span>${base(enemy)}`
+          : holder ? (holder.team === mine ? `YOUR TEAM HAS THE CORE<span class="lim"> · cover them</span>` : `<span class="jugg">ENEMY HAS THE CORE</span><span class="lim"> · stop them before your base</span>`)
+          : `CORE ${state === 2 ? 'DROPPED' : 'IN THE MIDDLE'}<span class="lim"> · grab it, then take it to the </span>${base(enemy)}`;
       }
       if (mode === 'dom' && this.domData) {
         bar = this.domData.map(([n, , , , , owner, , contested]) =>
@@ -3310,6 +3358,12 @@ export class Game {
       if (nr < r - 0.5) objs.push({ x: cx, z: cz, r: Math.max(0.5, nr), color: '#ffffff' });
     }
     for (const [n, x, , z, r, owner] of this.domData || []) objs.push({ x, z, r, color: owner ? TEAM_COLORS[owner] : '#d8dde2', label: n });
+    if (this.coreData) {
+      const [x, , z, carrier, state, rx, , rz, bx, , bz] = this.coreData;
+      objs.push({ x: rx, z: rz, r: 2.3, color: TEAM_COLORS[1] }, { x: bx, z: bz, r: 2.3, color: TEAM_COLORS[2] });
+      const h = state === 1 ? (carrier === this.myId ? me.pos : this.remotes.get(carrier)?.pos) : null;
+      objs.push({ x: h ? h.x : x, z: h ? h.z : z, r: 0.9, color: '#38e8ff', label: '◆' });
+    }
     for (const [t, x, , z, carrier, state, hx, , hz] of this.flagData || []) {
       objs.push({ x: hx, z: hz, r: 2.3, color: TEAM_COLORS[t] });
       if (state !== 0) {

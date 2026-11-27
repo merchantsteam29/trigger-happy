@@ -1,4 +1,4 @@
-import { spawns, setMapData, MAP_ORDER, MAPS } from './maps.js';
+import { spawns, setMapData, MAP_ORDER, MAPS, boxes } from './maps.js';
 import { phys, raycast } from './physics.js';
 import { WEAPONS, GUNGAME_LADDER, SLOTS } from './weapons.js';
 import { WEAPON_RULES, ruleLoadout, cleanRules } from './rulesets.js';
@@ -36,6 +36,7 @@ export const MODES = {
   killconfirmed: { name: 'Kill Confirmed', short: 'KILL CONFIRMED', teams: true, redBlue: true, score: 40, time: 10, desc: 'Red vs Blue. Every kill drops a dog tag: grab enemy tags to score, grab your team’s to deny the point.' },
   oitc: { name: 'One in the Chamber', short: 'OITC', teams: false, score: 20, time: 10, loadout: ['revolver', 'knife'], instakill: true, noReload: true, ammoStart: 1, desc: 'One bullet that kills in one hit, and no reloading. Every kill gives you another bullet. Miss and it’s knife time.' },
   rotation: { name: 'Weapon Rotation', short: 'ROTATION', teams: false, score: 25, time: 10, desc: 'Everyone gets the same random weapon, and it changes every 40 seconds.' },
+  core: { name: 'Core Rush', short: 'CORE RUSH', teams: true, redBlue: true, score: 5, time: 10, desc: 'Red vs Blue. Grab the core from the middle of the map and carry it into the enemy base to score. Drop it if you die.' },
   ctf: { name: 'Capture the Flag', short: 'CTF', teams: true, redBlue: true, score: 3, time: 12, desc: 'Red vs Blue. Grab the enemy flag and bring it to your base while your own flag is home. Drop it if you die.' },
   bounty: { name: 'Bounty Hunter', short: 'BOUNTY', teams: false, score: 30, time: 10, desc: 'Free-for-all. Whoever is in the lead has a bounty (shown in gold): killing them is worth 3 points.' },
   zombies: { name: 'Zombie Survival', short: 'ZOMBIES', teams: true, coop: true, score: 0, time: 0, desc: 'Co-op. Hold out against waves of zombies that get bigger, tougher and faster. Downed players come back when the wave is cleared. Every 5th wave brings a Brute.' },
@@ -83,9 +84,10 @@ const BR_LOOT = ['ar', 'carbine', 'br', 'burst', 'smg', 'pdw', 'vector', 'lmg', 
 const BR_RARE = ['railgun', 'minigun', 'rocket', 'amr', 'gl'];
 // Single-player only (main menu → Practice Range): no timer, no score limit, target dummies.
 MODES.practice = { name: 'Practice Range', short: 'PRACTICE', teams: false, practice: true, score: 0, time: 0, desc: 'Solo target practice with every weapon.' };
-export const MODE_ORDER = ['ffa', 'tdm', 'gungame', 'koth', 'infection', 'ctf', 'dom', 'hardpoint', 'killconfirmed', 'juggernaut', 'bounty', 'lms', 'oitc',
+export const MODE_ORDER = ['ffa', 'tdm', 'gungame', 'koth', 'infection', 'ctf', 'core', 'dom', 'hardpoint', 'killconfirmed', 'juggernaut', 'bounty', 'lms', 'oitc',
   'instagib', 'rotation', 'blades', 'boom', 'roulette', 'vampire', 'zombies', 'horror', 'prophunt', 'duel', 'snd', 'snowball'];
 const FLAG_RETURN_MS = 20000;
+const CORE_RETURN_MS = 15000; // Core Rush: a dropped core goes back to the middle after this
 
 // Runs fn every ms. Browsers slow main-thread timers to once a second in background tabs, which
 // made everyone in a lobby freeze and teleport whenever the host switched tabs or apps; a worker's
@@ -180,7 +182,7 @@ export function defaultSettings(mode = 'ffa', map = 'warehouse') {
 // Explosive barrels and breakable crates, scattered on open ground each match (not in practice).
 const PROP_HP = { barrel: 35, crate: 25 };
 const BARREL_R = 5, BARREL_DMG = 110;
-const PICKUP_MODES = ['br', 'zombies', 'ffa', 'tdm', 'koth', 'ctf', 'dom', 'hardpoint', 'killconfirmed', 'bounty', 'lms'];
+const PICKUP_MODES = ['br', 'zombies', 'ffa', 'tdm', 'koth', 'ctf', 'core', 'dom', 'hardpoint', 'killconfirmed', 'bounty', 'lms'];
 export const POWER_WEAPONS = ['p_gatling', 'p_railcannon', 'p_hellfire', 'p_thunder']; // pickup-only (weapons.js)
 const PICKUP = {
   hp: { respawn: 20000, first: 0 },
@@ -294,6 +296,7 @@ export class HostLogic {
     this.tagId = 0;
     this.bountyId = null;
     this.flags = this.s.mode === 'ctf' ? this.makeFlags() : null;
+    this.core = this.s.mode === 'core' ? this.makeCore() : null;
     this.dom = this.mode.dom ? this.makeDomZones() : null;
     this.domAcc = 0;
     if (this.s.mode === 'rotation') { this.rotW = this.pickRotation(); this.rotUntil = Date.now() + ROTATION_SECONDS * 1000; }
@@ -310,6 +313,66 @@ export class HostLogic {
     const blue = (teamed ? blues : pool).reduce((a, b) => (b.x > a.x ? b : a));
     const flag = (s) => ({ home: { x: s.x, y: s.y, z: s.z }, pos: { x: s.x, y: s.y, z: s.z }, carrier: null, dropped: false, returnAt: 0 });
     return { 1: flag(red), 2: flag(blue) };
+  }
+
+  // Core Rush: the core starts on the map's zone nearest the middle if someone can stand there (Town has
+  // a fountain in its square), otherwise on the most central spawn. It scores in the enemy base: the same
+  // fair, mirrored bases as CTF.
+  makeCore() {
+    const fl = this.makeFlags(), hills = (MAPS[this.s.map] && MAPS[this.s.map].hills) || [];
+    const standable = (x, y, z) => boxes.some((b) => !b.mover && x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && Math.abs(b.y1 - y) < 0.3)
+      && !boxes.some((b) => x + 0.5 > b.x0 && x - 0.5 < b.x1 && z + 0.5 > b.z0 && z - 0.5 < b.z1 && y + 1.8 > b.y0 + 0.01 && y + 0.05 < b.y1);
+    // Candidates: each zone's centre and points around it; the best is as far from one base as from the
+    // other (fair), then as central as possible.
+    const b1 = fl[1].home, b2 = fl[2].home, cands = [];
+    for (const [hx, hy, hz, hr] of hills) {
+      cands.push([hx, hy, hz]);
+      for (let r = 1; r <= hr; r += 1) for (let a = 0; a < 8; a++) cands.push([hx + Math.cos(a * Math.PI / 4) * r, hy, hz + Math.sin(a * Math.PI / 4) * r]);
+    }
+    for (const s of spawns) cands.push([s.x, s.y, s.z]);
+    const cost = ([x, , z]) => Math.abs(Math.hypot(x - b1.x, z - b1.z) - Math.hypot(x - b2.x, z - b2.z)) + Math.hypot(x, z) * 0.3;
+    const best = cands.filter(([x, y, z]) => standable(x, y, z)).sort((a, b) => cost(a) - cost(b))[0] || [spawns[0].x, spawns[0].y, spawns[0].z];
+    const home = { x: best[0], y: best[1], z: best[2] };
+    return { home, pos: { ...home }, carrier: null, dropped: false, returnAt: 0, bases: { 1: b1, 2: b2 } };
+  }
+
+  resetCore() {
+    Object.assign(this.core, { pos: { ...this.core.home }, carrier: null, dropped: false, returnAt: 0 });
+  }
+
+  dropCoreOf(p) {
+    const c = this.core;
+    if (!c || c.carrier !== p.id) return;
+    const voidY = MAPS[this.s.map] && MAPS[this.s.map].voidY;
+    if (voidY !== undefined && p.st[1] < voidY + 2) { this.resetCore(); this.broadcast({ t: 'notice', text: 'THE CORE IS BACK IN THE MIDDLE' }); return; } // fell off the map with it
+    Object.assign(c, { carrier: null, dropped: true, returnAt: Date.now() + CORE_RETURN_MS, pos: { x: p.st[0], y: p.st[1], z: p.st[2] } });
+    this.broadcast({ t: 'notice', text: 'CORE DROPPED' });
+  }
+
+  tickCore(now) {
+    const c = this.core, teamName = (t) => (t === 1 ? 'RED' : 'BLUE');
+    if (c.carrier) {
+      const p = this.players.get(c.carrier);
+      if (!p || !p.alive) { if (p) this.dropCoreOf(p); else this.resetCore(); return; }
+      c.pos = { x: p.st[0], y: p.st[1], z: p.st[2] };
+      const goal = c.bases[p.team === 1 ? 2 : 1]; // the enemy base
+      if (Math.hypot(p.st[0] - goal.x, p.st[2] - goal.z) < 2.5 && Math.abs(p.st[1] - goal.y) < 2.5) {
+        this.teamScore[p.team]++;
+        p.score += 5;
+        this.resetCore();
+        this.broadcast({ t: 'notice', text: `${p.name.toUpperCase()} SCORED FOR ${teamName(p.team)}!` });
+        if (this.teamScore[p.team] >= this.s.scoreLimit) this.endMatch();
+      }
+      return;
+    }
+    if (c.dropped && now >= c.returnAt) { this.resetCore(); this.broadcast({ t: 'notice', text: 'THE CORE IS BACK IN THE MIDDLE' }); return; }
+    for (const p of this.players.values()) {
+      if (!p.alive || p.dummy || (p.team !== 1 && p.team !== 2)) continue;
+      if (Math.hypot(p.st[0] - c.pos.x, p.st[2] - c.pos.z) > 1.6 || Math.abs(p.st[1] - c.pos.y) > 2.2) continue;
+      Object.assign(c, { carrier: p.id, dropped: false });
+      this.broadcast({ t: 'notice', text: `${p.name.toUpperCase()} HAS THE CORE FOR ${teamName(p.team)}` });
+      break;
+    }
   }
 
   resetFlag(t) {
@@ -1102,6 +1165,10 @@ export class HostLogic {
         break;
       case 'ctf': // captures win; kills still count for personal score
         this.dropFlagsOf(v);
+        if (enemyKill) attacker.score += 1;
+        break;
+      case 'core': // same: scoring wins, kills count for personal score
+        this.dropCoreOf(v);
         if (enemyKill) attacker.score += 1;
         break;
       case 'bounty': {
@@ -2003,6 +2070,7 @@ export class HostLogic {
       if (voidY !== undefined) for (const p of this.players.values()) if (p.alive && !p.dummy && p.st[1] < voidY) this.kill(p, p, 'fall', false);
       if (this.s.mode === 'rotation') this.tickRotation(now);
       if (this.flags) this.tickFlags(now);
+      if (this.core) this.tickCore(now);
       if (this.dom && this.phase === 'playing') this.tickDom(rdt);
       updateMovers(now); // moving platforms (movers.js): bots standing on one ride along
       for (const p of this.players.values()) if (p.bot && p.bot.body) carry(p.bot.body, this.moverT || now, now);
@@ -2056,6 +2124,8 @@ export class HostLogic {
     if (this.pickupsOn()) msg.pk = this.pickups.filter((k) => now >= k.readyAt && (k.kind !== 'power' || k.w)).map((k) => [k.id, k.kind, r2(k.x), r2(k.y), r2(k.z), k.w || 0]);
     if (this.s.mode === 'rotation') msg.rot = [this.rotW, Math.max(0, Math.ceil((this.rotUntil - now) / 1000))];
     // CTF: [team, x, y, z, carrierId, state (0 home / 1 carried / 2 dropped), homeX, homeY, homeZ]
+    // Core Rush: [x, y, z, carrierId, state (0 middle / 1 carried / 2 dropped), red base x, y, z, blue base x, y, z]
+    if (this.core) { const c = this.core, b1 = c.bases[1], b2 = c.bases[2]; msg.co = [r2(c.pos.x), r2(c.pos.y), r2(c.pos.z), c.carrier || 0, c.carrier ? 1 : c.dropped ? 2 : 0, r2(b1.x), r2(b1.y), r2(b1.z), r2(b2.x), r2(b2.y), r2(b2.z)]; }
     if (this.flags) msg.fl = [1, 2].map((t) => { const f = this.flags[t]; return [t, r2(f.pos.x), r2(f.pos.y), r2(f.pos.z), f.carrier, f.carrier ? 1 : f.dropped ? 2 : 0, r2(f.home.x), r2(f.home.y), r2(f.home.z)]; });
     // Domination: [name, x, y, z, r, owner (0 none / 1 red / 2 blue), progress -100 (red)..100 (blue), contested]
     if (this.dom) msg.dom = this.dom.map((z) => [z.name, r2(z.x), r2(z.y), r2(z.z), z.r, z.owner, Math.round(z.prog * 100), z.contested ? 1 : 0]);

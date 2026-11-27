@@ -179,11 +179,20 @@ export class Bot {
       else if (mine.dropped || mine.carrier) flagGoal = mine.pos;
       else flagGoal = theirs.pos;
     }
+    // Core Rush: carry it into their base, otherwise go for the core (or whoever has it).
+    let carrying = !!(L.flags && flagGoal && L.flags[p.team === 1 ? 2 : 1].carrier === p.id);
+    if (L.core && (p.team === 1 || p.team === 2)) {
+      carrying = L.core.carrier === p.id;
+      const mate = L.core.carrier && L.players.get(L.core.carrier);
+      if (this.coreEscort === undefined) this.coreEscort = Math.random() < 0.35; // some stick with a teammate who has it
+      if (carrying) flagGoal = L.core.bases[p.team === 1 ? 2 : 1];
+      else if (!(mate && mate.team === p.team) || this.coreEscort) flagGoal = L.core.pos;
+    }
     const dz = L.dom && !this.target ? L.domGoal(p) : null;
     // Badly hurt in a gunfight: back off to somewhere the enemy can't see, and come back once healed.
     const maxHp = L.maxHp(p);
     this.coverTryT = (this.coverTryT || 0) - dt;
-    if (!p.zombie && !melee && this.target && p.hp < maxHp * 0.35 && this.skill > 0.2 && !this.retreat && this.coverTryT <= 0) {
+    if (!p.zombie && !melee && !carrying && this.target && p.hp < maxHp * 0.35 && this.skill > 0.2 && !this.retreat && this.coverTryT <= 0) {
       this.coverTryT = 1.5; // looking for cover is a few raycasts: not every frame
       this.retreat = this.findCover(this.target);
       this.retreatT = 4 + Math.random() * 2;
@@ -216,7 +225,7 @@ export class Bot {
     } else if (brGoal) { if (!this.brGoal || Math.hypot(this.brGoal.x - sz.cx, this.brGoal.z - sz.cz) > sz.r * 0.7) this.brGoal = brGoal; goal = this.brGoal; }
     else if (this.retreat) goal = this.retreat;
     else if (hpGoal) goal = hpGoal;
-    else if (flagGoal && (!this.target || L.flags[p.team === 1 ? 2 : 1].carrier === p.id)) goal = flagGoal;
+    else if (flagGoal && (!this.target || carrying)) goal = flagGoal;
     else if (dz && Math.random() < 0.995) goal = { x: dz.x + (Math.random() - 0.5) * dz.r, y: dz.y, z: dz.z + (Math.random() - 0.5) * dz.r };
     else if (this.target && melee) goal = this.lastSeen;
     else if (p.zombie && !this.target) { // they can smell you
@@ -250,7 +259,7 @@ export class Bot {
 
     // ---- Movement direction ----
     let mx = 0, mz = 0;
-    if (this.target && !melee && !this.retreat) {
+    if (this.target && !melee && !this.retreat && !carrying) { // carrying a flag / the core: keep running (and shooting)
       // Strafe in combat, keep a preferred range.
       this.strafeT -= dt;
       if (this.strafeT <= 0) { this.strafe = Math.random() < 0.5 ? -1 : 1; this.strafeT = 0.6 + Math.random() * 1.4; }
@@ -301,7 +310,9 @@ export class Bot {
     if (this.stuckT > 0.8) {
       const moved = Math.hypot(b.pos.x - this.lastPos.x, b.pos.z - this.lastPos.z);
       if (ml > 0.01 && moved < 0.35 && b.onGround) {
-        if (!(MAPS[L.s.map] && MAPS[L.s.map].voidY !== undefined)) b.vel.y = JUMP * L.s.jump;
+        // Maps with a void: only when the way on goes up (the foot of a staircase), never toward an edge.
+        const up = this.path && this.path[0] && this.path[0].y > b.pos.y + 0.3;
+        if (!(MAPS[L.s.map] && MAPS[L.s.map].voidY !== undefined) || up) b.vel.y = JUMP * L.s.jump;
         this.pathT = 0; this.goal = null;
       }
       this.lastPos.x = b.pos.x; this.lastPos.z = b.pos.z;
@@ -315,9 +326,9 @@ export class Bot {
     if (MAPS[L.s.map] && MAPS[L.s.map].voidY !== undefined) {
       const groundAt = (x, z, below) => boxes.some((q) => x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1 && q.y1 <= b.pos.y + 0.6 && q.y1 >= b.pos.y - below);
       const sp = Math.hypot(b.vel.x, b.vel.z);
-      if (b.onGround) {
+      if (b.onGround) { // dropping to a floor up to 6 m down is fine (no fall damage): Carrier's hangar
         if (groundAt(b.pos.x, b.pos.z, 0.3)) this.lastSafe = { x: b.pos.x, z: b.pos.z };
-        if (sp > 0.1 && !groundAt(b.pos.x + (b.vel.x / sp) * 0.8, b.pos.z + (b.vel.z / sp) * 0.8, 3)) { b.vel.x = 0; b.vel.z = 0; this.strafe = -this.strafe; this.pathT = 0; }
+        if (sp > 0.1 && !groundAt(b.pos.x + (b.vel.x / sp) * 0.8, b.pos.z + (b.vel.z / sp) * 0.8, 6)) { b.vel.x = 0; b.vel.z = 0; this.strafe = -this.strafe; this.pathT = 0; }
       } else if (this.lastSafe && !groundAt(b.pos.x, b.pos.z, 30)) {
         const dx = this.lastSafe.x - b.pos.x, dz = this.lastSafe.z - b.pos.z, dl = Math.hypot(dx, dz) || 1;
         b.vel.x = (dx / dl) * speed; b.vel.z = (dz / dl) * speed;

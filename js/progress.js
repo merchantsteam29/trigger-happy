@@ -190,7 +190,7 @@ export const fmtDuration = (ms) => {
 // ---------- Featured mode of the day ----------
 // One mode a day (by UTC date, so everyone agrees) gives bonus XP, plus tokens for the first
 // match you finish in it that day.
-export const FEATURED_POOL = ['tdm', 'gungame', 'koth', 'infection', 'ctf', 'dom', 'hardpoint', 'killconfirmed', 'juggernaut', 'bounty', 'lms', 'oitc',
+export const FEATURED_POOL = ['tdm', 'gungame', 'koth', 'infection', 'ctf', 'core', 'dom', 'hardpoint', 'killconfirmed', 'juggernaut', 'bounty', 'lms', 'oitc',
   'instagib', 'rotation', 'blades', 'boom', 'roulette', 'vampire'];
 export const FEATURED_XP = 1.5;
 export const FEATURED_TOKENS = 100;
