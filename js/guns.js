@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {
   M, box, rbox, cyl, cylY, cylX, ring, sphere, grp, anchor, rail, trigger, grip, brake, flashHider, can, irons,
-  redDot, holo, microDot, scope, lpvo, vents, rifleMag, swivel,
+  redDot, holo, microDot, scope, lpvo, vents, rifleMag, swivel, shape,
 } from './modelkit.js';
 import { cleanMods } from './mods.js';
 
@@ -45,17 +45,18 @@ function arReceiver(g, f, len = 0.3, z = -0.05) {
 function arStock(g, mat, z = 0.27) {
   cyl(g, M.black, 0.017, 0.14, 0, 0.068, z - 0.1);
   for (let i = 0; i < 5; i++) box(g, M.dark, 0.036, 0.004, 0.008, 0, 0.05, z - 0.15 + i * 0.022); // position notches
-  rbox(g, mat, 0.056, 0.095, 0.17, 0, 0.05, z);
-  box(g, mat, 0.05, 0.026, 0.12, 0, 0.104, z - 0.01);
+  // Sloped stock body: thin at the tube, rising to a cheek rest, a slanted butt with a toe underneath.
+  shape(g, mat, [[z - 0.085, 0.09], [z - 0.02, 0.118], [z + 0.08, 0.112], [z + 0.085, 0.0], [z + 0.06, -0.006], [z - 0.04, 0.012], [z - 0.085, 0.03]], 0.056, 0, 0, 0);
   box(g, M.rubber, 0.06, 0.112, 0.02, 0, 0.046, z + 0.09);
   for (let i = 0; i < 3; i++) box(g, M.black, 0.058, 0.004, 0.006, 0, 0.0 + i * 0.03, z + 0.08);
   swivel(g, 0.03, 0.02, z - 0.04);
 }
 // Fixed rifle stock (wood or polymer).
 function fixedStock(g, mat, z = 0.27, len = 0.3) {
-  rbox(g, mat, 0.064, 0.105, len, 0, 0.03, z);
-  box(g, mat, 0.056, 0.03, len * 0.6, 0, 0.088, z - 0.03); // comb
-  box(g, M.rubber, 0.066, 0.118, 0.02, 0, 0.028, z + len / 2 + 0.01);
+  // Side profile: a slim wrist behind the grip, a raised comb for the cheek, and a butt that drops to the toe.
+  const f = z - len / 2, b = z + len / 2;
+  shape(g, mat, [[f, 0.075], [f + len * 0.3, 0.098], [b, 0.094], [b, -0.038], [f + len * 0.55, -0.02], [f + len * 0.2, 0.005], [f, 0.012]], 0.062, 0, 0, 0);
+  box(g, M.rubber, 0.066, 0.136, 0.02, 0, 0.028, b + 0.01);
   swivel(g, 0.035, -0.005, z + 0.05);
 }
 // Free-float M-LOK handguard with a top rail.

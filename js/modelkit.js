@@ -5,7 +5,9 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 // Barrels point down -Z; the origin is the right-hand grip.
 
 // Set before models are built; phones use plain boxes to save GPU memory.
-export const modelQuality = { rounded: true, remoteShadows: true };
+// bevel: on only while the first-person gun is built (viewmodel.js), so edges catch the light up close; other
+// players' guns stay plain boxes (they're small on screen and there can be many of them).
+export const modelQuality = { rounded: true, remoteShadows: true, bevel: false };
 
 // Surface wear (2026-11-27 model remake): fine noise in the roughness so finishes catch the light unevenly instead of
 // looking like flat plastic, and a wood grain map. Both are tiny canvas textures made once.
@@ -69,7 +71,9 @@ export const M = {
 };
 
 export function box(p, mat, sx, sy, sz, x, y, z, rx = 0, ry = 0, rz = 0) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
+  const lo = Math.min(sx, sy, sz);
+  const geo = modelQuality.bevel && modelQuality.rounded && lo >= 0.01 ? new RoundedBoxGeometry(sx, sy, sz, 1, Math.min(0.004, lo * 0.16)) : new THREE.BoxGeometry(sx, sy, sz);
+  const m = new THREE.Mesh(geo, mat);
   m.position.set(x, y, z);
   m.rotation.set(rx, ry, rz);
   p.add(m);
@@ -147,18 +151,39 @@ export function rail(p, y, z0, z1, w = 0.028) {
   const n = Math.max(1, Math.floor(len / 0.026));
   for (let i = 0; i < n; i++) box(p, M.black, w + 0.006, 0.006, 0.012, 0, y - 0.001, z0 - 0.013 - i * 0.026);
 }
-// Trigger guard + curved trigger just in front of the grip.
+// A side profile (points as [z, y]) extruded across the gun, w wide and centred on x = 0. Bevelled when
+// modelQuality.bevel is on. (2026-11-27 gun shape remake)
+export function profile(pts, w) {
+  const sh = new THREE.Shape();
+  pts.forEach(([zz, yy], i) => (i ? sh.lineTo(-zz, yy) : sh.moveTo(-zz, yy)));
+  sh.closePath();
+  const bev = modelQuality.bevel && modelQuality.rounded, t = bev ? Math.min(0.004, w * 0.12) : 0;
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: w - t * 2, bevelEnabled: bev, bevelThickness: t, bevelSize: t * 0.8, bevelSegments: 2, curveSegments: 4 });
+  return geo.rotateY(Math.PI / 2).translate(-(w - t * 2) / 2, 0, 0);
+}
+export function shape(p, mat, pts, w, x, y, z, rx = 0) {
+  const m = new THREE.Mesh(profile(pts, w), mat);
+  m.position.set(x, y, z);
+  m.rotation.x = rx;
+  p.add(m);
+  return m;
+}
+// Trigger guard (one rounded loop) + curved trigger just in front of the grip.
 export function trigger(p, z = -0.035, y = 0.0, len = 0.07) {
-  box(p, M.black, 0.012, 0.007, len, 0, y - 0.05, z);
-  box(p, M.black, 0.012, 0.045, 0.007, 0, y - 0.028, z - len / 2, -0.15);
+  const f = z - len / 2, b = z + len / 2;
+  shape(p, M.black, [[b, y - 0.046], [b, y - 0.054], [f + 0.012, y - 0.054], [f - 0.002, y - 0.046], [f - 0.006, y - 0.03], [f - 0.004, y - 0.004],
+    [f + 0.003, y - 0.004], [f + 0.002, y - 0.028], [f + 0.006, y - 0.042], [f + 0.014, y - 0.047]], 0.012, 0, 0, 0);
   box(p, M.steel, 0.006, 0.02, 0.006, 0, y - 0.018, z + 0.004, 0.15);
   box(p, M.steel, 0.006, 0.014, 0.006, 0, y - 0.034, z + 0.009, 0.55);
 }
-// Angled pistol grip with finger grooves and a beavertail.
+// Angled pistol grip: finger grooves down the front, a palm swell at the back and a beavertail on top.
 export function grip(p, mat, x, y, z, h = 0.12, rake = -0.3) {
-  const g = rbox(p, mat, 0.046, h, 0.062, x, y, z, rake);
-  for (let i = 0; i < 3; i++) box(g, M.black, 0.048, 0.004, 0.008, 0, h / 2 - 0.035 - i * 0.025, -0.031);
-  for (const s of [-1, 1]) box(g, M.black, 0.002, h * 0.55, 0.04, s * 0.0235, -0.005, 0.004); // stippling panels
+  const d = 0.062, t = h / 2, fz = -d / 2, bz = d / 2;
+  const pts = [[bz + 0.012, t - 0.002], [fz + 0.006, t], [fz, t - 0.02]];
+  for (let i = 0; i < 3; i++) { const yy = t - 0.03 - i * 0.026; pts.push([fz + 0.005, yy], [fz - 0.001, yy - 0.013]); }
+  pts.push([fz + 0.002, -t + 0.012], [fz + 0.008, -t], [bz - 0.004, -t], [bz + 0.003, -t + 0.02], [bz + 0.006, 0], [bz + 0.002, t - 0.024], [bz + 0.014, t - 0.012]);
+  const g = shape(p, mat, pts, 0.046, x, y, z, rake);
+  for (const s of [-1, 1]) box(g, M.black, 0.002, h * 0.5, 0.036, s * 0.0235, -0.008, 0.004); // stippling panels
   return g;
 }
 // Muzzle brake with side ports.
@@ -305,8 +330,8 @@ export function vents(p, y, z0, n, gap, w, h = 0.018, l = 0.024) {
 }
 // Curved rifle magazine, built inside a 'mag' group (top at y=0).
 export function rifleMag(mag, mat = M.black, w = 0.046, d = 0.07) {
-  box(mag, mat, w, 0.1, d, 0, -0.045, 0, 0.1);
-  box(mag, mat, w, 0.09, d, 0, -0.128, 0.017, 0.3);
+  shape(mag, mat, [[-d / 2, 0.002], [d / 2, 0.002], [d / 2 + 0.01, -0.07], [d / 2 + 0.024, -0.12], [d / 2 + 0.046, -0.168],
+    [-d / 2 + 0.05, -0.172], [-d / 2 + 0.026, -0.125], [-d / 2 + 0.01, -0.075]], w, 0, 0, 0);
   box(mag, M.dark, w + 0.004, 0.012, d + 0.006, 0, -0.172, 0.03, 0.3); // base plate
   for (const s of [-1, 1]) box(mag, M.dark, 0.002, 0.07, 0.02, s * (w / 2 + 0.001), -0.06, -0.015, 0.12); // ribs
 }

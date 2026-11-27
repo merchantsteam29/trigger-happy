@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildGun } from './models.js';
+import { modelQuality } from './modelkit.js';
 import { WEAPONS } from './weapons.js';
 import { Limb, solveIK, seg, bump, keyBlend } from './rig.js';
 import { attachCharm, swingCharm } from './charms.js';
@@ -196,7 +197,9 @@ export class Viewmodel {
     const holder = new THREE.Group();
     holder.scale.setScalar(S);
     const sk = skinFor(this.skins, id);
-    const gun = buildGun(id, this.mods ? this.mods[id] : null, sk ? sk.id : null);
+    modelQuality.bevel = true; // bevelled edges up close (modelkit.js)
+    let gun;
+    try { gun = buildGun(id, this.mods ? this.mods[id] : null, sk ? sk.id : null); } finally { modelQuality.bevel = false; }
     attachCharm(gun, this.charm); // weapon charm (charms.js)
     holder.add(gun);
     holder.visible = false;

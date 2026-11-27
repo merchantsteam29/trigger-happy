@@ -1,8 +1,8 @@
 {
-  "version": "2026.11.27.8",
+  "version": "2026.11.27.9",
   "notes": [
-    "Every map now has its own surroundings: skylines, forests, mountains, cliffs and more",
-    "Subway safety lines, a glass roof over the mall atrium"
+    "New gun shapes: curved grips, trigger guards, magazines and stocks",
+    "Bevelled edges on the gun in your hands"
   ],
   "files": [
     "./", "index.html", "style.css", "version.json", "manifest.webmanifest", "sw.js",
