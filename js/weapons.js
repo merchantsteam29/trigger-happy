@@ -208,6 +208,21 @@ export const WEAPONS = {
     spread: 0.006, moveSpread: 0.03, adsMul: 0.4, range: 120, falloff: [20, 60, 0.45],
     recoil: 0.06, speedMul: 0.95, switch: 0.4, reloadStyle: 'shells', cycle: 'pump',
   },
+  lever: {
+    // Two body shots or one headshot; loaded a round at a time, worked by its lever after every shot.
+    id: 'lever', name: 'Lever-Action Rifle', type: 'gun', auto: false,
+    rate: 0.62, dmg: 52, head: 2.0, pellets: 1, mag: 8, reload: 3.2,
+    spread: 0.006, moveSpread: 0.035, adsMul: 0.2, range: 300, falloff: [45, 110, 0.75],
+    recoil: 0.05, speedMul: 0.97, switch: 0.4, reloadStyle: 'shells', cycle: 'lever',
+  },
+  disc: {
+    // Spinning saw discs that ricochet off walls twice before biting into one: bank shots round corners.
+    id: 'disc', name: 'Ricochet Disc', type: 'proj', auto: false, bolt: true, ricochet: 2, spin: true,
+    rate: 0.45, mag: 4, reload: 2.0,
+    projSpeed: 38, projGravity: 0, directDmg: 55, head: 1.5,
+    spread: 0, moveSpread: 0, adsMul: 1,
+    recoil: 0.03, speedMul: 1.02, switch: 0.3, reloadStyle: 'mag',
+  },
   crossbow: {
     id: 'crossbow', name: 'Crossbow', type: 'proj', auto: false, bolt: true,
     rate: 0.5, mag: 1, reload: 1.6,
@@ -349,8 +364,8 @@ export const WEAPONS = {
 // What players can pick. (Zombie Claws exist only in Infection.)
 export const SLOTS = [
   ['ar', 'carbine', 'br', 'burst', 'smg', 'pdw', 'vector', 'lmg', 'minigun', 'dmr', 'sniper', 'amr', 'railgun',
-    'shotgun', 'autoshot', 'slug', 'doublebarrel', 'gl', 'rocket', 'crossbow', 'harpoon', 'flamethrower'],
-  ['pistol', 'bpistol', 'handcannon', 'revolver', 'autorev', 'mpistol', 'microsmg', 'sawedoff', 'flare', 'nailgun'],
+    'lever', 'shotgun', 'autoshot', 'slug', 'doublebarrel', 'gl', 'rocket', 'crossbow', 'harpoon', 'flamethrower'],
+  ['pistol', 'bpistol', 'handcannon', 'revolver', 'autorev', 'mpistol', 'microsmg', 'sawedoff', 'flare', 'nailgun', 'disc'],
   ['knife', 'katana', 'bat', 'axe', 'sledge', 'pan'],
   ['frag', 'sticky', 'tknife', 'smoke', 'flash', 'vortex', 'grapple'],
 ];
@@ -372,7 +387,7 @@ export const SHORT = {
   railgun: 'Railgun', sledge: 'Sledge', vortex: 'Vortex', carbine: 'Carbine', pdw: 'PDW', laser: 'Laser', amr: 'H-Sniper',
   autoshot: 'Auto-SG', slug: 'Slug SG', crossbow: 'Crossbow', harpoon: 'Harpoon', bpistol: 'B-Pistol', autorev: 'Auto-Rev',
   microsmg: 'Micro SMG', flare: 'Flare', flamethrower: 'Flamer', nailgun: 'Nailgun', pan: 'Pan',
-  handcannon: 'H-Cannon', sawedoff: 'Sawed-Off', katana: 'Katana', bat: 'Bat', flash: 'Flash', tknife: 'T-Knives',
+  handcannon: 'H-Cannon', lever: 'Lever', disc: 'Disc', sawedoff: 'Sawed-Off', katana: 'Katana', bat: 'Bat', flash: 'Flash', tknife: 'T-Knives',
 };
 
 // Weapon classes, for grouping in the loadout picker (in display order per slot).
@@ -380,14 +395,14 @@ export const CLASSES = [
   ['Rifles', ['ar', 'carbine', 'br', 'burst']],
   ['SMGs', ['smg', 'pdw', 'vector']],
   ['Heavy', ['lmg', 'minigun']],
-  ['Long range', ['dmr', 'sniper', 'amr', 'railgun']],
+  ['Long range', ['dmr', 'lever', 'sniper', 'amr', 'railgun']],
   ['Shotguns', ['shotgun', 'autoshot', 'slug', 'doublebarrel']],
   ['Launchers & bows', ['gl', 'rocket', 'crossbow', 'harpoon']],
   ['Experimental', ['flamethrower']],
   ['Pistols', ['pistol', 'bpistol', 'handcannon']],
   ['Revolvers', ['revolver', 'autorev']],
   ['Machine pistols', ['mpistol', 'microsmg']],
-  ['Special', ['sawedoff', 'flare', 'nailgun']],
+  ['Special', ['sawedoff', 'flare', 'nailgun', 'disc']],
   ['Quick', ['knife', 'katana']],
   ['Heavy', ['bat', 'axe', 'sledge', 'pan']],
   ['Lethal', ['frag', 'sticky', 'tknife']],
@@ -412,7 +427,7 @@ export function weaponInfo(id, w = WEAPONS[id]) {
   let dmg = 0, rate = 0, range = 0;
   const ks = killStats(id, w);
   if (w.type === 'gun') {
-    tags.push(w.cycle === 'bolt' ? 'Bolt-action' : w.cycle === 'pump' ? 'Pump-action' : w.burst ? `${w.burst}-round burst` : w.auto ? 'Full-auto' : 'Semi-auto');
+    tags.push(w.cycle === 'bolt' ? 'Bolt-action' : w.cycle === 'pump' ? 'Pump-action' : w.cycle === 'lever' ? 'Lever-action' : w.burst ? `${w.burst}-round burst` : w.auto ? 'Full-auto' : 'Semi-auto');
     tags.push(`${w.mag} rounds`);
     if (w.pellets > 1) tags.push(`${w.pellets} pellets`);
     if (w.scope) tags.push('Scoped');
@@ -431,7 +446,7 @@ export function weaponInfo(id, w = WEAPONS[id]) {
   } else if (w.type === 'proj') {
     facts.push(['Damage', w.directDmg >= 999 ? 'direct hit kills' : `${w.directDmg} direct${w.splash ? ` · ${w.splash} splash` : ''}`]);
     facts.push(['Reload', `${w.reload}s`]);
-    tags.push(w.bolt ? 'Bolt projectile' : 'Explosive', `${w.mag} round${w.mag > 1 ? 's' : ''}`);
+    tags.push(w.ricochet ? `Ricochets ${w.ricochet}×` : w.bolt ? 'Bolt projectile' : 'Explosive', `${w.mag} round${w.mag > 1 ? 's' : ''}`);
     if (w.directDmg >= 999) tags.push('One-shot direct hit');
     dmg = Math.max(w.directDmg, w.splash || 0) / 110;
     rate = 0.25 / w.rate;

@@ -926,7 +926,7 @@ export class HostLogic {
     const v = this.players.get(m.v);
     if (!v || !v.alive) return;
     const w = WEAPONS[m.w];
-    const explosive = ['gl', 'frag', 'sticky', 'rocket', 'p_hellfire', 'crossbow', 'harpoon', 'flare', 'tknife', 'vortex'].includes(m.w);
+    const explosive = ['gl', 'frag', 'sticky', 'rocket', 'p_hellfire', 'crossbow', 'harpoon', 'flare', 'tknife', 'vortex', 'disc'].includes(m.w);
     if (!attacker.alive && !explosive) return;
     if (this.mode.prop && attacker.team === 1 && v !== attacker) return; // props can't hurt anyone
     if (v !== attacker && !this.hostile(attacker, v) && !(this.s.friendlyFire && this.mode.redBlue)) return;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { M, box, rbox, cyl, grp, anchor, grip, trigger, modelQuality } from './modelkit.js';
+import { M, box, rbox, cyl, cylY, grp, anchor, grip, trigger, modelQuality } from './modelkit.js';
 import { GUNS, finishGun } from './guns.js';
 import { camoOf } from './camos.js';
 import { skinItem, skinBase, applySkin } from './gunskins.js';
@@ -326,6 +326,12 @@ export function buildProjectile(kind) {
     const s = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), M.white || new THREE.MeshStandardMaterial({ color: '#f4f8ff', roughness: 0.9 }));
     g.add(s);
     g.userData.aligned = false;
+  } else if (kind === 'disc') {
+    const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.012, 18), M.steel);
+    g.add(blade);
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; box(g, M.steel, 0.03, 0.01, 0.02, Math.cos(a) * 0.115, 0, Math.sin(a) * 0.115, 0, -a, 0); }
+    cylY(g, M.red, 0.03, 0.02, 0, 0, 0, 10);
+    g.userData.aligned = false; // lies flat and spins (game.js)
   } else if (kind === 'nailgun') {
     cyl(g, M.steel, 0.004, 0.07, 0, 0, 0, 6);
     cyl(g, M.steel, 0.009, 0.004, 0, 0, 0.035, 8);

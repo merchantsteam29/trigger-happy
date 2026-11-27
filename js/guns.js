@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {
-  M, box, rbox, cyl, cylY, ring, sphere, grp, anchor, rail, trigger, grip, brake, flashHider, can, irons,
+  M, box, rbox, cyl, cylY, cylX, ring, sphere, grp, anchor, rail, trigger, grip, brake, flashHider, can, irons,
   redDot, holo, microDot, scope, lpvo, vents, rifleMag, swivel,
 } from './modelkit.js';
 import { cleanMods } from './mods.js';
@@ -633,6 +633,35 @@ export const GUNS = {
     };
   },
 
+  // Lever-action: octagonal barrel over a tube magazine, wood stock and forend, a finger lever ('lever'
+  // group, swung by the viewmodel's 'lever' cycle) under the receiver.
+  lever(g) {
+    rbox(g, M.gunmetal, 0.05, 0.075, 0.2, 0, 0.045, -0.06);
+    for (const s of [-1, 1]) box(g, M.brass, 0.002, 0.05, 0.13, s * 0.026, 0.045, -0.06);
+    cyl(g, M.dark, 0.016, 0.56, 0, 0.068, -0.44, 8);
+    cyl(g, M.black, 0.012, 0.004, 0, 0.068, -0.721, 8);
+    cyl(g, M.dark, 0.011, 0.46, 0, 0.036, -0.39, 10);
+    rbox(g, M.wood, 0.05, 0.05, 0.2, 0, 0.042, -0.27);
+    box(g, M.dark, 0.044, 0.012, 0.02, 0, 0.04, -0.6);
+    box(g, M.black, 0.01, 0.022, 0.012, 0, 0.088, 0.015); // hammer
+    const lever = grp(g, 'lever', 0, 0.002, -0.01);
+    box(lever, M.dark, 0.012, 0.012, 0.1, 0, -0.008, 0.045);
+    box(lever, M.dark, 0.012, 0.06, 0.012, 0, -0.035, 0.1);
+    box(lever, M.dark, 0.012, 0.012, 0.08, 0, -0.064, 0.065);
+    box(lever, M.dark, 0.012, 0.035, 0.012, 0, -0.05, 0.025);
+    trigger(g, 0.0, 0.0, 0.05);
+    grip(g, M.wood, 0, -0.04, 0.06, 0.1, -0.35);
+    rbox(g, M.wood, 0.05, 0.1, 0.26, 0, 0.005, 0.22);
+    box(g, M.rubber, 0.052, 0.11, 0.02, 0, 0.0, 0.355);
+    anchor(g, 'fore', 0, -0.0, -0.28);
+    anchor(g, 'port', 0.03, 0.04, -0.06);
+    return {
+      rail: [0.085, -0.06], ironY: 0.1,
+      irons: () => irons(g, 0.1, -0.69, -0.18, 0.084),
+      muzzle: [0.068, -0.72, 0.016], under: [0.015, -0.27],
+    };
+  },
+
   // ---------------- Launchers & bows ----------------
   gl(g) {
     cyl(g, M.olive, 0.062, 0.5, 0, 0.07, -0.33, 16);
@@ -741,6 +770,26 @@ export const GUNS = {
       rail: [0.088, -0.04], ironY: 0.12,
       irons: () => irons(g, 0.12, -0.12, 0.06, 0.08),
       muzzle: [0.09, -0.62, 0], under: [0.02, -0.4], magMods: false,
+    };
+  },
+
+  // Ricochet Disc: a compact launcher with a saw disc sitting in its slot ('mag' group: reloads slide it).
+  disc(g) {
+    rbox(g, M.dark, 0.05, 0.06, 0.28, 0, 0.03, -0.12);
+    box(g, M.orange, 0.052, 0.012, 0.2, 0, 0.066, -0.14);
+    for (const s of [-1, 1]) box(g, M.black, 0.006, 0.05, 0.16, s * 0.034, 0.06, -0.2);
+    const mag = grp(g, 'mag', 0, 0.085, -0.2);
+    const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.01, 16), M.steel);
+    blade.rotation.z = Math.PI / 2;
+    mag.add(blade);
+    cylX(mag, M.red, 0.02, 0.014, 0, 0, 0, 10);
+    grip(g, M.poly, 0, -0.04, 0.04);
+    trigger(g, 0.0, 0.0);
+    anchor(g, 'fore', 0, -0.02, -0.2);
+    return {
+      rail: [0.07, -0.02], ironY: 0.12,
+      irons: () => irons(g, 0.12, -0.26, -0.02, 0.07),
+      muzzle: [0.04, -0.27, 0], magMods: false,
     };
   },
 

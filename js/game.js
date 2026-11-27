@@ -2546,7 +2546,15 @@ export class Game {
           }
           if (wh) {
             if (W.snow) { this.snowPuff(p.pos); this.removeProjectile(p); continue; } // snowballs burst
-            if (W.bolt) {
+            if (W.ricochet && (p.bounces || 0) < W.ricochet) {
+              // Ricochet Disc: glance off (every client simulates the same bounces from the same walls).
+              const n = _n.set(wh.nx, wh.ny, wh.nz);
+              p.pos.addScaledVector(n, 0.05);
+              p.vel.addScaledVector(n, -2 * p.vel.dot(n));
+              p.bounces = (p.bounces || 0) + 1;
+              this.fx.burst(p.pos, n, '#ffd58a', 5, 3, 0.03, 0.25);
+              this.posSound(sfx.bounce, p.pos, 0.8);
+            } else if (W.bolt) {
               // Embed in the surface and stay there for a while.
               p.pos.addScaledVector(dir, 0.08);
               p.rest = true;
@@ -2560,6 +2568,7 @@ export class Game {
             }
           }
           if (p.vel.lengthSq() > 0 && p.mesh.userData.aligned) p.mesh.quaternion.setFromUnitVectors(FWD, dir);
+          if (W.spin && !p.rest) p.mesh.rotation.y += dt * 30;
         } else if (p.kind === 'sticky') {
           if (victim) {
             const off = p.pos.clone().sub(victim.pos);

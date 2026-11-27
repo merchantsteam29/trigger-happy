@@ -258,7 +258,7 @@ export class Viewmodel {
     this.flash.rotation.z = Math.random() * Math.PI;
     if (w.id === 'revolver') this.cylTarget += Math.PI / 3;
     if (w.id === 'gl') this.cylTarget += Math.PI / 2;
-    if (w.cycle) this.cycleAnim = { name: w.cycle, t: -0.12, dur: w.cycle === 'bolt' ? 0.8 : 0.45 };
+    if (w.cycle) this.cycleAnim = { name: w.cycle, t: -0.12, dur: w.cycle === 'bolt' ? 0.8 : w.cycle === 'lever' ? 0.5 : 0.45 };
     else if (w.type === 'gun' && !['revolver', 'doublebarrel', 'sawedoff'].includes(w.id)) this.eject();
   }
 
@@ -427,6 +427,11 @@ export class Viewmodel {
           P.pump.position.z = P.pump.userData.base.z + 0.1 * k;
           tr.x += 0.06 * k; tp.z += 0.015 * k;
           if (p > 0.45 && !c.ejected) { c.ejected = true; this.eject(); }
+        } else if (c.name === 'lever' && P.lever) {
+          const k = bump(p, 0.05, 0.95);
+          P.lever.rotation.x = 0.9 * k; // the loop swings down and forward, then back
+          tr.y -= 0.02 * k; tp.x += 0.04 * k;
+          if (p > 0.4 && !c.ejected) { c.ejected = true; this.eject(); }
         } else if (c.name === 'bolt' && P.bolt) {
           const up = seg(p, 0.1, 0.25) * (1 - seg(p, 0.68, 0.84));
           P.bolt.rotation.z = 1.2 * up;
