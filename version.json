@@ -1,8 +1,7 @@
 {
-  "version": "2026.11.27.9",
+  "version": "2026.11.27.10",
   "notes": [
-    "New gun shapes: curved grips, trigger guards, magazines and stocks",
-    "Bevelled edges on the gun in your hands"
+    "Remodeled Assault Rifle, SMG, Pistol, Shotgun and Sniper Rifle"
   ],
   "files": [
     "./", "index.html", "style.css", "version.json", "manifest.webmanifest", "sw.js",

@@ -9,7 +9,13 @@ import { APP_VERSION } from './version.js';
 // is being built, add each one to the top entry and bump its `v`; a new batch gets a new entry with
 // a new banner. Keep the hidden feature out (see CLAUDE.md).
 export const UPDATES = [
-  { v: '2026.11.27.9', name: 'Remastered', banner: 'remastered', notes: [
+  { v: '2026.11.27.10', name: 'Remastered', banner: 'remastered', notes: [
+    '## Remodeled guns',
+    'Assault Rifle: a shaped upper and lower receiver with a flared mag well, and an octagonal handguard (also on the other AR-style rifles)',
+    'SMG: a round-topped receiver, a slim tapered handguard, a curved mag and a stock on two rods',
+    'Pistol: a slide with chamfered ends and a frame with a dust-cover rail',
+    'Shotgun: a rounded receiver, a ringed wooden pump and a shaped wooden stock',
+    'Sniper Rifle: a round bolt-action receiver in a one-piece stock with a raised comb and a hooked butt',
     '## New gun shapes',
     'Real curved shapes instead of blocks: pistol grips with finger grooves and a beavertail, rounded trigger guards, a curved rifle magazine, sloped rifle stocks and shaped wooden stocks',
     'The gun in your hands has softened, bevelled edges that catch the light',

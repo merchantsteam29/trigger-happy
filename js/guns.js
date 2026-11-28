@@ -27,10 +27,13 @@ const F = {
 
 // AR-pattern receiver: upper/lower, mag well, ejection port, forward assist, charging handle.
 function arReceiver(g, f, len = 0.3, z = -0.05) {
-  rbox(g, f.body, 0.066, 0.056, len, 0, 0.078, z);
-  rbox(g, f.lower, 0.06, 0.05, len * 0.72, 0, 0.03, z + 0.02);
-  box(g, f.lower, 0.062, 0.045, 0.085, 0, 0.005, -0.14); // mag well
-  box(g, M.black, 0.064, 0.008, 0.09, 0, 0.03, -0.14); // flared lip
+  const z0 = z - len / 2, z1 = z + len / 2;
+  // Upper: flat top with a chamfered front. Lower: a mag well with a flared mouth, the trigger housing and the
+  // tower the stock tube screws into. (2026-11-27 remodel)
+  shape(g, f.body, [[z0, 0.051], [z0, 0.098], [z0 + 0.008, 0.106], [z1, 0.106], [z1, 0.062], [z1 - 0.014, 0.051]], 0.066, 0, 0, 0);
+  shape(g, f.lower, [[-0.186, 0.052], [-0.186, 0.004], [-0.195, -0.024], [-0.093, -0.024], [-0.097, -0.002], [-0.06, 0.006],
+    [z1 - 0.02, 0.006], [z1 + 0.008, 0.03], [z1 + 0.008, 0.052]], 0.06, 0, 0, 0);
+  box(g, M.black, 0.002, 0.03, 0.07, 0.031, 0.02, -0.14); // mag well bevel line
   box(g, M.steel, 0.003, 0.02, 0.06, 0.034, 0.08, -0.03); // ejection port
   box(g, M.black, 0.002, 0.012, 0.064, 0.034, 0.063, -0.03); // dust cover
   cyl(g, M.dark, 0.009, 0.026, 0.036, 0.085, 0.04, 8); // forward assist
@@ -62,7 +65,11 @@ function fixedStock(g, mat, z = 0.27, len = 0.3) {
 // Free-float M-LOK handguard with a top rail.
 function handguard(g, mat, y, z0, z1, w = 0.074) {
   const len = z0 - z1, zc = (z0 + z1) / 2;
-  rbox(g, mat, w, w, len, 0, y, zc);
+  // Octagonal tube: flats on the sides, top and bottom (where the slots and the rail are).
+  const R = w / 2 / Math.cos(Math.PI / 8);
+  const oct = new THREE.Mesh(new THREE.CylinderGeometry(R, R, len, 8).rotateY(Math.PI / 8).rotateX(Math.PI / 2), mat);
+  oct.position.set(0, y, zc);
+  g.add(oct);
   const n = Math.floor(len / 0.06);
   for (let i = 0; i < n; i++) {
     for (const s of [-1, 1]) box(g, M.black, 0.004, 0.011, 0.032, s * (w / 2 + 0.001), y - 0.008, z0 - 0.04 - i * 0.06);
@@ -299,22 +306,26 @@ export const GUNS = {
 
   // ---------------- SMGs ----------------
   smg(g) {
-    rbox(g, M.dark, 0.06, 0.08, 0.34, 0, 0.055, -0.08);
-    box(g, M.black, 0.062, 0.016, 0.3, 0, 0.012, -0.08);
+    // Round-topped receiver on a square lower half (roller-delayed SMG style), polymer trigger group and a slim
+    // tapered handguard; curved mag, collapsible stock on two rods. (2026-11-27 remodel)
+    cyl(g, M.dark, 0.033, 0.3, 0, 0.068, -0.085, 18);
+    shape(g, M.dark, [[-0.235, 0.068], [0.065, 0.068], [0.065, 0.032], [-0.235, 0.032]], 0.06, 0, 0, 0);
+    cyl(g, M.black, 0.034, 0.012, 0, 0.068, 0.062, 18); // end cap
+    shape(g, M.poly, [[-0.14, 0.036], [0.075, 0.036], [0.085, 0.02], [0.07, 0.002], [-0.05, 0.002], [-0.058, -0.016], [-0.142, -0.016], [-0.15, 0.004]], 0.058, 0, 0, 0);
     box(g, M.black, 0.04, 0.012, 0.12, 0, 0.1, -0.12); // claw mount (optic base)
     box(g, M.steel, 0.003, 0.02, 0.05, 0.031, 0.06, -0.03);
     cyl(g, M.black, 0.008, 0.16, -0.032, 0.085, -0.12, 8);
-    rbox(g, M.poly, 0.066, 0.06, 0.15, 0, 0.03, -0.25);
+    shape(g, M.poly, [[-0.175, 0.07], [-0.318, 0.064], [-0.326, 0.048], [-0.32, 0.004], [-0.175, 0.0]], 0.066, 0, 0, 0);
     for (let i = 0; i < 4; i++) box(g, M.black, 0.068, 0.006, 0.01, 0, 0.012, -0.2 - i * 0.03);
     barrel(g, 0.011, 0.06, -0.325, -0.36, M.gunmetal, false);
+    ring(g, M.black, 0.02, 0.004, 0, 0.068, -0.318, 14); // front sight hood base
     const mag = grp(g, 'mag', 0, 0.0, -0.1);
-    box(mag, M.black, 0.04, 0.12, 0.05, 0, -0.06, 0, 0.12);
-    box(mag, M.black, 0.04, 0.1, 0.05, 0, -0.16, 0.02, 0.3);
+    shape(mag, M.black, [[-0.025, 0.0], [0.025, 0.0], [0.03, -0.09], [0.056, -0.2], [0.012, -0.206], [-0.016, -0.1]], 0.04, 0, 0, 0);
     box(mag, M.dark, 0.044, 0.012, 0.054, 0, -0.208, 0.034, 0.3);
     grip(g, M.poly, 0, -0.055, 0.06, 0.12, -0.25);
     trigger(g, 0.0, 0.01, 0.06);
-    for (const s of [-1, 1]) box(g, M.mid, 0.01, 0.014, 0.2, s * 0.026, 0.07, 0.15);
-    rbox(g, M.rubber, 0.06, 0.09, 0.026, 0, 0.045, 0.26);
+    for (const sx of [-1, 1]) cyl(g, M.mid, 0.006, 0.2, sx * 0.026, 0.07, 0.15, 8);
+    shape(g, M.rubber, [[0.25, 0.1], [0.272, 0.1], [0.275, -0.005], [0.255, -0.008], [0.25, 0.02]], 0.06, 0, 0, 0);
     const bolt = grp(g, 'bolt', -0.04, 0.085, -0.05);
     box(bolt, M.steel, 0.02, 0.014, 0.03, 0, 0, 0);
     box(bolt, M.black, 0.024, 0.01, 0.01, -0.014, 0, 0.012);
@@ -460,28 +471,29 @@ export const GUNS = {
     };
   },
   sniper(g) {
-    rbox(g, M.gunmetal, 0.066, 0.075, 0.3, 0, 0.06, -0.04);
+    // Round bolt-action receiver in a one-piece precision stock: a long forend, a raised comb and a hooked butt.
+    cyl(g, M.gunmetal, 0.03, 0.3, 0, 0.068, -0.04, 18);
+    cyl(g, M.gunmetal, 0.026, 0.02, 0, 0.068, -0.2, 18); // receiver ring
     barrel(g, 0.016, 0.065, -0.2, -0.81, M.gunmetal, false);
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * Math.PI * 2;
       box(g, M.black, 0.004, 0.004, 0.3, Math.cos(a) * 0.017, 0.065 + Math.sin(a) * 0.017, -0.5);
     }
-    rbox(g, M.olive, 0.075, 0.075, 0.36, 0, 0.022, -0.33);
-    vents(g, 0.022, -0.22, 5, 0.045, 0.038);
-    rbox(g, M.olive, 0.07, 0.12, 0.32, 0, 0.004, 0.25);
-    box(g, M.olive, 0.05, 0.035, 0.12, 0, 0.083, 0.24);
-    box(g, M.rubber, 0.072, 0.13, 0.025, 0, 0.004, 0.41);
+    shape(g, M.olive, [[-0.51, 0.046], [-0.2, 0.046], [-0.19, 0.036], [0.11, 0.036], [0.13, 0.07], [0.19, 0.1], [0.4, 0.1], [0.4, -0.065],
+      [0.33, -0.06], [0.22, -0.022], [0.14, -0.006], [0.1, -0.008], [0.04, 0.0], [-0.13, 0.0], [-0.16, -0.012], [-0.5, -0.008], [-0.515, 0.02]], 0.072, 0, 0, 0);
+    vents(g, 0.022, -0.22, 5, 0.045, 0.036);
+    box(g, M.rubber, 0.074, 0.17, 0.025, 0, 0.0175, 0.41);
     box(g, M.dark, 0.02, 0.05, 0.03, 0, -0.07, 0.3);
     grip(g, M.olive, 0, -0.06, 0.06);
     trigger(g, 0.0, -0.005);
     rail(g, 0.105, 0.08, -0.2);
     const mag = grp(g, 'mag', 0, 0.0, -0.08);
-    box(mag, M.black, 0.045, 0.08, 0.08, 0, -0.03, 0);
+    shape(mag, M.black, [[-0.04, 0.0], [0.04, 0.0], [0.038, -0.064], [-0.038, -0.064]], 0.045, 0, 0, 0);
     box(mag, M.dark, 0.048, 0.01, 0.084, 0, -0.07, 0);
     const bolt = grp(g, 'bolt', 0.035, 0.08, 0.05);
     box(bolt, M.steel, 0.07, 0.014, 0.014, 0.035, 0, 0);
     sphere(bolt, M.black, 0.017, 0.07, 0, 0);
-    for (const s of [-1, 1]) box(g, M.dark, 0.012, 0.012, 0.24, s * 0.028, -0.025, -0.54);
+    for (const sx of [-1, 1]) box(g, M.dark, 0.012, 0.012, 0.24, sx * 0.028, -0.025, -0.54);
     swivel(g, 0.0, -0.025, -0.45);
     anchor(g, 'fore', 0, -0.02, -0.36);
     return { rail: [0.105, -0.06], ironY: 0.155, muzzle: [0.065, -0.81, 0.018], device: 'brake' };
@@ -537,7 +549,8 @@ export const GUNS = {
 
   // ---------------- Shotguns ----------------
   shotgun(g) {
-    rbox(g, M.dark, 0.075, 0.085, 0.4, 0, 0.05, -0.08);
+    // Pump-action: a receiver with a rounded top and a loading port, a ringed wooden pump, a shaped wooden stock.
+    shape(g, M.dark, [[-0.28, 0.084], [-0.27, 0.093], [0.1, 0.093], [0.12, 0.076], [0.12, 0.012], [0.08, 0.008], [-0.02, 0.0], [-0.28, 0.008]], 0.075, 0, 0, 0);
     box(g, M.steel, 0.003, 0.035, 0.09, 0.039, 0.055, -0.06);
     box(g, M.black, 0.04, 0.008, 0.36, 0, 0.096, -0.1);
     barrel(g, 0.021, 0.075, -0.25, -0.75, M.gunmetal, false);
@@ -545,13 +558,13 @@ export const GUNS = {
     box(g, M.black, 0.026, 0.07, 0.026, 0, 0.052, -0.7);
     rail(g, 0.104, 0.06, -0.16, 0.026);
     const pump = grp(g, 'pump', 0, 0.02, -0.4);
-    rbox(pump, M.wood, 0.076, 0.07, 0.18, 0, 0, 0);
-    for (let i = 0; i < 6; i++) box(pump, M.woodDark, 0.078, 0.006, 0.01, 0, -0.012, -0.07 + i * 0.028);
+    cyl(pump, M.wood, 0.037, 0.18, 0, 0, 0, 16);
+    for (let i = 0; i < 6; i++) ring(pump, M.woodDark, 0.037, 0.003, 0, 0, -0.07 + i * 0.028, 16);
     anchor(pump, 'fore', 0, -0.03, 0);
     grip(g, M.wood, 0, -0.05, 0.08);
     trigger(g, 0.01, 0.0);
-    rbox(g, M.wood, 0.066, 0.11, 0.26, 0, 0.02, 0.26);
-    box(g, M.rubber, 0.068, 0.12, 0.02, 0, 0.018, 0.39);
+    shape(g, M.wood, [[0.12, 0.082], [0.2, 0.088], [0.39, 0.078], [0.39, -0.042], [0.26, -0.018], [0.16, 0.002], [0.12, 0.02]], 0.066, 0, 0, 0);
+    box(g, M.rubber, 0.068, 0.126, 0.02, 0, 0.018, 0.39);
     swivel(g, 0.0, -0.035, 0.32);
     for (let i = 0; i < 4; i++) cyl(g, M.red, 0.009, 0.05, 0.044, 0.02, -0.02 - i * 0.022, 8).rotation.set(0, 0, 0);
     box(g, M.black, 0.004, 0.03, 0.1, 0.04, 0.02, -0.053);
@@ -797,12 +810,13 @@ export const GUNS = {
   // ---------------- Pistols ----------------
   pistol(g) {
     const slide = grp(g, 'slide', 0, 0, 0);
-    rbox(slide, M.dark, 0.045, 0.052, 0.21, 0, 0.052, -0.06);
+    // Slide with chamfered ends and a lowered nose; frame with a dust-cover rail. (2026-11-27 remodel)
+    shape(slide, M.dark, [[-0.165, 0.03], [-0.165, 0.066], [-0.153, 0.078], [0.038, 0.078], [0.045, 0.07], [0.045, 0.03]], 0.045, 0, 0, 0);
     for (let i = 0; i < 5; i++) for (const s of [-1, 1]) box(slide, M.black, 0.002, 0.038, 0.005, s * 0.0225, 0.052, 0.02 + i * 0.01);
     for (let i = 0; i < 3; i++) for (const s of [-1, 1]) box(slide, M.black, 0.002, 0.03, 0.004, s * 0.0225, 0.055, -0.13 - i * 0.009);
     box(slide, M.steel, 0.003, 0.016, 0.04, 0.023, 0.062, -0.05);
     cyl(g, M.black, 0.007, 0.004, 0, 0.052, -0.166, 8);
-    rbox(g, M.poly, 0.04, 0.034, 0.18, 0, 0.016, -0.05);
+    shape(g, M.poly, [[-0.14, 0.031], [0.04, 0.031], [0.05, 0.022], [0.05, 0.0], [-0.02, 0.0], [-0.12, -0.004], [-0.142, 0.006]], 0.04, 0, 0, 0);
     box(g, M.black, 0.03, 0.01, 0.06, 0, -0.006, -0.11);
     trigger(g, -0.02, 0.025, 0.055);
     grip(g, M.poly, 0, -0.04, 0.02);
