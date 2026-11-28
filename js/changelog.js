@@ -9,12 +9,14 @@ import { APP_VERSION } from './version.js';
 // is being built, add each one to the top entry and bump its `v`; a new batch gets a new entry with
 // a new banner. Keep the hidden feature out (see CLAUDE.md).
 export const UPDATES = [
-  { v: '2026.11.27.14', name: 'Party Line', banner: 'partyline', notes: [
+  { v: '2026.11.27.15', name: 'Party Line', banner: 'partyline', notes: [
     '## Party tab',
     'Party chat and the party call have their own tab now (Party, next to Friends), with a badge when your party writes while you are somewhere else',
     'Chat and call with your party even when you are all playing in different servers',
     'See where everyone in your party is (in the menu or which server) and join them with one tap',
     'Invite online friends to your party right from the Party tab',
+    'Invite anyone by their gamertag, not just friends. Invites you get show up in the Party tab too',
+    'Settings → Gameplay → Party invites from: Everyone or Friends only. Invites from someone who is not a friend say so',
     '## New Banner',
     'Party Line, the banner of this update, is in the shop',
   ] },

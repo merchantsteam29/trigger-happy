@@ -16,7 +16,8 @@ map, region, players). **Locker Room** has your character in 3D on the left and 
 kill effects, victory poses, spray) and **Profile** (player card, achievements). The **Shop** shows you in 3D trying on
 what you pick. **Friends** lists your friends and challenges first, then your clan, inviting friends and linking devices. **Party**
 has your party chat and the party call (they keep working while you're in different servers), where each member is
-with a **Join** button, and online friends to invite.
+with a **Join** button, and online friends to invite. You can also invite **any player by gamertag**; who can invite
+you is up to you (Settings → Gameplay → **Party invites from**: Everyone or Friends only).
 
 **Tokens** pay for everything in the Shop. Every match you finish pays tokens (🪙 25, +25 for a win, +2 a kill up to
 +30); ranked, Game Night, holidays, the leaderboard, friend challenges and invites pay extra.

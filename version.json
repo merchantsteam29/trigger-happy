@@ -1,10 +1,8 @@
 {
-  "version": "2026.11.27.14",
+  "version": "2026.11.27.15",
   "notes": [
-    "New Party tab: chat and call with your party across servers",
-    "See where your party is and join them",
-    "Remodeled melee weapons and grenades",
-    "New banner: Party Line"
+    "Invite anyone to your party by gamertag",
+    "Settings: choose who can send you party invites"
   ],
   "files": [
     "./", "index.html", "style.css", "version.json", "manifest.webmanifest", "sw.js",

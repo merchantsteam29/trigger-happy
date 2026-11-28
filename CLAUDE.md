@@ -146,7 +146,9 @@ Voice uses PeerJS calls (`whffa-v1-vc-<room>-<tag>`) with signed tokens (`voice.
   `.shop2` with the same `Lobby3D` on the left (`Shop.show3d` tries the picked item on). Friends order is CSS `order`.
   Party (pane `party`, 2026-11-27): the party card (`#pt-*`, `#vc-*` ids, still drawn by `renderFriends`) plus `renderPartyWhere`
   (members' location from friends' presence + server names from `browser.list()`, invite list); clicks share `friendsClick`;
-  `partyUnread` drives `#nav-party-count`.
+  `partyUnread` + waiting invites drive `#nav-party-count`. Non-friend invites: `social.inviteTag` (lookup, then `invited`),
+  receivers take them unless `invitesFromAll` is off (setting `partyInvites`) or `blockInvite` (perma-banned), one per 20 s per sender;
+  the presence of party members who are not friends is followed in `social.others` (`syncPartyPres`).
 - **Core:** `main.js` (menus, wiring, everything UI outside a match) · `game.js` (client match:
   input, movement, shooting, camera, effects, HUD feeding) · `host.js` (`HostLogic`) · `net.js` ·
   `physics.js` (boxes, `moveBody`, `raycast`) · `maps.js` (map data + scene build) · `nav.js`

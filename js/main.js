@@ -1058,7 +1058,12 @@ let partyUnread = 0;
 function renderPartyWhere(friends) {
   const p = social.party, el = $('pt-where'), inv = $('pt-invite');
   if (!el || !inv) return;
-  const byTag = new Map(friends.map(([k, f]) => [f.tag.toLowerCase(), [k, f]]));
+  const byTag = new Map([...[...social.others.entries()].map(([k, f]) => [k, [k, f]]), ...friends.map(([k, f]) => [f.tag.toLowerCase(), [k, f]])]);
+  // Invites waiting for you (from friends and, unless Settings says friends only, anyone).
+  const ivs = [...social.invites.entries()];
+  $('pt-invites-card').classList.toggle('hidden', !ivs.length);
+  $('nav-party-count').textContent = partyUnread + ivs.length ? String(Math.min(99, partyUnread + ivs.length)) : ''; // unread party chat + waiting invites
+  $('pt-invites').innerHTML = ivs.map(([id, iv]) => `<div class="fr-row"><span class="fr-name">${esc(iv.from)}</span><small>${iv.stranger ? 'not a friend · ' : ''}invited you</small><button class="primary" data-pjoin="${id}">Join party</button><button data-pno="${id}">No thanks</button></div>`).join('');
   const serverName = (code) => { const s = browser.list().find((x) => x.code === code); return s ? s.name : 'a private match'; };
   el.innerHTML = !p ? '<div class="sv-empty">Not in a party yet.</div>' : p.members.map((m) => {
     const k = m.toLowerCase(), me = k === social.me, f = byTag.get(k), pres = f ? f[1].pres || {} : {};
@@ -1108,6 +1113,21 @@ const friendsClick = async (e) => {
 };
 $('menu-friends').addEventListener('click', friendsClick);
 $('menu-party').addEventListener('click', friendsClick);
+$('pt-tag-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const tag = $('pt-tag').value.trim(), msg = $('pt-tag-msg');
+  if (!tag) return;
+  msg.className = 'note';
+  msg.textContent = 'Looking for ' + tag + '…';
+  try { await social.inviteTag(tag); msg.textContent = 'Invite sent. They join when they accept it.'; $('pt-tag').value = ''; }
+  catch (err) { msg.textContent = err.message; msg.classList.add('err'); }
+};
+$('pt-tag').addEventListener('keydown', (e) => e.stopPropagation());
+// Party invites from non-friends: Settings → Gameplay → Party invites from; never from banned / removed players.
+const applyInviteOpt = () => { social.invitesFromAll = opts.partyInvites !== 'friends'; };
+applyInviteOpt();
+onOpts(applyInviteOpt);
+social.blockInvite = (k) => moderation.isGone(k);
 $('pt-form').onsubmit = (e) => {
   e.preventDefault();
   const text = $('pt-input').value.trim();
@@ -1167,7 +1187,7 @@ social.onLeaderLobby = (code, leader) => {
 // Party chat also shows up in the match chat; "/p message" in match chat talks to your party.
 social.onPartyChat = ({ from, text, mine }) => {
   if (from && net && !mine) chat.add(`[Party] ${from}`, '#c9a2ff', moderation.clean(text));
-  if (from && !mine && menuPane !== 'party') { partyUnread++; $('nav-party-count').textContent = String(Math.min(99, partyUnread)); } // unread badge on the Party tab
+  if (from && !mine && menuPane !== 'party') { partyUnread++; renderFriends(); } // unread badge on the Party tab (renderPartyWhere)
 };
 applyGamertag();
 renderFriends();
@@ -1362,7 +1382,7 @@ function showPane(name) {
   if (name === 'shop') shop.render();
   if (name === 'play') { browser.start(); renderServers(); }
   if (name === 'friends' || name === 'party') renderFriends();
-  if (name === 'party') { partyUnread = 0; $('nav-party-count').textContent = ''; }
+  if (name === 'party') { partyUnread = 0; renderFriends(); }
   if (name === 'leaderboard') renderLeaderboard();
   if (name === 'mod' && modPanel) modPanel.render();
   document.querySelector('.menu-body').scrollTop = 0;

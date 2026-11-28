@@ -42,6 +42,12 @@ export class Social {
     this.tag = g && validTag(g.tag) ? g.tag : null;
     this.since = g ? g.since : 0;
     this.friends = new Map(); // lower -> { tag, pres, presAt }
+    // Party members who aren't friends (invited by gamertag): their presence is followed too, so the Party tab
+    // can show where they are. lower -> { tag, pres, presAt }
+    this.others = new Map();
+    this.invitesFromAll = true; // accept party invites from players who aren't friends (Settings: partyInvites)
+    this.blockInvite = null; // (lowerTag) => true to drop an invite (main.js: banned / gone players)
+    this.inviteAt = new Map(); // lower sender -> last invite time (one per 20 s)
     for (const t of store.get('friends', [])) if (validTag(t)) this.friends.set(low(t), { tag: t, pres: null, presAt: 0 });
     this.outgoing = new Map(Object.entries(store.get('friendReqOut', {}))); // lower -> tag
     this.incoming = new Map(); // lower -> tag
@@ -66,7 +72,14 @@ export class Social {
   get isLeader() { return !!this.party && low(this.party.leader) === this.me; }
   get pendingCount() { return this.incoming.size + this.invites.size; }
 
-  changed() { if (this.onChange) this.onChange(this); }
+  changed() { this.syncPartyPres(); if (this.onChange) this.onChange(this); }
+  // Follow the presence of party members who aren't friends; stop when they leave the party.
+  syncPartyPres() {
+    if (!this.relay) return;
+    const want = new Set(this.party ? this.party.members.map(low).filter((k) => k !== this.me && !this.friends.has(k)) : []);
+    for (const k of [...this.others.keys()]) if (!want.has(k)) { this.others.delete(k); this.relay.unsubscribe(P + 'pres/' + k); }
+    for (const k of want) if (!this.others.has(k)) { this.others.set(k, { tag: this.party.members.find((m) => low(m) === k) }); this.relay.subscribe(P + 'pres/' + k); }
+  }
   notice(text) { if (this.onNotice) this.onNotice(text); }
 
   async init() {
@@ -302,6 +315,25 @@ export class Social {
     this.notice(`Invited ${f.tag} to your party`);
   }
 
+  // Invite anyone by gamertag (2026-11-27): friends go through invite(); anyone else is looked up first.
+  async inviteTag(tag) {
+    tag = clip(tag, 16);
+    if (!this.tag) throw new Error('Pick your gamertag first.');
+    if (!validTag(tag)) throw new Error(`Gamertags are ${TAG_RULES}.`);
+    const k = low(tag);
+    if (k === this.me) throw new Error('That\'s you!');
+    if (this.party && this.party.members.some((m) => low(m) === k)) throw new Error(`${tag} is already in your party.`);
+    if (this.party && !this.isLeader) throw new Error('Only the party leader can invite.');
+    if (this.party && this.party.members.length >= 8) throw new Error('Your party is full (8 players).');
+    if (this.friends.has(k)) return this.invite(k);
+    const claim = await this.lookup(tag, true);
+    if (!claim) throw new Error(`No player has the gamertag "${tag}".`);
+    if (!this.party) this.startParty();
+    this.party.invited.add(k);
+    await this.send(P + 'inbox/' + k, { type: 'invite', party: this.party.id, to: claim.tag });
+    this.notice(`Invited ${claim.tag} to your party`);
+  }
+
   startParty() {
     const id = randId(6);
     this.party = { id, leader: this.tag, members: [this.tag], lobby: this.where.lobby, invited: new Set() };
@@ -423,7 +455,7 @@ export class Social {
     }
 
     if (kind === 'pres') {
-      const f = this.friends.get(parts[1]);
+      const f = this.friends.get(parts[1]) || this.others.get(parts[1]);
       if (!f || !text) return;
       const b = await this.verify(text);
       if (!b || low(b.from) !== parts[1]) return;
@@ -438,9 +470,13 @@ export class Social {
 
     if (kind === 'inbox' && parts[1] === me) {
       const b = await this.verify(text);
-      if (!b || b.type !== 'invite' || !this.friends.has(low(b.from)) || !/^[0-9a-f]{12}$/.test(b.party || '')) return;
+      if (!b || b.type !== 'invite' || !/^[0-9a-f]{12}$/.test(b.party || '')) return;
+      const fk = low(b.from), friend = this.friends.has(fk);
+      if (!friend && (!this.invitesFromAll || (this.blockInvite && this.blockInvite(fk)))) return; // friends only, or a blocked player
+      if (!friend && Date.now() - (this.inviteAt.get(fk) || 0) < 20000) return; // no invite spam from strangers
+      this.inviteAt.set(fk, Date.now());
       if (this.party && this.party.id === b.party) return;
-      this.invites.set(b.party, { from: b.from });
+      this.invites.set(b.party, { from: b.from, stranger: !friend });
       this.notice(`${b.from} invited you to their party`);
       this.changed();
       return;

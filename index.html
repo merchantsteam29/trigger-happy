@@ -414,7 +414,11 @@
           <div>
             <div class="card"><h3>Where everyone is</h3><div id="pt-where" class="pt-where"></div>
               <div class="note">Voice and party chat keep working while you play in different servers. In a match, start a chat message with <kbd>/p</kbd> to talk to your party.</div></div>
-            <div class="card"><h3>Invite friends</h3><div id="pt-invite"></div></div>
+            <div id="pt-invites-card" class="card hidden"><h3>Party invites</h3><div id="pt-invites"></div></div>
+            <div class="card"><h3>Invite players</h3>
+              <form id="pt-tag-form" class="fr-add" autocomplete="off"><input id="pt-tag" maxlength="16" placeholder="Any player's gamertag" spellcheck="false" autocapitalize="off"><button class="primary" type="submit">Invite</button></form>
+              <div id="pt-tag-msg" class="note"></div>
+              <div id="pt-invite"></div></div>
           </div>
         </div>
       </section>
