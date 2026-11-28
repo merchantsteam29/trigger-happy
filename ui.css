@@ -1236,3 +1236,9 @@ body:not(.mobile) .cz2 .cz-panel, body.tablet .cz2 .cz-panel { order: 3; }
 /* Party got its own tab (2026-11-27): Friends is one column now. */
 #menu-friends.fr-cols, #menu-friends .fr-cols { grid-template-columns: minmax(0, 1fr); }
 .pt-where .fr-row small { margin-left: auto; }
+
+/* Settings → Audio → Microphone (2026-11-27): device picker, Test button and a live level bar. */
+.mic-pick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mic-sel { min-width: 200px; max-width: 280px; }
+.mic-meter { width: 120px; height: 10px; border-radius: 6px; background: #ffffff14; overflow: hidden; }
+.mic-meter i { display: block; height: 100%; width: 0%; background: var(--grad, linear-gradient(90deg, #ff2d75, #ff8a1f)); transition: width 0.08s; }

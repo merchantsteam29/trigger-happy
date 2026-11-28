@@ -56,6 +56,7 @@ const DEFAULTS = {
   padBinds: {},       // controller: action -> button index (gamepad.js PAD_ACTIONS); empty = defaults
   // Party voice chat
   voiceVolume: 1,
+  micId: '',         // microphone for voice chat (a deviceId from enumerateDevices); '' = the system default
   voicePtt: false,    // push-to-talk: hold the voice key (binds.js)
   binds: null,        // key bindings: null = defaults (binds.js)
   streamer: false,    // streamer mode: hide server codes and other players' names

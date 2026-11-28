@@ -134,7 +134,8 @@ node tools/release.mjs 2026.10.10.15 "Player-facing note" ["Another note"]
 | `link/<chan>/r`, `link/<chan>/a` | linking a device (not retained, encrypted with the QR's one-time secret) | devices.js |
 | `sync/<id>/<device>` | linked devices' progress (retained, encrypted with a key derived from the account key) | devices.js |
 
-Voice uses PeerJS calls (`whffa-v1-vc-<room>-<tag>`) with signed tokens (`voice.js`).
+Voice uses PeerJS calls (`whffa-v1-vc-<room>-<tag>`) with signed tokens (`voice.js`). The mic is `openMic()` (setting `micId`, falls
+back to the default device); changing it mid-call runs `Voice.switchMic` (`replaceTrack` on every call). Settings row: special `mic`.
 
 ### Module map (`js/`)
 - **Menu layout (2026-11-27 Clean Slate rework):** tabs across the top (`.menu-nav` in the top bar). Play = `#home-strip`

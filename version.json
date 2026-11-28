@@ -1,8 +1,7 @@
 {
-  "version": "2026.11.27.15",
+  "version": "2026.11.27.16",
   "notes": [
-    "Invite anyone to your party by gamertag",
-    "Settings: choose who can send you party invites"
+    "Pick your microphone in Settings, with a mic test"
   ],
   "files": [
     "./", "index.html", "style.css", "version.json", "manifest.webmanifest", "sw.js",

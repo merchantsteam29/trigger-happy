@@ -1,6 +1,25 @@
 import { opts, onOpts } from './settings.js';
 import { isBound } from './binds.js';
 
+// The microphone picked in Settings → Audio (opts.micId), falling back to the default one if it's gone.
+const MIC = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+export async function openMic(id = opts.micId) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Voice chat isn\'t supported in this browser.');
+  try {
+    if (id) { try { return await navigator.mediaDevices.getUserMedia({ audio: { ...MIC, deviceId: { exact: id } } }); } catch (e) { if (e && e.name === 'NotAllowedError') throw e; } }
+    return await navigator.mediaDevices.getUserMedia({ audio: MIC });
+  } catch {
+    throw new Error('Microphone blocked. Allow microphone access for this site and try again.');
+  }
+}
+// Microphones on this device: [{ id, name }]. Names only show once the site has been allowed to use the mic.
+export async function listMics() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return [];
+  const all = await navigator.mediaDevices.enumerateDevices();
+  return all.filter((d) => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications')
+    .map((d, i) => ({ id: d.deviceId, name: d.label || `Microphone ${i + 1}` }));
+}
+
 // Party voice chat: WebRTC audio between party members (everyone connects to everyone, up to
 // 8 people), set up through the same PeerJS service as matches. Who's in voice is announced on
 // the party's relay channel (social.js). Every call carries a token signed with the caller's
@@ -32,7 +51,12 @@ export class Voice {
     social.onVoice = (tag, inVoice) => this.onAnnounce(tag, inVoice);
     social.onPartyGone = () => { if (!this.room) this.leave(); };
     this.room = null; // Game Night room: { id, isMember(lowerTag), announce(inVoice) }; null = party voice
-    onOpts(() => { this.applyMic(); for (const c of this.calls.values()) if (c.audio) c.audio.volume = opts.voiceVolume; });
+    this.micId = opts.micId || '';
+    onOpts(() => {
+      this.applyMic();
+      for (const c of this.calls.values()) if (c.audio) c.audio.volume = opts.voiceVolume;
+      if ((opts.micId || '') !== this.micId) { this.micId = opts.micId || ''; if (this.active) this.switchMic(); }
+    });
     // Push-to-talk: hold V (ignored while typing).
     const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName);
     window.addEventListener('keydown', (e) => { if (isBound('voice', e.code) && !typing() && !this.pttDown) { this.pttDown = true; this.applyMic(); } });
@@ -51,11 +75,7 @@ export class Voice {
     if (room && !this.social.tag) throw new Error('Get a gamertag (Friends) to use voice chat.');
     if (this.active) this.leave();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Voice chat isn\'t supported in this browser.');
-    try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    } catch {
-      throw new Error('Microphone blocked. Allow microphone access for this site and try again.');
-    }
+    this.stream = await openMic();
     this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
     if (this.ctx.state === 'suspended') this.ctx.resume();
     this.myLevel = this.meter(this.stream);
@@ -101,6 +121,24 @@ export class Voice {
     this.inVoice.clear();
     this.party = null;
     this.room = null;
+    this.changed();
+  }
+
+  // A different microphone was picked in Settings mid-call: swap the track in every call without hanging up.
+  async switchMic() {
+    let next;
+    try { next = await openMic(); } catch { return; }
+    if (!this.active) { for (const t of next.getTracks()) t.stop(); return; }
+    const track = next.getAudioTracks()[0];
+    for (const c of this.calls.values()) {
+      const pc = c.call && c.call.peerConnection;
+      if (pc) for (const s of pc.getSenders()) if (s.track && s.track.kind === 'audio') s.replaceTrack(track).catch(() => {});
+    }
+    const old = this.stream;
+    this.stream = next;
+    this.myLevel = this.meter(next);
+    this.applyMic();
+    if (old) for (const t of old.getTracks()) t.stop();
     this.changed();
   }
 

@@ -6,6 +6,7 @@ import { HIT_SOUNDS, KILL_SOUNDS, hitSound, killSound, setFeedbackSounds, initAu
 import { openUpdates, closeUpdates } from './changelog.js';
 import { ACTIONS, binds, setBind, resetBinds, keyName, mouseCode } from './binds.js';
 import { store, esc } from './util.js';
+import { openMic, listMics } from './voice.js';
 import { bannerOf, bannerHtml } from './banners.js';
 import { COVERING } from './cosmetics.js';
 import * as THREE from 'three';
@@ -72,6 +73,7 @@ const TABS = [
     { key: 'hitSound', label: 'Hit sound', hint: 'Plays when your shot lands (a brighter version for headshots)', type: 'choice', options: HIT_SOUNDS, preview: 'hit' },
     { key: 'killSound', label: 'Kill sound', type: 'choice', options: KILL_SOUNDS, preview: 'kill' },
     { key: 'showChat', label: 'Show party chat', hint: 'Turn off to hide all chat messages', type: 'check' },
+    { special: 'mic' },
     { key: 'voiceVolume', label: 'Voice chat volume', type: 'range', min: 0, max: 1, step: 0.05, fmt: pct },
     { key: 'voicePtt', label: 'Push to talk', hint: 'Only send your voice while holding V (otherwise your mic is open while you\'re in voice)', type: 'check' },
     { key: 'streamer', label: 'Streamer mode', hint: 'For streaming or recording: hides server codes (also in the address bar) and shows other players as Player 1, Player 2… Bots keep their names. Names change from your next match', type: 'check' },
@@ -533,6 +535,48 @@ export class SettingsUI {
       const xh = el.querySelector('.xh');
       styleCrosshair(xh, opts);
       xh.style.setProperty('--gap', (opts.crossGap ?? 4) + 'px');
+    } else if (kind === 'mic') {
+      // Microphone for voice chat: pick one, and test it with a live level bar. (2026-11-27)
+      el.innerHTML = `<div class="set-label">Microphone<small>Used for party and Game Night voice chat. Switching it mid-call keeps you in the call.</small></div>
+        <div class="mic-pick"><select class="mic-sel"><option value="">System default</option></select><button class="mic-test">Test</button><div class="mic-meter"><i></i></div></div>`;
+      const sel = el.querySelector('.mic-sel'), btn = el.querySelector('.mic-test'), bar = el.querySelector('.mic-meter i');
+      const fill = async () => {
+        const mics = await listMics().catch(() => []);
+        sel.innerHTML = '<option value="">System default</option>' + mics.map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
+        sel.value = mics.some((m) => m.id === opts.micId) ? opts.micId : '';
+      };
+      fill();
+      sel.onchange = () => setOpt('micId', sel.value);
+      let test = null;
+      const stop = () => {
+        if (!test) return;
+        cancelAnimationFrame(test.raf); clearTimeout(test.end);
+        for (const t of test.stream.getTracks()) t.stop();
+        test.ctx.close().catch(() => {});
+        test = null; bar.style.width = '0%'; btn.textContent = 'Test';
+      };
+      btn.onclick = async () => {
+        if (test) { stop(); return; }
+        btn.textContent = '…';
+        let stream;
+        try { stream = await openMic(sel.value); } catch (e) { btn.textContent = 'Test'; el.querySelector('small').textContent = e.message; return; }
+        fill(); // names appear once the mic is allowed
+        const ctx = new (window.AudioContext || window.webkitAudioContext)(), an = ctx.createAnalyser();
+        an.fftSize = 512;
+        ctx.createMediaStreamSource(stream).connect(an);
+        const buf = new Uint8Array(an.fftSize);
+        test = { stream, ctx, raf: 0, end: setTimeout(stop, 10000) };
+        btn.textContent = 'Stop';
+        const tick = () => {
+          if (!test || !el.isConnected) { stop(); return; }
+          an.getByteTimeDomainData(buf);
+          let sum = 0;
+          for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+          bar.style.width = Math.min(100, Math.sqrt(sum / buf.length) * 400) + '%';
+          test.raf = requestAnimationFrame(tick);
+        };
+        tick();
+      };
     } else if (kind === 'timezone') {
       // Times in the game (Game Night, resets, events, holidays) follow the device's own time zone.
       let tz = 'your device', off = '';
