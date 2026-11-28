@@ -154,7 +154,8 @@ Voice uses PeerJS calls (`whffa-v1-vc-<room>-<tag>`) with signed tokens (`voice.
   `MAP_EXTRA`: skylines, forests, mountains… built from seeded `rng(id)` and placed by `ringSpot` so each piece stays outside the play
   rectangle; no shadows, shared materials),
   `rig.js`, `models.js` / `guns.js` / `modelkit.js` (low-poly models; `shape()` / `profile()` extrude a side profile across the gun, used
-  by `grip`, `trigger`, `rifleMag`, `arStock`, `fixedStock`; `modelQuality.bevel` bevels boxes, on only while viewmodel.js builds your own gun), `cosmetics.js`, `camos.js`,
+  by `grip`, `trigger`, `rifleMag`, `arStock`, `fixedStock`; `modelQuality.bevel` bevels boxes, on only while viewmodel.js builds your own gun; `box` / `rbox` turn long parts into an
+  eight-sided `machined` extrusion when `modelQuality.rounded`), `cosmetics.js`, `camos.js`,
   `banners.js`, `effects.js`, `audio.js` (synthesized sounds), `radar.js`, `hud.js`, `medals.js`
 - **Weapons and rules:** `weapons.js` (stats, `SLOTS`), `mods.js` (attachments), `rulesets.js` (rule presets),
   `events.js` (Game Night event times), `holidays.js`

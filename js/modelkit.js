@@ -70,7 +70,30 @@ export const M = {
   bone: std('#d8cfb8', 0.6),
 };
 
+// Machined long parts (2026-11-27 remodel of every gun): a receiver, stock, magazine or shroud that is clearly longer
+// than it is wide gets an eight-sided cross-section (all four long edges chamfered) instead of a square one, extruded
+// along its longest axis. Cheaper than a rounded box, and it catches light along the edges. Not on phones.
+const uvScale = (geo, k) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * k, uv.getY(i) * k); return geo; };
+function isLong(sx, sy, sz, minCross) {
+  if (!modelQuality.rounded) return false;
+  const d = [sx, sy, sz].sort((a, b) => a - b);
+  return d[2] >= 0.08 && d[1] >= 0.02 && d[0] >= minCross && d[2] >= d[1] * 1.8;
+}
+function machined(sx, sy, sz) {
+  const dims = [sx, sy, sz], ax = dims.indexOf(Math.max(sx, sy, sz)), len = dims[ax];
+  const [a, b] = ax === 0 ? [sz, sy] : ax === 1 ? [sx, sz] : [sx, sy];
+  const hw = a / 2, hh = b / 2, c = Math.min(a, b) * 0.22;
+  const sh = new THREE.Shape();
+  [[-hw + c, -hh], [hw - c, -hh], [hw, -hh + c], [hw, hh - c], [hw - c, hh], [-hw + c, hh], [-hw, hh - c], [-hw, -hh + c]].forEach(([u, v], i) => (i ? sh.lineTo(u, v) : sh.moveTo(u, v)));
+  sh.closePath();
+  const bev = modelQuality.bevel, t = bev ? Math.min(0.003, len * 0.04) : 0;
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: len - t * 2, bevelEnabled: bev, bevelThickness: t, bevelSize: t * 0.6, bevelSegments: 1, curveSegments: 1 }).translate(0, 0, -(len - t * 2) / 2);
+  if (ax === 1) geo.rotateX(-Math.PI / 2);
+  else if (ax === 0) geo.rotateY(Math.PI / 2);
+  return uvScale(geo, 6);
+}
 export function box(p, mat, sx, sy, sz, x, y, z, rx = 0, ry = 0, rz = 0) {
+  if (isLong(sx, sy, sz, 0.02)) return place(p, new THREE.Mesh(machined(sx, sy, sz), mat), x, y, z, rx, ry, rz);
   const lo = Math.min(sx, sy, sz);
   const geo = modelQuality.bevel && modelQuality.rounded && lo >= 0.01 ? new RoundedBoxGeometry(sx, sy, sz, 1, Math.min(0.004, lo * 0.16)) : new THREE.BoxGeometry(sx, sy, sz);
   const m = new THREE.Mesh(geo, mat);
@@ -80,8 +103,10 @@ export function box(p, mat, sx, sy, sz, x, y, z, rx = 0, ry = 0, rz = 0) {
   return m;
 }
 // Box with softened edges, for receivers, stocks and grips.
+const place = (p, m, x, y, z, rx, ry, rz) => { m.position.set(x, y, z); m.rotation.set(rx, ry, rz); p.add(m); return m; };
 export function rbox(p, mat, sx, sy, sz, x, y, z, rx = 0, ry = 0, rz = 0) {
   if (!modelQuality.rounded) return box(p, mat, sx, sy, sz, x, y, z, rx, ry, rz);
+  if (isLong(sx, sy, sz, 0.012)) return place(p, new THREE.Mesh(machined(sx, sy, sz), mat), x, y, z, rx, ry, rz);
   const r = Math.min(sx, sy, sz) * 0.22;
   const m = new THREE.Mesh(new RoundedBoxGeometry(sx, sy, sz, 2, r), mat);
   m.position.set(x, y, z);
@@ -159,7 +184,7 @@ export function profile(pts, w) {
   sh.closePath();
   const bev = modelQuality.bevel && modelQuality.rounded, t = bev ? Math.min(0.004, w * 0.12) : 0;
   const geo = new THREE.ExtrudeGeometry(sh, { depth: w - t * 2, bevelEnabled: bev, bevelThickness: t, bevelSize: t * 0.8, bevelSegments: 2, curveSegments: 4 });
-  return geo.rotateY(Math.PI / 2).translate(-(w - t * 2) / 2, 0, 0);
+  return uvScale(geo.rotateY(Math.PI / 2).translate(-(w - t * 2) / 2, 0, 0), 6);
 }
 export function shape(p, mat, pts, w, x, y, z, rx = 0) {
   const m = new THREE.Mesh(profile(pts, w), mat);

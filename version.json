@@ -1,7 +1,8 @@
 {
-  "version": "2026.11.27.10",
+  "version": "2026.11.27.11",
   "notes": [
-    "Remodeled Assault Rifle, SMG, Pistol, Shotgun and Sniper Rifle"
+    "Every gun remodeled: machined edges on receivers, stocks and magazines",
+    "Curved revolver grips, shaped DMR and Lever-Action stocks"
   ],
   "files": [
     "./", "index.html", "style.css", "version.json", "manifest.webmanifest", "sw.js",
