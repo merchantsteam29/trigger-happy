@@ -9,7 +9,9 @@ import { APP_VERSION } from './version.js';
 // is being built, add each one to the top entry and bump its `v`; a new batch gets a new entry with
 // a new banner. Keep the hidden feature out (see CLAUDE.md).
 export const UPDATES = [
-  { v: '2026.11.27.11', name: 'Remastered', banner: 'remastered', notes: [
+  { v: '2026.11.27.12', name: 'Remastered', banner: 'remastered', notes: [
+    '## Smoother matches',
+    'Fixed stutter in matches: other players are lighter to draw, and the sky glow and reflections are now only on High graphics',
     '## Remodeled guns',
     'Every gun has machined edges now: receivers, stocks, magazines and shrouds are chamfered along their length instead of square blocks',
     'Revolvers have curved bird-head grips, and the DMR and Lever-Action Rifle have shaped stocks',

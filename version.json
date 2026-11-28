@@ -1,8 +1,8 @@
 {
-  "version": "2026.11.27.11",
+  "version": "2026.11.27.12",
   "notes": [
-    "Every gun remodeled: machined edges on receivers, stocks and magazines",
-    "Curved revolver grips, shaped DMR and Lever-Action stocks"
+    "Fixed stutter in matches",
+    "Sky glow and reflections are now only on High graphics"
   ],
   "files": [
     "./", "index.html", "style.css", "version.json", "manifest.webmanifest", "sw.js",

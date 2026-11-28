@@ -129,7 +129,7 @@ export class RemotePlayer {
     this.hips = new THREE.Group();
     this.hips.position.y = HIP_Y;
     this.root.add(this.hips);
-    mesh(new RoundedBoxGeometry(0.44, 0.22, 0.26, 2, 0.07), legMat, 0, 0, 0, this.hips);
+    mesh(new RoundedBoxGeometry(0.44, 0.22, 0.26, 1, 0.07), legMat, 0, 0, 0, this.hips);
     mesh(new THREE.BoxGeometry(0.46, 0.05, 0.28), beltMat, 0, 0.07, 0, this.hips); // belt
     mesh(new THREE.BoxGeometry(0.08, 0.06, 0.03), metalMat, 0, 0.07, -0.145, this.hips);
 
@@ -138,9 +138,9 @@ export class RemotePlayer {
     this.hips.add(this.spine);
     // Shirt in the player's color with a plate carrier over it
     // Chest wider than the waist, shoulders rounded off, a plate carrier with straps over it.
-    mesh(new RoundedBoxGeometry(0.42, 0.3, 0.25, 2, 0.08), bodyMat, 0, 0.16, 0, this.spine);
-    mesh(new RoundedBoxGeometry(0.52, 0.34, 0.29, 2, 0.1), bodyMat, 0, 0.42, 0, this.spine);
-    mesh(new RoundedBoxGeometry(0.46, 0.36, 0.33, 2, 0.05), vestMat, 0, 0.31, 0, this.spine);
+    mesh(new RoundedBoxGeometry(0.42, 0.3, 0.25, 1, 0.08), bodyMat, 0, 0.16, 0, this.spine);
+    mesh(new RoundedBoxGeometry(0.52, 0.34, 0.29, 1, 0.1), bodyMat, 0, 0.42, 0, this.spine);
+    mesh(new RoundedBoxGeometry(0.46, 0.36, 0.33, 1, 0.05), vestMat, 0, 0.31, 0, this.spine);
     for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(0.08, 0.06, 0.3), vestMat, s * 0.15, 0.51, 0, this.spine); // straps
     for (let i = -1; i <= 1; i++) {
       mesh(new THREE.BoxGeometry(0.115, 0.13, 0.06), pouchMat, i * 0.135, 0.21, -0.18, this.spine);
@@ -149,12 +149,12 @@ export class RemotePlayer {
     mesh(new THREE.BoxGeometry(0.3, 0.07, 0.04), pouchMat, 0, 0.42, -0.178, this.spine);
     mesh(new THREE.BoxGeometry(0.06, 0.035, 0.02), vestMat, 0.12, 0.42, -0.2, this.spine); // radio clip
     mesh(new THREE.BoxGeometry(0.3, 0.3, 0.07), pouchMat, 0, 0.3, 0.18, this.spine); // back panel
-    for (const s of [-1, 1]) mesh(new RoundedBoxGeometry(0.18, 0.13, 0.25, 2, 0.055), bodyMat, s * 0.27, 0.52, 0, this.spine); // shoulders
+    for (const s of [-1, 1]) mesh(new RoundedBoxGeometry(0.18, 0.13, 0.25, 1, 0.055), bodyMat, s * 0.27, 0.52, 0, this.spine); // shoulders
 
     this.neck = new THREE.Group();
     this.neck.position.y = 0.56;
     this.spine.add(this.neck);
-    mesh(new RoundedBoxGeometry(0.28, 0.3, 0.28, 2, 0.085), skinMat, 0, 0.15, 0, this.neck);
+    mesh(new RoundedBoxGeometry(0.28, 0.3, 0.28, 1, 0.085), skinMat, 0, 0.15, 0, this.neck);
     // A face (under any face item): eyes, brows, a nose and ears. Face items sit at z -0.14..-0.17 and cover it.
     for (const s of [-1, 1]) {
       mesh(new THREE.SphereGeometry(0.022, 6, 4), eyeMat, s * 0.062, 0.185, -0.132, this.neck).scale.set(1, 1.3, 0.6);
