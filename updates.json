@@ -1,11 +1,12 @@
 [
   {
-    "version": "2026.11.27.16",
+    "version": "2026.11.27.17",
     "date": "2026-11-27",
     "title": "Party Line",
     "notes": [
       "Party tab",
       "Pick your microphone",
+      "Fixes",
       "New Banner"
     ]
   },

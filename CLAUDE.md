@@ -243,6 +243,8 @@ back to the default device); changing it mid-call runs `Voice.switchMic` (`repla
   the background still works) and bakes it into `scene.environment` (`skyEnv`), turning the hemisphere light down to match; only when `quality.env` (High graphics on PC only, set in game.js; on Normal it stuttered). Keep player models and
   `mapdetail.js` cheap (no shadows on set dressing, few materials per body part): the first Remastered build lagged. Horror mode
   clears `scene.environment` (game.js `horrorOn`). Box sides standing on something get darker toward the bottom (vertex colors, `boxGeo`).
+- **Auto resolution** (`game.js` `watchPerf`): resizing the canvas hitches, so a scale that proved too slow (`perf.ceil`) is not
+  stepped back up to for 2 minutes. Without that it ping-ponged every ~10 s on devices near 40 / 60 fps (random stutter).
 - Three.js 0.160 lights use physical units: a SpotLight needs intensity of about 20, not 1–2.
 - `sanitizeCos` (missions.js) decides which cosmetics fields reach other players. `clan`, `lvl`, `sr` and `v`
   ride along there.

@@ -1313,8 +1313,12 @@ export class Game {
       const before = this.dynScale;
       p.low = fps < 40 ? (p.low || 0) + 1 : 0;
       p.high = fps > 57 ? (p.high || 0) + 1 : 0;
-      if (p.low >= 2) { this.dynScale = Math.max(0.6, this.dynScale - 0.1); p.low = 0; }
-      else if (p.high >= 3 && this.dynScale < 1) { this.dynScale = Math.min(1, this.dynScale + 0.1); p.high = 0; }
+      // No ping-pong: a resolution that was too slow isn't tried again for 2 minutes. Without this, a device
+      // that runs 60 fps one step down and under 40 at full resolution flipped every ~10 s, each flip a hitch.
+      const now = performance.now();
+      if (p.ceilAt && now - p.ceilAt > 120000) p.ceil = 0;
+      if (p.low >= 2 && this.dynScale > 0.6) { p.ceil = this.dynScale; p.ceilAt = now; this.dynScale = Math.max(0.6, this.dynScale - 0.1); p.low = 0; }
+      else if (p.high >= 3 && this.dynScale < 1 && !(p.ceil && this.dynScale + 0.1 >= p.ceil - 1e-6)) { this.dynScale = Math.min(1, this.dynScale + 0.1); p.high = 0; }
       if (before !== this.dynScale) this.applyGfx();
     } else if (this.dynScale !== 1) { this.dynScale = 1; this.applyGfx(); }
     p.slow = fps < 28 ? p.slow + 1 : 0;
