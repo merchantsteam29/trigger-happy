@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { M, box, rbox, cyl, cylY, grp, anchor, grip, trigger, modelQuality } from './modelkit.js';
+import { M, box, rbox, cyl, cylY, grp, anchor, grip, trigger, modelQuality, shape } from './modelkit.js';
 import { GUNS, finishGun } from './guns.js';
 import { camoOf } from './camos.js';
 import { skinItem, skinBase, applySkin } from './gunskins.js';
@@ -84,6 +84,30 @@ export function flattenGun(g) {
 // Weapon models: guns are in guns.js, melee weapons and throwables below, shared parts in modelkit.js.
 // Barrel / blade points down -Z; origin is the right-hand grip. Named children drive animation:
 // mag, bolt, pump, slide, cyl, lid, pin, spin (groups) and fore, muzzle, port (anchor points).
+// Melee / throwable shapes (2026-11-27 remodel). lathe: a turned shape from [radius, height] points, spun round Y
+// (axis 'y'), or laid along -Z (axis 'z', height running toward the tip) or +X (axis 'x').
+function lathe(p, mat, pts, x, y, z, axis = 'y', seg = 16) {
+  const geo = new THREE.LatheGeometry(pts.map(([r, h]) => new THREE.Vector2(r, h)), seg);
+  if (axis === 'z') geo.rotateX(-Math.PI / 2);
+  else if (axis === 'x') geo.rotateZ(-Math.PI / 2);
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  p.add(m);
+  return m;
+}
+// A grenade's spoon: a curved lever from the fuze at the top down the +X side of a body of radius r.
+function spoon(p, r, top, mat = M.mid) {
+  const out = [[0.008, top + 0.008], [r * 0.6, top + 0.008], [r + 0.004, top - 0.012], [r + 0.008, top - 0.05], [r + 0.009, -0.03]];
+  const inn = out.map(([x, y]) => [x - 0.005, y - 0.005]).reverse();
+  const sh = new THREE.Shape();
+  [...out, ...inn].forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y)));
+  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.016, bevelEnabled: false }).translate(0, 0, -0.008), mat);
+  p.add(m);
+  return m;
+}
+// A blade's side profile from its spine and edge lines (each [z, y], hilt to tip).
+const blade = (spine, edge) => [...spine, ...edge.slice().reverse()];
+
 const builders = {
   ...GUNS,
   katana(g) {
@@ -96,39 +120,28 @@ const builders = {
     tsuba.position.z = -0.08;
     g.add(tsuba);
     box(g, M.brass, 0.014, 0.034, 0.03, 0, 0.004, -0.1);
-    box(g, M.steel, 0.008, 0.038, 0.66, 0, 0.005, -0.44);
-    box(g, M.gunmetal, 0.009, 0.006, 0.66, 0, 0.022, -0.44); // spine
-    box(g, M.steel, 0.008, 0.038, 0.06, 0, 0.0, -0.785, 0.35);
+    // Curved blade (a gentle upward sweep) ending in an angled kissaki tip.
+    const spine = [], edge = [];
+    for (let i = 0; i <= 8; i++) { const t = i / 8, z = -0.1 - t * 0.64, c = 0.03 * t * t; spine.push([z, 0.024 + c]); edge.push([z, -0.014 + c]); }
+    spine.push([-0.805, 0.046]);
+    edge.push([-0.78, 0.0]);
+    shape(g, M.steel, blade(spine, edge), 0.008, 0, 0, 0);
+    shape(g, M.gunmetal, blade(spine.slice(0, 9), spine.slice(0, 9).map(([z, y]) => [z, y - 0.006])), 0.009, 0, 0, 0); // spine
     anchor(g, 'muzzle', 0, 0, -0.8);
   },
   pan(g) {
     cyl(g, M.woodDark, 0.018, 0.22, 0, 0, -0.03, 10); // handle
     cyl(g, M.steel, 0.012, 0.08, 0, 0, -0.17, 8);
-    const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.13, 0.04, 24), M.black);
-    pan.rotation.x = Math.PI / 2;
-    pan.rotation.z = Math.PI / 2;
-    pan.position.set(0, 0, -0.34);
-    g.add(pan);
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.005, 24), M.gunmetal);
-    base.rotation.x = Math.PI / 2;
-    base.rotation.z = Math.PI / 2;
-    base.position.set(-0.022, 0, -0.34);
-    g.add(base);
+    // Cast-iron pan: a flat bottom flaring out to a rolled rim (open side toward +X).
+    lathe(g, M.black, [[0, -0.022], [0.13, -0.022], [0.15, 0.016], [0.154, 0.022], [0.147, 0.023], [0.126, -0.013], [0, -0.013]], 0, 0, -0.34, 'x', 28);
     anchor(g, 'fore', 0, 0, -0.1);
     anchor(g, 'muzzle', 0, 0, -0.48);
   },
   bat(g) {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.019, 0.75, 14), M.wood);
-    m.rotation.x = Math.PI / 2;
-    m.position.z = -0.3;
-    g.add(m);
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.046, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), M.wood);
-    cap.rotation.x = -Math.PI / 2;
-    cap.position.z = -0.675;
-    g.add(cap);
+    // Turned wooden bat: a knob, a thin handle that swells into the barrel, and a rounded end.
+    lathe(g, M.wood, [[0, -0.13], [0.03, -0.128], [0.033, -0.115], [0.02, -0.1], [0.019, 0.1], [0.024, 0.2], [0.036, 0.32], [0.045, 0.45], [0.047, 0.62], [0.044, 0.66], [0.03, 0.685], [0, 0.692]], 0, 0, 0, 'z', 18);
     cyl(g, M.tape, 0.021, 0.16, 0, 0, 0.03, 10);
-    cyl(g, M.black, 0.03, 0.02, 0, 0, 0.12, 10);
-    for (let i = 0; i < 3; i++) box(g, M.red, 0.002, 0.04, 0.012, 0.042, 0, -0.48 - i * 0.04); // decal stripes
+    for (let i = 0; i < 3; i++) box(g, M.red, 0.002, 0.04, 0.012, 0.044, 0, -0.48 - i * 0.04); // decal stripes
     anchor(g, 'fore', 0, 0, -0.1);
     anchor(g, 'muzzle', 0, 0, -0.65);
   },
@@ -141,7 +154,8 @@ const builders = {
       g.add(band);
     }
     for (let i = 0; i < 4; i++) box(g, M.black, 0.012, 0.03, 0.012, Math.cos(i * 1.57) * 0.038, 0.0, Math.sin(i * 1.57) * 0.038);
-    box(g, M.mid, 0.015, 0.1, 0.015, 0.04, 0.02, 0);
+    cyl(g, M.mid, 0.016, 0.02, 0, 0.078, 0, 10).rotation.x = 0; // fuze
+    spoon(g, 0.04, 0.078);
     const pin = grp(g, 'pin', -0.03, 0.085, 0);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.004, 6, 12), M.steel);
     ring.rotation.y = Math.PI / 2;
@@ -149,37 +163,41 @@ const builders = {
     anchor(g, 'muzzle', 0, 0, 0);
   },
   tknife(g) {
-    rbox(g, M.black, 0.022, 0.028, 0.08, 0, 0, 0.02);
+    // One-piece throwing knife: a diamond blade and a cord-wrapped handle.
+    shape(g, M.steel, [[0.065, 0.011], [-0.02, 0.012], [-0.15, 0.016], [-0.185, 0.0], [-0.15, -0.016], [-0.02, -0.012], [0.065, -0.011]], 0.005, 0, 0, 0);
+    rbox(g, M.black, 0.009, 0.028, 0.07, 0, 0, 0.02);
     cyl(g, M.steel, 0.008, 0.004, 0, 0, 0.062, 8);
-    box(g, M.steel, 0.005, 0.03, 0.13, 0, 0, -0.09);
-    box(g, M.steel, 0.005, 0.021, 0.021, 0, 0.0, -0.155, Math.PI / 4);
     anchor(g, 'muzzle', 0, 0, -0.18);
   },
   knife(g) {
-    rbox(g, M.poly, 0.034, 0.036, 0.13, 0, 0, 0.02);
-    for (let i = 0; i < 4; i++) box(g, M.black, 0.036, 0.038, 0.005, 0, 0, -0.02 + i * 0.025);
+    // Handle with finger grooves, a crossguard, and a drop-point blade with a belly curving up to the tip.
+    shape(g, M.poly, [[-0.045, 0.018], [0.085, 0.018], [0.091, 0.012], [0.091, -0.014], [0.085, -0.02], [0.06, -0.018], [0.045, -0.023],
+      [0.03, -0.016], [0.015, -0.023], [0.0, -0.016], [-0.015, -0.023], [-0.045, -0.018]], 0.034, 0, 0, 0);
     box(g, M.gunmetal, 0.07, 0.016, 0.018, 0, 0, -0.05);
     cyl(g, M.gunmetal, 0.018, 0.012, 0, 0, 0.09, 8);
-    box(g, M.steel, 0.007, 0.034, 0.18, 0, 0.004, -0.15);
+    shape(g, M.steel, blade([[-0.06, 0.018], [-0.19, 0.02], [-0.262, 0.0]], [[-0.06, -0.015], [-0.2, -0.014], [-0.245, -0.008], [-0.262, 0.0]]), 0.007, 0, 0, 0);
     box(g, M.gunmetal, 0.008, 0.008, 0.12, 0, 0.022, -0.12); // spine
     for (let i = 0; i < 4; i++) box(g, M.gunmetal, 0.008, 0.006, 0.006, 0, 0.027, -0.08 - i * 0.018, 0.7);
-    box(g, M.steel, 0.007, 0.025, 0.04, 0, 0.0, -0.245, 0.45);
     anchor(g, 'muzzle', 0, 0, -0.26);
   },
   claws(g) {
     rbox(g, M.zombie, 0.08, 0.08, 0.1, 0, 0, 0);
+    // Knuckly fingers ending in long curved claws.
     for (let i = -1; i <= 1; i++) {
-      box(g, M.zombie, 0.02, 0.02, 0.05, i * 0.025, 0.02, -0.07, 0.15, i * 0.12, 0);
-      box(g, M.bone, 0.008, 0.018, 0.16, i * 0.025, 0.025, -0.16, 0.2, i * 0.12, 0);
+      const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.04, 3, 8).rotateX(Math.PI / 2), M.zombie);
+      f.position.set(i * 0.025, 0.02, -0.075); f.rotation.set(0.15, i * 0.12, 0); g.add(f);
+      const c = new THREE.Mesh(new THREE.ConeGeometry(0.008, 0.15, 6).rotateX(-Math.PI / 2).translate(0, 0, -0.075), M.bone);
+      c.position.set(i * 0.025 + i * 0.008, 0.025, -0.1); c.rotation.set(0.32, i * 0.12, 0); g.add(c);
     }
     anchor(g, 'muzzle', 0, 0, -0.24);
   },
   axe(g) {
     rbox(g, M.wood, 0.035, 0.042, 0.7, 0, 0, -0.24);
     cyl(g, M.tape, 0.024, 0.16, 0, 0, 0.02, 8);
-    box(g, M.red, 0.046, 0.15, 0.1, 0, 0.065, -0.56);
-    box(g, M.steel, 0.012, 0.19, 0.05, 0, 0.075, -0.62);
-    box(g, M.steel, 0.006, 0.2, 0.012, 0, 0.075, -0.65); // edge
+    rbox(g, M.red, 0.046, 0.15, 0.08, 0, 0.065, -0.555);
+    // Bearded head: a long edge that sweeps down below the eye.
+    shape(g, M.steel, [[-0.585, 0.135], [-0.62, 0.15], [-0.662, 0.175], [-0.668, 0.08], [-0.66, -0.02], [-0.63, -0.035], [-0.6, 0.02], [-0.585, 0.02]], 0.014, 0, 0, 0);
+    shape(g, M.gunmetal, [[-0.655, 0.172], [-0.668, 0.175], [-0.674, 0.08], [-0.666, -0.024], [-0.655, -0.02], [-0.662, 0.08]], 0.008, 0, 0, 0); // honed edge
     const spike = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.1, 6), M.red);
     spike.position.set(0, -0.07, -0.56);
     spike.rotation.x = Math.PI;
@@ -210,17 +228,16 @@ const builders = {
     anchor(g, 'muzzle', 0, 0.03, -0.3);
   },
   frag(g) {
-    const s = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 12), M.olive);
-    s.scale.y = 1.2;
-    g.add(s);
+    // Egg-shaped body with grooved segments, a fuze on top and a curved spoon down the side.
+    lathe(g, M.olive, [[0, -0.066], [0.03, -0.062], [0.05, -0.046], [0.056, -0.015], [0.055, 0.02], [0.046, 0.048], [0.03, 0.062], [0.016, 0.066], [0, 0.066]], 0, 0, 0, 'y', 16);
     for (let i = 0; i < 3; i++) {
-      const band = new THREE.Mesh(new THREE.TorusGeometry(0.054 - Math.abs(i - 1) * 0.012, 0.0035, 4, 16), M.olive);
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.054 - Math.abs(i - 1) * 0.008, 0.0035, 4, 16), M.olive);
       band.rotation.x = Math.PI / 2;
-      band.position.y = (i - 1) * 0.035;
+      band.position.y = (i - 1) * 0.033;
       g.add(band);
     }
-    cyl(g, M.mid, 0.016, 0.03, 0, 0.07, 0, 10).rotation.x = 0;
-    box(g, M.mid, 0.015, 0.09, 0.015, 0.03, 0.03, 0, 0, 0, -0.12);
+    cyl(g, M.mid, 0.016, 0.03, 0, 0.075, 0, 10).rotation.x = 0;
+    spoon(g, 0.052, 0.08);
     const pin = grp(g, 'pin', -0.02, 0.08, 0);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.004, 6, 12), M.steel);
     ring.rotation.y = Math.PI / 2;
@@ -255,7 +272,7 @@ const builders = {
     top.position.y = 0.082;
     g.add(top);
     for (let i = 0; i < 4; i++) box(g, M.black, 0.01, 0.01, 0.01, Math.cos(i * 1.57) * 0.025, 0.09, Math.sin(i * 1.57) * 0.025);
-    box(g, M.mid, 0.015, 0.1, 0.015, 0.045, 0.02, 0);
+    spoon(g, 0.045, 0.09);
     const pin = grp(g, 'pin', -0.03, 0.09, 0);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.004, 6, 12), M.steel);
     ring.rotation.y = Math.PI / 2;
@@ -279,7 +296,7 @@ const builders = {
     const core = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), M.purple);
     core.position.y = 0.05;
     g.add(core);
-    box(g, M.mid, 0.015, 0.09, 0.015, 0.035, 0.02, 0);
+    spoon(g, 0.05, 0.07);
     const pin = grp(g, 'pin', -0.025, 0.075, 0);
     const pr = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.004, 6, 12), M.steel);
     pr.rotation.y = Math.PI / 2;

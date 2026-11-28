@@ -1,9 +1,19 @@
 [
   {
-    "version": "2026.11.27.12",
+    "version": "2026.11.27.14",
+    "date": "2026-11-27",
+    "title": "Party Line",
+    "notes": [
+      "Party tab",
+      "New Banner"
+    ]
+  },
+  {
+    "version": "2026.11.27.13",
     "date": "2026-11-27",
     "title": "Remastered",
     "notes": [
+      "Remodeled melee weapons and grenades",
       "Smoother matches",
       "Remodeled guns",
       "New gun shapes",
@@ -84,22 +94,6 @@
       "Join GIGACHAD",
       "Welcome Back",
       "New Banner"
-    ]
-  },
-  {
-    "version": "2026.10.15.34",
-    "date": "2026-10-15",
-    "title": "Costume Party 2",
-    "notes": [
-      "Costumes",
-      "Gun Skins",
-      "Banners",
-      "Name Tags",
-      "Kill Effects",
-      "More Costumes",
-      "More Gun Skins",
-      "More Banners, Name Tags and Kill Effects",
-      "Poses and Emotes"
     ]
   }
 ]

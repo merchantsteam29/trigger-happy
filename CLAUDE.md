@@ -144,6 +144,9 @@ Voice uses PeerJS calls (`whffa-v1-vc-<room>-<tag>`) with signed tokens (`voice.
   customize gives a `.cz-groups` row (Character, Weapons, Flair, Profile) over that group's `.cz-tabs`; achievements are its
   `ach` tab (`ctx.achievements` from main.js `achievementsView`). Shop:
   `.shop2` with the same `Lobby3D` on the left (`Shop.show3d` tries the picked item on). Friends order is CSS `order`.
+  Party (pane `party`, 2026-11-27): the party card (`#pt-*`, `#vc-*` ids, still drawn by `renderFriends`) plus `renderPartyWhere`
+  (members' location from friends' presence + server names from `browser.list()`, invite list); clicks share `friendsClick`;
+  `partyUnread` drives `#nav-party-count`.
 - **Core:** `main.js` (menus, wiring, everything UI outside a match) · `game.js` (client match:
   input, movement, shooting, camera, effects, HUD feeding) · `host.js` (`HostLogic`) · `net.js` ·
   `physics.js` (boxes, `moveBody`, `raycast`) · `maps.js` (map data + scene build) · `nav.js`

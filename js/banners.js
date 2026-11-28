@@ -94,6 +94,10 @@ export const BANNER_STYLE = {
     bg: 'repeating-conic-gradient(from 0deg at 18% 50%, #ffffff10 0 6deg, transparent 6deg 18deg), radial-gradient(circle at 18% 50%, #fff7 0 6%, #2fe6ff88 12%, transparent 40%), linear-gradient(100deg, #10052a, #4a0f9a 45%, #ff2fd8)',
     accent: '#2fe6ff', emblem: '💥', anim: 'hue',
   },
+  partyline: { // "Party Line" (2026-11-27): the Party tab: headphones over sound waves on a purple night
+    bg: 'repeating-radial-gradient(circle at 84% 50%, #ff5b9533 0 3px, transparent 3px 14px), radial-gradient(circle at 84% 50%, #c9a2ff66 0 18%, transparent 42%), linear-gradient(100deg, #140a28, #3a1460 55%, #8a2a9a)',
+    accent: '#c9a2ff', emblem: '🎧', anim: 'twinkle',
+  },
   remastered: { // "Remastered" (2026-11-27): the visual remake: a sunlit sky gradient, a sun glow and a glossy sweep
     bg: 'radial-gradient(circle at 82% 38%, #fff 0 5%, #ffe9b0 7%, #ffb34766 16%, transparent 34%), linear-gradient(115deg, transparent 0 46%, #ffffff30 48% 52%, transparent 54%), linear-gradient(180deg, #2a1a5a 0%, #6a2a8a 45%, #ff5b95 85%, #ffb347)',
     accent: '#ffe9b0', emblem: '✨', anim: 'shine',

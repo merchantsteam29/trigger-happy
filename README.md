@@ -14,7 +14,9 @@ Leaders), with Practice and Settings as icons at its end.
 map, region, players). **Locker Room** has your character in 3D on the left and your items on the right in four groups:
 **Character** (costumes, hats, hair, face, back), **Weapons** (gun skins, wraps, charms), **Flair** (banners, name tags,
 kill effects, victory poses, spray) and **Profile** (player card, achievements). The **Shop** shows you in 3D trying on
-what you pick. **Friends** lists your friends and challenges first, then your clan, inviting friends and linking devices.
+what you pick. **Friends** lists your friends and challenges first, then your clan, inviting friends and linking devices. **Party**
+has your party chat and the party call (they keep working while you're in different servers), where each member is
+with a **Join** button, and online friends to invite.
 
 **Tokens** pay for everything in the Shop. Every match you finish pays tokens (🪙 25, +25 for a win, +2 a kill up to
 +30); ranked, Game Night, holidays, the leaderboard, friend challenges and invites pay extra.

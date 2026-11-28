@@ -1,8 +1,10 @@
 {
-  "version": "2026.11.27.12",
+  "version": "2026.11.27.14",
   "notes": [
-    "Fixed stutter in matches",
-    "Sky glow and reflections are now only on High graphics"
+    "New Party tab: chat and call with your party across servers",
+    "See where your party is and join them",
+    "Remodeled melee weapons and grenades",
+    "New banner: Party Line"
   ],
   "files": [
     "./", "index.html", "style.css", "version.json", "manifest.webmanifest", "sw.js",

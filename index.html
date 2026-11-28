@@ -261,7 +261,8 @@
         <button data-pane="character" data-short="Locker"><span class="ic">☺</span><span class="lbl">Locker Room<small>Your look: costumes, skins, cosmetics</small></span></button>
         <button data-pane="shop"><span class="ic">🛒</span><span class="lbl">Shop<small>Cosmetics, wraps & gifts</small></span></button>
         <button data-pane="leaderboard" data-short="Leaders"><span class="ic">🏆</span><span class="lbl">Leaderboard<small>Weekly, all-time, per mode</small></span><b id="nav-lb-rank"></b></button>
-        <button data-pane="friends"><span class="ic">☻</span><span class="lbl">Friends<small>Gamertags &amp; party chat</small></span><b id="nav-friends-count" class="alert"></b></button>
+        <button data-pane="friends"><span class="ic">☻</span><span class="lbl">Friends<small>Gamertags, clans &amp; invites</small></span><b id="nav-friends-count" class="alert"></b></button>
+        <button data-pane="party"><span class="ic">🎧</span><span class="lbl">Party<small>Chat &amp; call across servers</small></span><b id="nav-party-count" class="alert"></b></button>
         <button data-pane="mod" id="nav-mod" class="hidden" data-short="Mod"><span class="ic">🛡</span><span class="lbl">Mod Panel<small>Warn, ban, rename players</small></span></button>
         <button id="btn-practice" title="Practice range"><span class="ic">🎯</span><span class="lbl">Practice<small>Solo range · every weapon</small></span></button>
         <button id="btn-settings-menu" title="Settings"><span class="ic">⚙</span><span class="lbl">Settings<small>Controls, video, audio</small></span></button>
@@ -386,7 +387,38 @@
       <!-- Mod panel (staff only) -->
       <section class="menu-pane hidden" data-pane="leaderboard"><div id="menu-lb"></div></section>
       <section class="menu-pane hidden" data-pane="mod"><div id="mod-pane"></div></section>
-      <!-- Friends & party -->
+      <!-- Party: chat and voice that work across servers (2026-11-27) -->
+      <section class="menu-pane hidden" data-pane="party">
+        <div id="menu-party" class="party-pane fr-cols">
+          <div>
+              <div class="card party-card">
+                <h3>Party chat &amp; voice</h3>
+                <div id="pt-empty" class="note">Invite an online friend below to start a party. Your party can chat and call here even when you're all in different servers, and jump into each other's games.</div>
+                <div id="pt-box" class="hidden">
+                  <div id="pt-members" class="pt-members"></div>
+                  <div class="vc-row">
+                    <button id="vc-join" class="vc-join">📞 Join party call</button>
+                    <button id="vc-mute" class="hidden">Mute</button>
+                    <button id="vc-leave" class="danger hidden">Leave call</button>
+                    <span id="vc-status" class="vc-status"></span>
+                  </div>
+                  <button id="pt-follow" class="primary hidden">Join the party leader's match</button>
+                  <div id="pt-log" class="pt-log"></div>
+                  <form id="pt-form" class="pt-form" autocomplete="off">
+                    <input id="pt-input" maxlength="160" placeholder="Message your party…">
+                    <button class="primary" type="submit">Send</button>
+                  </form>
+                  <button id="pt-leave" class="danger">Leave party</button>
+                </div>
+              </div>          </div>
+          <div>
+            <div class="card"><h3>Where everyone is</h3><div id="pt-where" class="pt-where"></div>
+              <div class="note">Voice and party chat keep working while you play in different servers. In a match, start a chat message with <kbd>/p</kbd> to talk to your party.</div></div>
+            <div class="card"><h3>Invite friends</h3><div id="pt-invite"></div></div>
+          </div>
+        </div>
+      </section>
+      <!-- Friends -->
       <section class="menu-pane hidden" data-pane="friends">
         <div id="invite-card" class="card invite-card"></div>
         <div id="devices-card" class="card devices-card"></div>
@@ -407,26 +439,6 @@
               <div id="fr-requests-card" class="card hidden"><h3>Requests &amp; invites</h3><div id="fr-requests"></div></div>
               <div class="card"><h3>Friends <span id="fr-count" class="muted"></span></h3><div id="fr-list"></div></div>
               <div class="card staff-card"><h3>Staff</h3><div id="staff-list"></div><form id="staff-add" class="fr-add hidden" autocomplete="off"><input id="staff-tag" maxlength="16" placeholder="Gamertag to make a moderator" spellcheck="false" autocapitalize="off"><button class="primary" type="submit">Make moderator</button></form><div id="staff-msg" class="note"></div></div>
-            </div>
-            <div class="card party-card">
-              <h3>Party chat</h3>
-              <div id="pt-empty" class="note">Invite an online friend to start a party. Your party can chat here — and in matches by starting a message with <kbd>/p</kbd> — and jump into the leader's games.</div>
-              <div id="pt-box" class="hidden">
-                <div id="pt-members" class="pt-members"></div>
-                <div class="vc-row">
-                  <button id="vc-join" class="vc-join">🎤 Join voice</button>
-                  <button id="vc-mute" class="hidden">Mute</button>
-                  <button id="vc-leave" class="danger hidden">Leave voice</button>
-                  <span id="vc-status" class="vc-status"></span>
-                </div>
-                <button id="pt-follow" class="primary hidden">Join the party leader's match</button>
-                <div id="pt-log" class="pt-log"></div>
-                <form id="pt-form" class="pt-form" autocomplete="off">
-                  <input id="pt-input" maxlength="160" placeholder="Message your party…">
-                  <button class="primary" type="submit">Send</button>
-                </form>
-                <button id="pt-leave" class="danger">Leave party</button>
-              </div>
             </div>
           </div>
         </div>

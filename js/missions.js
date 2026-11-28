@@ -123,6 +123,7 @@ export const COSMETICS = {
     { id: 'cleanslate', name: 'Clean Slate', price: 400 },
     { id: 'comeback', name: 'Back in Action', price: 400 },
     { id: 'remastered', name: 'Remastered', price: 400 },
+    { id: 'partyline', name: 'Party Line', price: 400 },
     { id: 'sakura', name: 'Cherry Blossom', price: 400 },
     { id: 'deepsea', name: 'Deep Sea', price: 400 },
     { id: 'aurora', name: 'Aurora', price: 500 },

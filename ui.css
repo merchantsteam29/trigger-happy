@@ -1232,3 +1232,7 @@ body:not(.mobile) .cz2 .cz-panel, body.tablet .cz2 .cz-panel { order: 3; }
   font-weight: 700; box-shadow: 0 6px 20px rgba(255, 45, 117, .35); }
 .wb-boost { margin: 12px 0; }
 .wb-back h2 { margin-top: 0; }
+
+/* Party got its own tab (2026-11-27): Friends is one column now. */
+#menu-friends.fr-cols, #menu-friends .fr-cols { grid-template-columns: minmax(0, 1fr); }
+.pt-where .fr-row small { margin-left: auto; }

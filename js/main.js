@@ -1051,6 +1051,29 @@ function renderFriends() {
       : `<div class="cl sys">${esc(l.text)}</div>`)).join('') || '<div class="cl sys">Say hi to your party!</div>';
     $('pt-log').scrollTop = $('pt-log').scrollHeight;
   }
+  renderPartyWhere(friends);
+}
+// Party tab (2026-11-27): where each member is (menu / which server, with Join) and online friends to invite.
+let partyUnread = 0;
+function renderPartyWhere(friends) {
+  const p = social.party, el = $('pt-where'), inv = $('pt-invite');
+  if (!el || !inv) return;
+  const byTag = new Map(friends.map(([k, f]) => [f.tag.toLowerCase(), [k, f]]));
+  const serverName = (code) => { const s = browser.list().find((x) => x.code === code); return s ? s.name : 'a private match'; };
+  el.innerHTML = !p ? '<div class="sv-empty">Not in a party yet.</div>' : p.members.map((m) => {
+    const k = m.toLowerCase(), me = k === social.me, f = byTag.get(k), pres = f ? f[1].pres || {} : {};
+    const on = me || (f && social.isOnline(f[1]));
+    const lobby = me ? social.where.lobby : on ? pres.lobby : null;
+    const where = !on ? 'Offline' : lobby ? 'In ' + serverName(lobby) : 'In the menu';
+    const join = !me && lobby && !net && !(net && net.code === lobby);
+    return `<div class="fr-row"><i class="fr-dot ${on ? 'on' : ''}"></i><span class="fr-name">${k === p.leader.toLowerCase() ? '♛ ' : ''}${esc(m)}${me ? ' <em>you</em>' : ''}</span><small>${esc(where)}</small>${join ? `<button class="primary" data-joingame="${esc(lobby)}">Join</button>` : ''}</div>`;
+  }).join('');
+  const canInvite = !p || social.isLeader;
+  const list = friends.filter(([, f]) => social.isOnline(f) && !(p && p.members.some((m) => m.toLowerCase() === f.tag.toLowerCase())));
+  inv.innerHTML = !social.tag ? '<div class="sv-empty">Choose a gamertag first (Friends tab).</div>'
+    : !canInvite ? '<div class="sv-empty">Only the party leader can invite.</div>'
+      : list.length ? list.map(([k, f]) => `<div class="fr-row"><i class="fr-dot on"></i><span class="fr-name">${esc(f.tag)}</span><button data-inv="${k}">Invite</button></div>`).join('')
+        : '<div class="sv-empty">No friends online right now. Add friends in the Friends tab.</div>';
 }
 
 $('fr-add').onsubmit = async (e) => {
@@ -1068,7 +1091,7 @@ $('fr-add').onsubmit = async (e) => {
     msg.classList.add('err');
   }
 };
-$('menu-friends').addEventListener('click', async (e) => {
+const friendsClick = async (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   const d = b.dataset;
@@ -1082,7 +1105,9 @@ $('menu-friends').addEventListener('click', async (e) => {
     else if (d.rm) { const f = social.friends.get(d.rm); if (f && confirm(`Remove ${f.tag} from your friends?`)) await social.removeFriend(d.rm); }
     else if (d.joingame) { $('join-code').value = d.joingame; joinLobby(); }
   } catch (err) { toast(err.message); }
-});
+};
+$('menu-friends').addEventListener('click', friendsClick);
+$('menu-party').addEventListener('click', friendsClick);
 $('pt-form').onsubmit = (e) => {
   e.preventDefault();
   const text = $('pt-input').value.trim();
@@ -1140,7 +1165,10 @@ social.onLeaderLobby = (code, leader) => {
   return true;
 };
 // Party chat also shows up in the match chat; "/p message" in match chat talks to your party.
-social.onPartyChat = ({ from, text, mine }) => { if (from && net && !mine) chat.add(`[Party] ${from}`, '#c9a2ff', moderation.clean(text)); };
+social.onPartyChat = ({ from, text, mine }) => {
+  if (from && net && !mine) chat.add(`[Party] ${from}`, '#c9a2ff', moderation.clean(text));
+  if (from && !mine && menuPane !== 'party') { partyUnread++; $('nav-party-count').textContent = String(Math.min(99, partyUnread)); } // unread badge on the Party tab
+};
 applyGamertag();
 renderFriends();
 window.social = social; // debugging
@@ -1313,7 +1341,8 @@ const PANE_INFO = {
   character: ['Locker Room', 'Your look: costumes, gun skins, wraps, cosmetics, your player card and achievements.'],
   shop: ['Shop', 'Everything you can buy with tokens. Prices never change and nothing leaves the shop. You can gift items and tokens to friends too.'],
   leaderboard: ['Leaderboard', 'Top players by kills, wins and headshots: this week, last week or all time, in every mode or just one.'],
-  friends: ['Friends', 'Add friends by gamertag, see who\'s online, party up and chat.'],
+  friends: ['Friends', 'Add friends by gamertag, see who\'s online, clans and invites.'],
+  party: ['Party', 'Chat and call with your party, even when you\'re in different servers.'],
   mod: ['Mod Panel', 'Staff only: warn, ban or force a new gamertag. Every action is signed with your key.'],
 };
 let menuPane = store.get('menuPane', 'play');
@@ -1332,7 +1361,8 @@ function showPane(name) {
   renderChip();
   if (name === 'shop') shop.render();
   if (name === 'play') { browser.start(); renderServers(); }
-  if (name === 'friends') renderFriends();
+  if (name === 'friends' || name === 'party') renderFriends();
+  if (name === 'party') { partyUnread = 0; $('nav-party-count').textContent = ''; }
   if (name === 'leaderboard') renderLeaderboard();
   if (name === 'mod' && modPanel) modPanel.render();
   document.querySelector('.menu-body').scrollTop = 0;
