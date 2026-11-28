@@ -75,7 +75,7 @@ real match (the tokens are paid the first time only).
 |---|---|
 | Free For All | First to 25 kills |
 | Team Deathmatch | Red vs Blue, first team to 50 kills |
-| Gun Game | Each kill moves you to the next of 13 weapons; finish with a knife kill. Melee kills demote the victim |
+| Gun Game | Each kill moves you to the next of 13 weapons; finish with a knife kill. Melee kills demote the victim. Every match deals a new random ladder (sidearms, SMG, shotgun, rifles, snipers and heavies, sidearms, knife) |
 | King of the Hill | Stand in the zone alone to score points; it moves every minute. First to 90 |
 | Infection | After 10s one player becomes a zombie; anyone killed joins them. Survive the 4 minutes |
 | Hardpoint | Red vs Blue over a moving zone; your team scores while it's the only team inside. First to 150 |

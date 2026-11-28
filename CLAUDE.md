@@ -187,6 +187,8 @@ back to the default device); changing it mid-call runs `Voice.switchMic` (`repla
 ### Where to add things
 - **Party matchmaking:** a player's `cos.party` (their party id) makes `HostLogic.autoTeam` / `partyTeams` keep a party on one
   team; `social.onLeaderLobby` (main.js) follows the leader into matches.
+- **Gun Game ladder:** random per match (`weapons.js` `randomLadder` / `ladderOf`): the host deals it into settings `ggl` in
+  `startMatch` (and `HostLogic.ggLadder` on first use); clients read `ladderOf(this.rules)`. Length stays `GUNGAME_LADDER.length` (13).
 - **Mode:** `MODES` and `MODE_ORDER` in `host.js`, the objective text in `game.js` `modeBar()`, the score
   label in `hud.js`, and kill handling in `HostLogic.kill` if it scores differently.
 - **Setting:** default in `settings.js`, a row in `TABS` in `settingsui.js` (types: check, range, swatch, choice, special).

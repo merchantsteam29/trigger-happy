@@ -1,6 +1,6 @@
 import { spawns, setMapData, MAP_ORDER, MAPS, boxes } from './maps.js';
 import { phys, raycast } from './physics.js';
-import { WEAPONS, GUNGAME_LADDER, SLOTS } from './weapons.js';
+import { WEAPONS, GUNGAME_LADDER, SLOTS, randomLadder, ladderOf } from './weapons.js';
 import { WEAPON_RULES, ruleLoadout, cleanRules } from './rulesets.js';
 import { NavGrid } from './nav.js';
 import { breakables } from './maps.js';
@@ -637,10 +637,20 @@ export class HostLogic {
     return a.team !== b.team;
   }
 
+  // Gun Game's ladder for this match: dealt once (and again every new match), shared with everyone in settings.
+  ggLadder() {
+    if (this.s.mode === 'gungame' && ladderOf(this.s) === GUNGAME_LADDER) {
+      this.s.ggl = randomLadder();
+      this.broadcast({ t: 'settings', s: this.s });
+    }
+    return ladderOf(this.s);
+  }
+
   // Forced loadout for the current mode (null = player's own choice).
   loadoutFor(p) {
     if (this.s.mode === 'gungame') {
-      const w = GUNGAME_LADDER[Math.min(p.level, GUNGAME_LADDER.length - 1)];
+      const L = this.ggLadder();
+      const w = L[Math.min(p.level, L.length - 1)];
       return w === 'knife' ? ['knife'] : [w, 'knife'];
     }
     if (this.mode.infect && p.team === 2) return ['claws'];
@@ -1992,6 +2002,7 @@ export class HostLogic {
     const teamOf = this.mode.redBlue ? this.partyTeams(list) : null; // parties stay together
     list.forEach((p, i) => {
       p.kills = 0; p.deaths = 0; p.level = 0;
+      if (this.s.mode === 'gungame' && p === list[0]) this.s.ggl = randomLadder(); // a new ladder every match (sent below)
       p.heads = 0; p.streak = 0; p.bestStreak = 0;
       p.score = this.s.mode === 'lms' ? Math.max(1, this.s.scoreLimit) : 0;
       p.team = this.s.war && this.warTeam(p) ? this.warTeam(p) : this.mode.redBlue ? teamOf.get(p) : this.mode.infect || this.s.mode === 'zombies' ? 1 : 0;

@@ -1,7 +1,7 @@
 {
-  "version": "2026.11.27.17",
+  "version": "2026.11.27.18",
   "notes": [
-    "Fixed random stutter from Auto resolution switching back and forth"
+    "Gun Game: a new random weapon ladder every match"
   ],
   "files": [
     "./", "index.html", "style.css", "version.json", "manifest.webmanifest", "sw.js",

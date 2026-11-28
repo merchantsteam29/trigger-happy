@@ -9,7 +9,7 @@ import { APP_VERSION } from './version.js';
 // is being built, add each one to the top entry and bump its `v`; a new batch gets a new entry with
 // a new banner. Keep the hidden feature out (see CLAUDE.md).
 export const UPDATES = [
-  { v: '2026.11.27.17', name: 'Party Line', banner: 'partyline', notes: [
+  { v: '2026.11.27.18', name: 'Party Line', banner: 'partyline', notes: [
     '## Party tab',
     'Party chat and the party call have their own tab now (Party, next to Friends), with a badge when your party writes while you are somewhere else',
     'Chat and call with your party even when you are all playing in different servers',
@@ -20,6 +20,8 @@ export const UPDATES = [
     '## Pick your microphone',
     'Settings → HUD and Audio → Microphone: choose which mic voice chat uses, and test it with a live level bar',
     'Switching mics during a call keeps you in the call',
+    '## Gun Game shuffle',
+    'Every Gun Game match deals a new random weapon ladder: still sidearms first, then SMG, shotgun, rifles, snipers and heavy weapons, back to sidearms, and the knife last. The HUD shows the weapon for your level',
     '## Fixes',
     'Fixed random stutter: Auto resolution no longer keeps switching back and forth on computers that sit right at the edge (it waits 2 minutes before trying a resolution that was too slow again)',
     '## New Banner',

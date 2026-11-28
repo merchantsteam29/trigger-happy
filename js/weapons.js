@@ -485,3 +485,29 @@ export function weaponInfo(id, w = WEAPONS[id]) {
 
 // Gun Game: one kill per level; a melee kill knocks the victim down a level.
 export const GUNGAME_LADDER = ['revolver', 'mpistol', 'smg', 'shotgun', 'burst', 'dmr', 'ar', 'minigun', 'sniper', 'rocket', 'handcannon', 'pistol', 'knife'];
+// Random Gun Game ladder (2026-11-27): a new one every match, dealt by the host into settings.ggl. Same length and
+// shape as the classic one: sidearms, SMG, shotgun, rifles, marksman, heavy, back to sidearms, knife last.
+const GG_TIERS = {
+  side: ['revolver', 'mpistol', 'pistol', 'bpistol', 'autorev', 'handcannon'],
+  smg: ['smg', 'pdw', 'vector', 'microsmg'],
+  shot: ['shotgun', 'autoshot', 'slug', 'doublebarrel', 'sawedoff'],
+  rifle: ['ar', 'carbine', 'burst', 'br', 'lmg', 'lever', 'laser'],
+  mark: ['dmr', 'sniper', 'amr', 'crossbow', 'railgun', 'harpoon'],
+  heavy: ['minigun', 'rocket', 'gl', 'flamethrower', 'nailgun', 'disc'],
+};
+const GG_SHAPE = ['side', 'side', 'smg', 'shot', 'rifle', 'mark', 'rifle', 'heavy', 'mark', 'heavy', 'side', 'side'];
+export function randomLadder(rand = Math.random) {
+  const used = new Set();
+  const ladder = GG_SHAPE.map((tier) => {
+    const pool = GG_TIERS[tier].filter((w) => WEAPONS[w] && !used.has(w));
+    const w = pool[(rand() * pool.length) | 0];
+    used.add(w);
+    return w;
+  });
+  return [...ladder, 'knife'];
+}
+// The ladder in use: the match's own (settings.ggl) if it's a valid one, else the classic ladder.
+export const ladderOf = (s) => {
+  const l = s && s.ggl;
+  return Array.isArray(l) && l.length === GUNGAME_LADDER.length && l.every((w) => typeof w === 'string' && WEAPONS[w]) && l[l.length - 1] === 'knife' ? l : GUNGAME_LADDER;
+};

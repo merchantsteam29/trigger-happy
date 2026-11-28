@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { MAPS, setMapData, buildMapScene, boxes, quality, spawns, envHook } from './maps.js';
 import { moveBody, overlap, raycast, rayAABB, PLAYER_R, phys, GRAVITY } from './physics.js';
 import { MODES, TEAM_COLORS, ZOMBIE_COLOR, JUGG_COLOR, JUGG_TEAM, defaultSettings } from './host.js';
-import { WEAPONS, DEFAULT_LOADOUT, GUNGAME_LADDER, SLOTS } from './weapons.js';
+import { WEAPONS, DEFAULT_LOADOUT, GUNGAME_LADDER, SLOTS, ladderOf } from './weapons.js';
 import { track, getCos, lookOk, addTokens, tokenBoostNow } from './missions.js';
 import { matchTokens } from './progress.js';
 import { rateMatch } from './ranked.js';
@@ -3179,8 +3179,8 @@ export class Game {
       return `LIVES ${me.sc} · ${left} PLAYER${left === 1 ? '' : 'S'} LEFT`;
     }
     if (mode === 'gungame' && me) {
-      const lvl = Math.min(me.sc + 1, GUNGAME_LADDER.length);
-      return `LEVEL ${lvl}/${GUNGAME_LADDER.length} · ${WEAPONS[GUNGAME_LADDER[lvl - 1]].name.toUpperCase()}`;
+      const L = ladderOf(this.rules), lvl = Math.min(me.sc + 1, L.length);
+      return `LEVEL ${lvl}/${L.length} · ${WEAPONS[L[lvl - 1]].name.toUpperCase()}`;
     }
     if (mode === 'koth' && this.zone) {
       const [, , , , state, holder, secs] = this.zone;
